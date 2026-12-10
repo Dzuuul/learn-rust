@@ -112,8 +112,8 @@ export function OwnershipStory() {
         )
         .fromTo(
           "[data-arrow]",
-          { strokeDashoffset: 1 },
-          { strokeDashoffset: 0, duration: 0.7 },
+          { strokeDashoffset: 1, opacity: 0 },
+          { strokeDashoffset: 0, opacity: 1, duration: 0.7 },
           ">-0.2",
         )
         .addLabel(LABELS[3]);
@@ -310,6 +310,9 @@ function Stage() {
       >
         <path
           data-arrow
+          // Ujung bulat tetap tergambar sebagai titik meski panjang garisnya nol, jadi
+          // sembunyikan juga lewat opacity sampai panahnya digambar.
+          opacity={0}
           d="M 66 50 C 62 30, 44 28, 40 44"
           pathLength={1}
           strokeDasharray="1"
