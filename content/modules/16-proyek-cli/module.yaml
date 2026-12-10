@@ -1,8 +1,43 @@
 title: "Proyek: aplikasi CLI"
-summary: "Membangun alat pencari teks di terminal dari nol, menggabungkan semua yang sudah dipelajari."
-status: draft
-outline:
-  - "Merancang program dan membaca argumen"
-  - "Membaca file dan merapikan struktur"
-  - "Mengembangkan fitur dengan test"
-  - "Menyempurnakan dan merilis"
+summary: Membangun alat pencari teks di terminal dari nol, menggabungkan semua yang sudah dipelajari.
+quiz:
+  - question: "Kenapa logika program dipindahkan dari `main.rs` ke `lib.rs`?"
+    options:
+      - Karena `main.rs` dibatasi 100 baris
+      - Agar logikanya bisa diuji dengan test dan dipakai ulang, sementara `main.rs` hanya membaca input dan menangani error
+      - Karena Cargo mewajibkannya
+      - Agar program berjalan lebih cepat
+    answer: 1
+    explanation: "Fungsi `main` sulit diuji karena tidak menerima argumen dan tidak mengembalikan nilai yang berguna. Integration test juga hanya bisa memakai library crate."
+  - question: "Kenapa `Config::build` mengembalikan `Result` alih-alih memanggil `panic!` saat argumen kurang?"
+    options:
+      - Karena panic dilarang di aplikasi CLI
+      - Karena argumen yang kurang adalah kesalahan pengguna yang wajar, sehingga program sebaiknya menampilkan pesan yang jelas, bukan laporan bug
+      - Karena `Result` lebih cepat
+      - Agar tidak perlu menulis test
+    answer: 1
+    explanation: Pesan panic berisi detail teknis seperti nama file dan nomor baris yang membingungkan pengguna. `main` yang menerima `Err` bisa mencetak pesan yang ramah lalu keluar dengan kode error.
+  - question: "Kenapa fungsi `cari` butuh anotasi lifetime pada `fn cari<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str>`?"
+    options:
+      - Karena semua fungsi yang mengembalikan Vec butuh lifetime
+      - Karena hasilnya adalah potongan dari `isi`, sehingga hanya valid selama `isi` masih ada
+      - Karena `kueri` harus hidup selamanya
+      - Karena Vec tidak bisa menyimpan referensi
+    answer: 1
+    explanation: Ada dua parameter referensi, jadi kompilator perlu diberi tahu bahwa hasil meminjam dari `isi`, bukan dari `kueri`.
+  - question: "Kenapa pesan error dicetak dengan `eprintln!` dan bukan `println!`?"
+    options:
+      - "`eprintln!` lebih cepat"
+      - Agar pesan error tetap tampil di layar meskipun hasil program dialihkan ke file dengan `>`
+      - Agar pesan error berwarna merah
+      - Tidak ada bedanya
+    answer: 1
+    explanation: "`println!` menulis ke standard output, `eprintln!` ke standard error. Pengguna yang menjalankan `cari kata puisi.txt > hasil.txt` tidak ingin pesan error ikut tercampur di file hasil."
+  - question: "Apa fungsi `cargo install --path .`?"
+    options:
+      - Mengunggah crate ke crates.io
+      - Mengompilasi program dalam mode release dan memasang binary-nya ke `~/.cargo/bin` agar bisa dipanggil dari mana saja
+      - Menginstal semua dependency
+      - Menjalankan test
+    answer: 1
+    explanation: "Selama `~/.cargo/bin` ada di PATH, program bisa dipanggil dengan namanya langsung, seperti `cari kata berkas.txt`."

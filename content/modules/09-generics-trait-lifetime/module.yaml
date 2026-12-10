@@ -1,8 +1,53 @@
-title: "Generics, trait, dan lifetime"
-summary: "Menulis kode yang bekerja untuk banyak tipe, mendefinisikan perilaku bersama, dan memastikan referensi selalu valid."
-status: draft
-outline:
-  - "Tipe data generik"
-  - "Trait"
-  - "Trait bawaan yang sering dipakai"
-  - "Lifetime"
+title: Generics, trait, dan lifetime
+summary: Menulis kode yang bekerja untuk banyak tipe, mendefinisikan perilaku bersama, dan memastikan referensi selalu valid.
+quiz:
+  - question: Kenapa fungsi ini gagal dikompilasi?
+    code: |
+      fn terbesar<T>(daftar: &[T]) -> &T {
+          let mut hasil = &daftar[0];
+          for item in daftar {
+              if item > hasil {
+                  hasil = item;
+              }
+          }
+          hasil
+      }
+    options:
+      - Karena generic tidak boleh dipakai pada slice
+      - "Karena tidak semua tipe `T` bisa dibandingkan dengan `>`, jadi `T` perlu dibatasi dengan `PartialOrd`"
+      - Karena fungsi generic tidak boleh mengembalikan referensi
+      - Karena `daftar[0]` harus ditulis `daftar.get(0)`
+    answer: 1
+    explanation: "Kompilator memeriksa fungsi generic untuk semua kemungkinan `T`. Operator `>` hanya tersedia untuk tipe yang mengimplementasikan `PartialOrd`, jadi tulis `fn terbesar<T: PartialOrd>`."
+  - question: Apa dampak generics terhadap kecepatan program Rust?
+    options:
+      - Program lebih lambat karena tipe dicek saat berjalan
+      - Tidak ada biaya saat berjalan, karena kompilator membuat versi konkret untuk setiap tipe yang dipakai
+      - Program lebih lambat hanya jika memakai lebih dari satu tipe
+      - Generics hanya boleh dipakai di mode debug
+    answer: 1
+    explanation: "Proses ini disebut monomorphization. `Option<i32>` dan `Option<f64>` menjadi dua tipe terpisah di hasil kompilasi, seolah kamu menulis keduanya sendiri."
+  - question: "Sebuah trait punya method dengan implementasi default. Apa yang terjadi jika `impl Trait for Tipe` tidak menulis ulang method itu?"
+    options:
+      - Kompilasi gagal
+      - Method itu tidak bisa dipanggil
+      - Implementasi default yang dipakai
+      - Method itu otomatis mengembalikan nilai kosong
+    answer: 2
+    explanation: Implementasi default boleh ditimpa jika perlu, tetapi tidak wajib. Default juga boleh memanggil method lain di trait yang sama, termasuk yang belum punya implementasi.
+  - question: "Apa arti `'a` pada `fn terpanjang<'a>(x: &'a str, y: &'a str) -> &'a str`?"
+    options:
+      - String yang dikembalikan selalu hidup selamanya
+      - Referensi yang dikembalikan valid selama kedua argumen masih valid, yaitu sepanjang umur yang lebih pendek
+      - Fungsi hanya bisa dipanggil satu kali
+      - "`x` dan `y` harus string literal"
+    answer: 1
+    explanation: Anotasi lifetime tidak mengubah berapa lama nilai hidup. Ia hanya menjelaskan hubungan antar referensi agar kompilator bisa memastikan hasilnya tidak dipakai setelah salah satu sumbernya dibebaskan.
+  - question: "Kapan `&dyn Ringkasan` lebih tepat daripada `&impl Ringkasan`?"
+    options:
+      - Ketika butuh performa maksimal
+      - Ketika satu koleksi perlu menampung beberapa tipe berbeda yang sama-sama mengimplementasikan `Ringkasan`
+      - Ketika trait tidak punya method
+      - Tidak pernah, keduanya identik
+    answer: 1
+    explanation: "`impl Trait` ditentukan saat kompilasi (static dispatch), jadi setiap pemanggilan memakai satu tipe konkret. `dyn Trait` dipilih saat program berjalan (dynamic dispatch), sehingga `Vec<&dyn Ringkasan>` bisa berisi `Berita` dan `Status` sekaligus."

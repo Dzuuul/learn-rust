@@ -64,8 +64,8 @@ content/
     exercises/NN-*.yaml    latihan: starter, tests, solusi, petunjuk
   glossary.yaml
   cheatsheet.mdx
-drafts/
-  modules/NN-slug/         modul lengkap yang belum terbit, formatnya sama dengan content/modules
+drafts/                    opsional, tidak ikut tampil di situs
+  modules/NN-slug/         modul yang sedang ditulis, formatnya sama dengan content/modules
 src/
   app/                     routing saja: halaman tipis yang merangkai fitur
   features/
@@ -108,22 +108,28 @@ pnpm build && pnpm test && pnpm content:verify 07-koleksi
 
 `content:verify` memastikan setiap contoh `run` berhasil, setiap contoh `test` lulus, setiap contoh `expect-error` memang gagal, solusi latihan lulus semua test, dan starter latihan belum lulus.
 
-### Menerbitkan modul dari `drafts/`
+### Menulis modul di `drafts/` lalu menerbitkannya
 
-Modul 9 sampai 16 sudah ditulis lengkap di `drafts/modules`, sedangkan `content/modules` baru berisi kerangkanya (`status: draft` dan `outline`). Untuk menerbitkan satu modul:
+Modul yang belum siap terbit bisa ditulis lengkap di `drafts/modules/NN-slug`, sementara `content/modules` hanya berisi kerangkanya (`status: draft` dan `outline`). Semua 16 modul saat ini sudah terbit, jadi folder `drafts/` tidak ada. Untuk menerbitkan modul baru dari sana:
 
 ```bash
-pnpm content:verify --root drafts/modules 09-generics   # pastikan semua contoh masih lulus
-rm -r content/modules/09-generics-trait-lifetime
-mv drafts/modules/09-generics-trait-lifetime content/modules/
+pnpm content:verify --root drafts/modules 17-contoh   # pastikan semua contoh lulus
+rm -r content/modules/17-contoh                       # hapus kerangkanya, jika ada
+mv drafts/modules/17-contoh content/modules/
 pnpm build && pnpm test
 ```
 
-Lalu deploy. Modul yang sudah terbit tidak perlu disalin balik ke `drafts/`.
+Lalu deploy.
 
 ## Deploy
 
+Situs produksi: https://learn.dzulfikri.com
+
 Aplikasi berjalan sebagai container Docker di VPS dan terhubung ke container `postgres_global` lewat jaringan `infra_network`. Build dilakukan di mesin lokal, karena VPS terlalu kecil untuk meng-compile Next.js. VPS hanya membuat image dari file hasil build.
+
+Jalur request: Cloudflare (proxy, mode SSL Full) → nginx di host VPS (port 443, sertifikat Cloudflare Origin `*.dzulfikri.com`) → container di `127.0.0.1:3007`. Container sengaja hanya terikat ke localhost, jadi satu-satunya jalan masuk adalah nginx.
+
+Rate limit (runner dan Better Auth) memakai entri pertama `X-Forwarded-For` sebagai IP klien. Header ini hanya bisa dipercaya karena `deploy/nginx.conf` memulihkan IP asli dari `CF-Connecting-IP` khusus untuk rentang IP Cloudflare, lalu menimpa `X-Forwarded-For`. Jika proxy di depan aplikasi diganti, pertahankan perilaku itu. Rentang IP Cloudflare sesekali berubah; bandingkan dengan https://www.cloudflare.com/ips/.
 
 Persiapan sekali di VPS:
 
@@ -131,12 +137,19 @@ Persiapan sekali di VPS:
 mkdir -p ~/projects/learn-rust
 # salin deploy/.env.example menjadi ~/projects/learn-rust/.env, isi nilainya, lalu:
 chmod 600 ~/projects/learn-rust/.env
+
+# nginx (sekali, atau setiap deploy/nginx.conf berubah):
+sudo cp nginx.conf /etc/nginx/sites-available/learn.dzulfikri.com   # salin dari deploy/nginx.conf
+sudo ln -s /etc/nginx/sites-available/learn.dzulfikri.com /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
 ```
+
+`BETTER_AUTH_URL` di `.env` VPS harus sama dengan URL publik (`https://learn.dzulfikri.com`).
 
 Setiap kali deploy, dari mesin lokal:
 
 ```bash
-DEPLOY_HOST=user@ip-vps PUBLIC_URL=http://ip-vps:3007 SSH_KEY=path/ke/key ./scripts/deploy.sh
+DEPLOY_HOST=user@ip-vps PUBLIC_URL=https://learn.dzulfikri.com SSH_KEY=path/ke/key ./scripts/deploy.sh
 ```
 
 Jika ada migrasi database baru, jalankan `pnpm db:migrate` lewat SSH tunnel sebelum deploy.

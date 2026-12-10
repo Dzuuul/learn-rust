@@ -1,8 +1,43 @@
-title: "Concurrency"
-summary: "Menjalankan kode secara paralel dengan thread, channel, Mutex, dan Arc, tanpa takut data race."
-status: draft
-outline:
-  - "Membuat thread"
-  - "Mengirim pesan lewat channel"
-  - "Berbagi data dengan Mutex dan Arc"
-  - "Scoped thread"
+title: Concurrency
+summary: Menjalankan kode secara paralel dengan thread, channel, Mutex, dan Arc, tanpa takut data race.
+quiz:
+  - question: "Apa yang bisa terjadi jika `main` selesai sebelum memanggil `join()` pada thread yang dibuat dengan `thread::spawn`?"
+    options:
+      - Program menunggu thread itu selesai secara otomatis
+      - Thread itu ikut dihentikan, meskipun pekerjaannya belum selesai
+      - Kompilasi gagal
+      - Thread itu terus berjalan di latar belakang selamanya
+    answer: 1
+    explanation: "Saat thread utama selesai, seluruh proses berhenti. `join()` membuat thread utama menunggu sampai thread lain selesai."
+  - question: "Kenapa closure untuk `thread::spawn` biasanya perlu `move`?"
+    options:
+      - Agar thread berjalan lebih cepat
+      - Karena thread baru bisa hidup lebih lama dari fungsi yang membuatnya, sehingga meminjam variabel lokal tidak aman
+      - "Karena `move` wajib untuk semua closure"
+      - Agar variabel bisa diubah oleh dua thread sekaligus
+    answer: 1
+    explanation: "Dengan `move`, thread memiliki datanya sendiri. Alternatifnya adalah `thread::scope`, yang menjamin semua thread selesai sebelum scope berakhir sehingga meminjam menjadi aman."
+  - question: "Setelah `tx.send(pesan)`, kenapa `pesan` tidak bisa dipakai lagi oleh pengirim?"
+    options:
+      - Karena channel menghapus pesan setelah dikirim
+      - Karena kepemilikan `pesan` berpindah ke penerima, sehingga dua thread tidak bisa mengakses data yang sama
+      - Karena `send` mengubah `pesan` menjadi teks kosong
+      - Bisa, kode itu tetap dikompilasi
+    answer: 1
+    explanation: Aturan ownership yang sama mencegah data race. Pengirim tidak bisa mengubah sesuatu yang sedang dibaca penerima.
+  - question: "Kenapa `Arc<T>` dipakai alih-alih `Rc<T>` untuk berbagi data antar thread?"
+    options:
+      - "`Arc` lebih cepat dari `Rc`"
+      - Hitungan pemilik `Rc` tidak aman jika diubah dari banyak thread, sedangkan `Arc` memakai operasi atomik
+      - "`Rc` tidak bisa menyimpan `Mutex`"
+      - Tidak ada bedanya
+    answer: 1
+    explanation: "`Rc` tidak mengimplementasikan `Send`, jadi kompilator menolak jika ia dikirim ke thread lain. `Arc` sedikit lebih lambat karena operasi atomik, jadi hanya dipakai jika memang perlu."
+  - question: "Kapan kunci (lock) dari `mutex.lock()` dilepas?"
+    options:
+      - Setelah 1 detik
+      - Saat `MutexGuard` yang dikembalikan keluar dari scope atau di-drop
+      - Saat program selesai
+      - "Harus dilepas manual dengan `mutex.unlock()`"
+    answer: 1
+    explanation: "`MutexGuard` mengimplementasikan `Drop`, jadi kunci tidak mungkin lupa dilepas. Untuk melepasnya lebih awal, batasi scope-nya atau panggil `drop(guard)`."

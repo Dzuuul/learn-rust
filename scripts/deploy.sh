@@ -3,13 +3,13 @@
 # VPS hanya membuat image dari file jadi (tanpa compile).
 #
 # Pemakaian:
-#   DEPLOY_HOST=user@ip-vps PUBLIC_URL=http://ip-vps:3007 [SSH_KEY=path/ke/key] ./scripts/deploy.sh
+#   DEPLOY_HOST=user@ip-vps PUBLIC_URL=https://learn.dzulfikri.com [SSH_KEY=path/ke/key] ./scripts/deploy.sh
 #
 # Prasyarat di VPS: ~/projects/learn-rust/.env (lihat deploy/.env.example, chmod 600).
 set -euo pipefail
 
 : "${DEPLOY_HOST:?Isi DEPLOY_HOST, contoh user@1.2.3.4}"
-: "${PUBLIC_URL:?Isi PUBLIC_URL, contoh http://1.2.3.4:3007}"
+: "${PUBLIC_URL:?Isi PUBLIC_URL, contoh https://learn.dzulfikri.com}"
 REMOTE_DIR="${REMOTE_DIR:-projects/learn-rust}"
 STAGE=.deploy
 SSH_OPTS=(-o BatchMode=yes)

@@ -1,9 +1,43 @@
-title: "Fitur lanjutan"
-summary: "Pola lanjutan, unsafe Rust, trait dan tipe lanjutan, serta macro."
-status: draft
-outline:
-  - "Pattern lanjutan"
-  - "Unsafe Rust"
-  - "Trait dan tipe lanjutan"
-  - "Function pointer dan mengembalikan closure"
-  - "Macro"
+title: Fitur lanjutan
+summary: Pola lanjutan, unsafe Rust, trait dan tipe lanjutan, serta macro.
+quiz:
+  - question: "Apa arti pola `n @ 1..=12` di dalam `match`?"
+    options:
+      - Mencocokkan angka 1 dan 12 saja
+      - Mencocokkan nilai di rentang 1 sampai 12, sekaligus menyimpannya ke variabel `n`
+      - Mengalikan `n` dengan 12
+      - Membuat array dari 1 sampai 12
+    answer: 1
+    explanation: "Tanpa `@`, kamu bisa memeriksa rentangnya tetapi tidak bisa memakai nilainya di cabang itu. Dengan `@`, keduanya bisa dilakukan sekaligus."
+  - question: Mana yang TIDAK dilakukan oleh blok `unsafe`?
+    options:
+      - Mengizinkan dereference raw pointer
+      - Mengizinkan pemanggilan fungsi `unsafe`
+      - Mematikan borrow checker dan semua pemeriksaan keamanan lain
+      - Mengizinkan akses ke variabel `static mut`
+    answer: 2
+    explanation: "`unsafe` hanya membuka lima kemampuan tambahan. Aturan borrowing untuk referensi biasa tetap diperiksa. Tanggung jawabmu adalah memastikan bagian yang tidak bisa diperiksa kompilator memang aman."
+  - question: "Kenapa trait `Iterator` memakai associated type `type Item` alih-alih parameter generic `Iterator<T>`?"
+    options:
+      - Karena associated type lebih cepat
+      - Karena setiap tipe hanya masuk akal punya satu jenis elemen, sehingga pemakai tidak perlu menulis tipenya berulang kali
+      - Karena trait tidak boleh punya parameter generic
+      - Tidak ada alasannya
+    answer: 1
+    explanation: "Dengan parameter generic, satu tipe bisa mengimplementasikan `Iterator<u32>` dan `Iterator<String>` sekaligus, sehingga setiap pemanggilan `next()` harus menyebut versi mana yang dimaksud."
+  - question: Apa kegunaan newtype pattern seperti `struct Meter(f64)`?
+    options:
+      - Membuat program lebih lambat
+      - Membedakan nilai yang tipenya sama tetapi maknanya berbeda, dan memungkinkan implementasi trait luar untuk tipe luar yang dibungkus
+      - Menggantikan semua struct biasa
+      - Hanya untuk angka
+    answer: 1
+    explanation: "Kompilator akan menolak jika `Meter` tertukar dengan `Kilogram`, padahal keduanya `f64`. Pembungkusnya juga hilang saat kompilasi, jadi tanpa biaya."
+  - question: Apa yang bisa dilakukan macro tetapi tidak bisa dilakukan fungsi?
+    options:
+      - Mengembalikan nilai
+      - Menerima jumlah argumen yang bervariasi dan menghasilkan kode saat kompilasi
+      - Dipanggil dari fungsi lain
+      - Menerima parameter bertipe generic
+    answer: 1
+    explanation: "Contohnya `println!` dan `vec!` yang menerima argumen sebanyak apa pun. Macro juga bisa mengimplementasikan trait untuk sebuah tipe, seperti `#[derive(Debug)]`."
