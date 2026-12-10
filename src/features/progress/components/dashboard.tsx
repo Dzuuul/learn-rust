@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import {
@@ -10,6 +11,10 @@ import {
   getPublishedModules,
 } from "@/features/curriculum/content";
 import { lessonHref, moduleHref } from "@/features/curriculum/paths";
+import { CountUp } from "@/features/motion/components/count-up";
+import { KineticText } from "@/features/motion/components/kinetic-text";
+import { Magnetic } from "@/features/motion/components/magnetic";
+import { Reveal } from "@/features/motion/components/reveal";
 import { currentStreak, dayInTimeZone } from "../lib/streak";
 import { firstUnfinished, overallPercent, summarizeModule } from "../lib/summary";
 import { getLearnerProgress, getRecentSubmissions } from "../queries";
@@ -54,8 +59,11 @@ export async function Dashboard() {
   return (
     <div className="space-y-12">
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight">Halo, {user.name}</h1>
-        <p className="mt-2 text-muted-foreground">
+        <KineticText
+          text={`Halo, ${user.name}`}
+          className="font-display text-[clamp(2.75rem,7vw,4.5rem)] leading-[0.9] font-extrabold"
+        />
+        <p className="animate-line-in mt-3 text-lg text-muted-foreground [--i:6]">
           {streak > 0
             ? `Kamu sudah belajar ${streak} hari berturut-turut.`
             : "Selesaikan satu pelajaran hari ini untuk memulai streak."}
@@ -63,17 +71,23 @@ export async function Dashboard() {
       </header>
 
       {nextLesson ? (
-        <section className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:flex-row sm:items-center">
+        <section className="animate-line-in flex -rotate-[0.6deg] flex-col gap-4 rounded-2xl bg-flare p-6 text-flare-foreground shadow-[0_24px_48px_-28px_rgb(14_24_56/0.6)] [--i:8] sm:flex-row sm:items-center">
           <div className="flex-1">
-            <p className="text-sm text-muted-foreground">
+            <p className="font-semibold">
               {lessonsDone === 0 ? "Mulai dari sini" : "Lanjutkan belajar"}
             </p>
-            <p className="text-lg font-bold">{nextLesson.title}</p>
-            <p className="text-sm text-muted-foreground">{nextLesson.description}</p>
+            <p className="font-display text-3xl leading-tight font-extrabold">{nextLesson.title}</p>
+            <p className="mt-1 opacity-80">{nextLesson.description}</p>
           </div>
-          <Button asChild size="lg">
-            <Link href={lessonHref(nextLesson.id)}>Buka pelajaran</Link>
-          </Button>
+          <Magnetic>
+            <Button
+              asChild
+              size="lg"
+              className="h-12 bg-night px-6 text-base text-night-foreground hover:bg-night/85"
+            >
+              <Link href={lessonHref(nextLesson.id)}>Buka pelajaran</Link>
+            </Button>
+          </Magnetic>
         </section>
       ) : (
         <section className="rounded-lg border bg-card p-5">
@@ -82,44 +96,55 @@ export async function Dashboard() {
         </section>
       )}
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4">
-        <Stat label="Progres keseluruhan" value={`${overallPercent(modules)}%`} />
-        <Stat label="Pelajaran selesai" value={`${lessonsDone}/${lessonsTotal}`} />
-        <Stat label="Latihan lulus" value={`${exercisesDone}/${exercisesTotal}`} />
-        <Stat label="Streak" value={`${streak} hari`} />
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border-2 border-foreground/15 bg-foreground/15 sm:grid-cols-4">
+        <Stat label="Progres keseluruhan">
+          <CountUp value={overallPercent(modules)} suffix="%" />
+        </Stat>
+        <Stat label="Pelajaran selesai">
+          <CountUp value={lessonsDone} />/{lessonsTotal}
+        </Stat>
+        <Stat label="Latihan lulus">
+          <CountUp value={exercisesDone} />/{exercisesTotal}
+        </Stat>
+        <Stat label="Streak">
+          <CountUp value={streak} suffix=" hari" />
+        </Stat>
       </dl>
 
       <section aria-labelledby="progres-modul">
-        <h2 id="progres-modul" className="text-xl font-bold">
+        <h2 id="progres-modul" className="font-display text-3xl font-extrabold">
           Progres per modul
         </h2>
-        <ul className="mt-4 divide-y border-y">
-          {modules.map((m) => {
-            const quiz = progress.bestQuizScores.get(m.slug);
-            return (
-              <li
-                key={m.slug}
-                className="grid gap-2 py-4 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6"
-              >
-                <div>
-                  <Link href={moduleHref(m.slug)} className="font-semibold hover:underline">
-                    {m.title}
-                  </Link>
-                  <p className="text-sm text-muted-foreground">
-                    {m.lessonsDone}/{m.lessonsTotal} pelajaran, {m.exercisesDone}/{m.exercisesTotal}{" "}
-                    latihan
-                    {quiz ? `, kuis ${quiz.score}/${quiz.total}` : ""}
-                  </p>
-                </div>
-                <ProgressBar percent={m.percent} label={`Progres ${m.title}`} />
-              </li>
-            );
-          })}
-        </ul>
+        <Reveal stagger={0.05}>
+          <ul className="mt-4 divide-y border-y">
+            {modules.map((m) => {
+              const quiz = progress.bestQuizScores.get(m.slug);
+              return (
+                <li
+                  key={m.slug}
+                  data-reveal="slide"
+                  className="grid gap-2 py-4 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6"
+                >
+                  <div>
+                    <Link href={moduleHref(m.slug)} className="font-semibold hover:underline">
+                      {m.title}
+                    </Link>
+                    <p className="text-sm text-muted-foreground">
+                      {m.lessonsDone}/{m.lessonsTotal} pelajaran, {m.exercisesDone}/
+                      {m.exercisesTotal} latihan
+                      {quiz ? `, kuis ${quiz.score}/${quiz.total}` : ""}
+                    </p>
+                  </div>
+                  <ProgressBar percent={m.percent} label={`Progres ${m.title}`} />
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
       </section>
 
       <section aria-labelledby="latihan-terakhir">
-        <h2 id="latihan-terakhir" className="text-xl font-bold">
+        <h2 id="latihan-terakhir" className="font-display text-3xl font-extrabold">
           Latihan terakhir
         </h2>
         {submissions.length === 0 ? (
@@ -165,11 +190,11 @@ export async function Dashboard() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="bg-background px-4 py-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
+      <dd className="mt-1 font-display text-4xl font-extrabold tabular-nums">{children}</dd>
     </div>
   );
 }

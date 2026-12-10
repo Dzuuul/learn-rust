@@ -16,9 +16,12 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
-      className={cn("h-1.5 overflow-hidden rounded-full bg-secondary", className)}
+      className={cn("h-2 overflow-hidden rounded-full bg-secondary", className)}
     >
-      <div className="h-full rounded-full bg-verdigris" style={{ width: `${percent}%` }} />
+      <div
+        className="animate-fill-x h-full rounded-full bg-verdigris"
+        style={{ width: `${percent}%` }}
+      />
     </div>
   );
 }

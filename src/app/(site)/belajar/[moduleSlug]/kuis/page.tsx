@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getModule, getModuleLessons, getPublishedModules } from "@/features/curriculum/content";
 import { lessonHref } from "@/features/curriculum/paths";
+import { KineticText } from "@/features/motion/components/kinetic-text";
 import { QuizForm } from "@/features/quiz/components/quiz-form";
 
 type Props = PageProps<"/belajar/[moduleSlug]/kuis">;
@@ -32,7 +33,10 @@ export default async function QuizPage({ params }: Props) {
       <p className="font-semibold text-muted-foreground">
         Modul {courseModule.order}: {courseModule.title}
       </p>
-      <h1 className="mt-1 text-4xl font-extrabold tracking-tight">Kuis modul</h1>
+      <KineticText
+        text="Kuis modul"
+        className="mt-1 font-display text-[clamp(2.75rem,7vw,4.5rem)] leading-[0.9] font-extrabold"
+      />
       <p className="mt-3 mb-10 text-lg text-muted-foreground">
         {courseModule.quiz.length} pertanyaan untuk mengecek pemahamanmu. Penjelasan setiap jawaban
         muncul setelah kuis dikirim.

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { KineticText } from "@/features/motion/components/kinetic-text";
 import { getCurrentUser } from "../session";
 import { DEFAULT_AFTER_LOGIN } from "../paths";
 
@@ -22,7 +23,7 @@ export function AuthPage({
       <Suspense>
         <RedirectIfSignedIn />
       </Suspense>
-      <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
+      <KineticText text={title} className="font-display text-5xl leading-[0.92] font-extrabold" />
       <p className="mt-2 mb-8 text-muted-foreground">{description}</p>
       {children}
     </div>

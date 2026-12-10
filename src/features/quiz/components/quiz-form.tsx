@@ -2,9 +2,10 @@
 
 import { CheckIcon, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { InlineMarkdown } from "@/components/inline-markdown";
 import { Button } from "@/components/ui/button";
+import { celebrate } from "@/features/motion/lib/celebrate";
 import { cn } from "@/lib/utils";
 import { submitQuiz } from "../actions";
 import type { QuizGrade } from "../lib/grade";
@@ -25,6 +26,12 @@ export function QuizForm({ moduleSlug, questions, nextHref, nextLabel }: Props) 
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const unanswered = answers.filter((a) => a === undefined).length;
+  const scoreCard = useRef<HTMLDivElement>(null);
+  const perfect = grade !== null && grade.score === grade.total;
+
+  useEffect(() => {
+    if (perfect && scoreCard.current) celebrate(scoreCard.current, 56);
+  }, [grade, perfect]);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -52,8 +59,17 @@ export function QuizForm({ moduleSlug, questions, nextHref, nextLabel }: Props) 
   return (
     <form onSubmit={onSubmit} className="space-y-10">
       {grade && (
-        <div aria-live="polite" className="rounded-lg border bg-card px-5 py-4">
-          <p className="text-2xl font-extrabold">
+        <div
+          ref={scoreCard}
+          aria-live="polite"
+          className="animate-line-in relative rounded-xl border-2 border-foreground bg-card px-5 py-4 shadow-[0_6px_0_0_var(--foreground)]"
+        >
+          {perfect && (
+            <span aria-hidden className="stamp absolute top-4 right-5 text-2xl text-verdigris">
+              SEMPURNA
+            </span>
+          )}
+          <p className="font-display text-4xl font-extrabold">
             Skor: {grade.score}/{grade.total}
           </p>
           <p className="mt-1 text-muted-foreground">
@@ -97,8 +113,11 @@ export function QuizForm({ moduleSlug, questions, nextHref, nextLabel }: Props) 
                       <label
                         key={oIndex}
                         className={cn(
-                          "flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 has-[:focus-visible]:outline-2",
-                          chosen && !result && "border-foreground",
+                          "flex cursor-pointer items-start gap-3 rounded-lg border-2 px-4 py-3 transition-[border-color,background-color,translate,box-shadow] duration-300 ease-(--ease-back) has-[:focus-visible]:outline-2",
+                          !result && "hover:-translate-y-0.5 hover:border-foreground/50",
+                          chosen &&
+                            !result &&
+                            "-translate-y-0.5 border-foreground shadow-[0_4px_0_0_var(--foreground)]",
                           result && isAnswer && "border-verdigris bg-verdigris/10",
                           result && chosen && !isAnswer && "border-oxide bg-oxide/10",
                         )}
@@ -128,9 +147,12 @@ export function QuizForm({ moduleSlug, questions, nextHref, nextLabel }: Props) 
                 {result && (
                   <div
                     className={cn(
-                      "mt-3 border-l-2 pl-4",
-                      result.correct ? "border-verdigris" : "border-oxide",
+                      "mt-3 border-l-4 pl-4",
+                      result.correct
+                        ? "animate-line-in border-verdigris"
+                        : "animate-shake border-oxide",
                     )}
+                    style={{ "--i": qIndex } as CSSProperties}
                   >
                     <p className="font-semibold">{result.correct ? "Benar." : "Belum tepat."}</p>
                     <InlineMarkdown
@@ -148,7 +170,7 @@ export function QuizForm({ moduleSlug, questions, nextHref, nextLabel }: Props) 
       {!grade && (
         <div className="space-y-3">
           {error && (
-            <p role="alert" className="text-sm text-destructive">
+            <p key={error} role="alert" className="animate-shake text-sm text-destructive">
               {error}
             </p>
           )}

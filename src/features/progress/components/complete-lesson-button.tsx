@@ -1,9 +1,10 @@
 "use client";
 
 import { CheckIcon } from "lucide-react";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useRef, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { celebrate } from "@/features/motion/lib/celebrate";
 import { setLessonCompleted } from "../actions";
 
 export function CompleteLessonButton({
@@ -15,9 +16,11 @@ export function CompleteLessonButton({
 }) {
   const [optimistic, setOptimistic] = useOptimistic(completed);
   const [pending, startTransition] = useTransition();
+  const button = useRef<HTMLButtonElement>(null);
 
   function toggle() {
     const next = !optimistic;
+    if (next && button.current) celebrate(button.current, 48);
     startTransition(async () => {
       setOptimistic(next);
       const result = await setLessonCompleted(lessonId, next);
@@ -28,16 +31,16 @@ export function CompleteLessonButton({
 
   return optimistic ? (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="flex items-center gap-2 font-semibold text-verdigris">
-        <CheckIcon className="size-5" />
-        Pelajaran ini sudah selesai
+      <span aria-hidden className="stamp text-2xl text-verdigris">
+        SELESAI
       </span>
+      <span className="font-semibold text-verdigris">Pelajaran ini sudah selesai</span>
       <Button variant="ghost" size="sm" onClick={toggle} disabled={pending}>
         Batalkan tanda selesai
       </Button>
     </div>
   ) : (
-    <Button size="lg" onClick={toggle} disabled={pending}>
+    <Button ref={button} size="lg" onClick={toggle} disabled={pending}>
       <CheckIcon />
       Tandai pelajaran selesai
     </Button>

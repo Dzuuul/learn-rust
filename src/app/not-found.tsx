@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { KineticText } from "@/features/motion/components/kinetic-text";
 import { Diagnostics } from "@/features/runner/components/diagnostics";
 
 const NOT_FOUND_DIAGNOSTIC = `error[E0425]: cannot find page in this scope
@@ -11,7 +12,17 @@ const NOT_FOUND_DIAGNOSTIC = `error[E0425]: cannot find page in this scope
 export default function NotFound() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-24 sm:px-6">
-      <h1 className="text-4xl font-extrabold tracking-tight">Halaman tidak ditemukan</h1>
+      <p
+        aria-hidden
+        className="font-stencil text-[clamp(7rem,30vw,13rem)] leading-[0.8] font-black text-flare"
+      >
+        <KineticText as="span" text="404" variant="drop" />
+      </p>
+      <KineticText
+        text="Halaman tidak ditemukan"
+        delay={400}
+        className="mt-6 font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.92] font-extrabold"
+      />
       <p className="mt-3 text-lg text-muted-foreground">
         Alamatnya mungkin salah ketik, atau materinya sudah dipindah.
       </p>

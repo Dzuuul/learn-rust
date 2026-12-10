@@ -1,21 +1,33 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "lenis/dist/lenis.css";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Palet "baja & oksida": kertas baja dingin, tinta grafit, oksida besi untuk aksi utama
- * & error, verdigris (patina tembaga) untuk sukses, biru cetak-biru untuk catatan/tautan.
- * Warna diagnostik mengikuti semantik pesan rustc: error, warning, note/help.
+ * "Gudang kargo": kertas cetak-biru bergaris kisi, tinta biru tua, kobalt untuk blok besar,
+ * oranye nyala untuk aksi utama, kuning sinyal untuk penanda. Warna teks diagnostik tetap
+ * mengikuti semantik rustc: error (oksida), warning (oker), note (kobalt), sukses (patina).
+ * Mode gelap adalah lembar cetak-biru: biru malam dengan garis kisi terang.
  */
 :root {
-  --paper: #f3f5f6;
-  --graphite: #1b2227;
-  --oxide: #a63d24;
-  --verdigris: #2c7a6a;
-  --blueprint: #2b5c8a;
+  --paper: #edf0f5;
+  --graphite: #0e1838;
+  --cobalt: #2147e8;
+  --cobalt-foreground: #f2f5ff;
+  --flare: #ff5a1f;
+  --flare-foreground: #0e1838;
+  --signal: #ffd21f;
+  --signal-foreground: #0e1838;
+  --night: #0b1640;
+  --night-foreground: #e9eeff;
+  --oxide: #c2380e;
+  --verdigris: #0b7a57;
+  --blueprint: #2147e8;
   --ochre: #8a5a00;
+  --grid-line: rgb(33 71 232 / 0.09);
+  --night-grid: rgb(157 180 255 / 0.1);
 
   --background: var(--paper);
   --foreground: var(--graphite);
@@ -23,70 +35,84 @@
   --card-foreground: var(--graphite);
   --popover: #ffffff;
   --popover-foreground: var(--graphite);
-  --primary: var(--oxide);
-  --primary-foreground: #fff8f5;
-  --secondary: #e6eaed;
+  --primary: var(--flare);
+  --primary-foreground: var(--flare-foreground);
+  --secondary: #dfe4ec;
   --secondary-foreground: var(--graphite);
-  --muted: #e6eaed;
-  --muted-foreground: #56626b;
-  --accent: #e2ebe9;
+  --muted: #dfe4ec;
+  --muted-foreground: #4a5675;
+  --accent: #dce4fb;
   --accent-foreground: var(--graphite);
   --destructive: #b3261e;
   --success: var(--verdigris);
-  --border: #d3d9de;
-  --input: #c6cdd3;
-  --ring: var(--blueprint);
-  --radius: 0.375rem;
+  --border: #c9d1df;
+  --input: #b6c0d1;
+  --ring: var(--cobalt);
+  --radius: 0.5rem;
 
   --code-bg: #ffffff;
-  --code-fg: #1f2a30;
-  --code-gutter: #9aa5ad;
-  --code-active-line: #f1f4f6;
-  --code-selection: #cfe0ef;
+  --code-fg: #17213f;
+  --code-gutter: #8f9ab5;
+  --code-active-line: #eef2fb;
+  --code-selection: #cdd9fb;
   --code-keyword: var(--oxide);
-  --code-function: var(--blueprint);
+  --code-function: var(--cobalt);
   --code-string: var(--verdigris);
   --code-constant: var(--ochre);
-  --code-type: #6b4c8a;
-  --code-comment: #7a8790;
-  --code-punctuation: #56626b;
+  --code-type: #7a3cc2;
+  --code-comment: #687493;
+  --code-punctuation: #4a5675;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
 }
 
 .dark {
-  --paper: #172026;
-  --graphite: #e6eaec;
-  --oxide: #e8674a;
-  --verdigris: #5fbca7;
-  --blueprint: #84b0dc;
-  --ochre: #e0b45c;
+  --paper: #0b1640;
+  --graphite: #e9eeff;
+  --cobalt: #2f5bff;
+  --cobalt-foreground: #ffffff;
+  --flare: #ff6a2e;
+  --flare-foreground: #0b1640;
+  --signal: #ffd84a;
+  --signal-foreground: #0b1640;
+  --night: #060d2b;
+  --night-foreground: #e9eeff;
+  --oxide: #ff8a5c;
+  --verdigris: #3fd6a0;
+  --blueprint: #9db4ff;
+  --ochre: #f5be4f;
+  --grid-line: rgb(157 180 255 / 0.08);
 
   --background: var(--paper);
   --foreground: var(--graphite);
-  --card: #1d282f;
+  --card: #102055;
   --card-foreground: var(--graphite);
-  --popover: #1d282f;
+  --popover: #102055;
   --popover-foreground: var(--graphite);
-  --primary: var(--oxide);
-  --primary-foreground: #1a0e0a;
-  --secondary: #24313a;
+  --primary: var(--flare);
+  --primary-foreground: var(--flare-foreground);
+  --secondary: #16296a;
   --secondary-foreground: var(--graphite);
-  --muted: #24313a;
-  --muted-foreground: #9aa8b2;
-  --accent: #213a37;
+  --muted: #16296a;
+  --muted-foreground: #a8b6e0;
+  --accent: #1a2f75;
   --accent-foreground: var(--graphite);
-  --destructive: #f08070;
-  --border: #2c3a43;
-  --input: #364650;
-  --ring: var(--blueprint);
+  --destructive: #ff8a7a;
+  --border: #22397f;
+  --input: #2d4694;
+  --ring: #9db4ff;
 
-  --code-bg: #121a1f;
-  --code-fg: #dbe2e6;
-  --code-gutter: #5d6b74;
-  --code-active-line: #18232a;
-  --code-selection: #2a4560;
-  --code-type: #c4a8e6;
-  --code-comment: #7f8c95;
-  --code-punctuation: #9aa8b2;
+  --code-bg: #08113a;
+  --code-fg: #e2e8ff;
+  --code-gutter: #5e6d9e;
+  --code-active-line: #0f1c50;
+  --code-selection: #24408f;
+  --code-function: var(--blueprint);
+  --code-type: #d0a6ff;
+  --code-comment: #7f8dba;
+  --code-punctuation: #a8b6e0;
 }
 
 @theme inline {
@@ -114,15 +140,26 @@
   --color-blueprint: var(--blueprint);
   --color-ochre: var(--ochre);
   --color-code: var(--code-bg);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-foreground: var(--cobalt-foreground);
+  --color-flare: var(--flare);
+  --color-flare-foreground: var(--flare-foreground);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-night: var(--night);
+  --color-night-foreground: var(--night-foreground);
 
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-big-shoulders), "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-display: var(--font-big-shoulders), "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-stencil:
+    var(--font-big-shoulders-stencil), var(--font-big-shoulders), "Arial Narrow", sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, "SFMono-Regular", monospace;
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-xl: calc(var(--radius) * 1.6);
 }
 
 @layer base {
@@ -131,7 +168,7 @@
   }
   html {
     @apply font-sans;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 5.5rem;
   }
   body {
     @apply bg-background text-foreground;
@@ -141,6 +178,33 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  ::selection {
+    background: var(--signal);
+    color: var(--signal-foreground);
+  }
+}
+
+/* Kertas milimeter: garis kisi cetak-biru untuk pita judul dan blok besar. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+@utility bg-night-grid {
+  background-color: var(--night);
+  background-image:
+    linear-gradient(var(--night-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--night-grid) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+/* Pita peringatan untuk stiker `unsafe`. */
+@utility bg-hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--signal) 0 0.75rem,
+    var(--graphite) 0.75rem 1.5rem
+  );
 }
 
 /* ---------- Token sintaks Shiki (createCssVariablesTheme) ---------- */
@@ -170,17 +234,19 @@
     margin-top: 1.1em;
   }
   .prose-lesson h2 {
-    margin-top: 2.4em;
-    font-size: 1.5rem;
-    line-height: 1.25;
-    font-weight: 750;
-    letter-spacing: -0.01em;
+    margin-top: 2.2em;
+    font-family: var(--font-display);
+    font-size: 2.125rem;
+    line-height: 0.95;
+    font-weight: 800;
+    text-wrap: balance;
   }
   .prose-lesson h3 {
     margin-top: 1.8em;
-    font-size: 1.1875rem;
-    line-height: 1.3;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: 800;
   }
   .prose-lesson h2 + *,
   .prose-lesson h3 + * {
@@ -189,7 +255,12 @@
   .prose-lesson a {
     color: var(--blueprint);
     text-decoration: underline;
+    text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
+    transition: background-color 200ms;
+  }
+  .prose-lesson a:hover {
+    background: color-mix(in oklab, var(--signal) 45%, transparent);
   }
   .prose-lesson strong {
     font-weight: 700;
@@ -208,17 +279,17 @@
     margin-top: 0.35em;
   }
   .prose-lesson li::marker {
-    color: var(--muted-foreground);
+    color: var(--flare);
   }
   .prose-lesson :not(pre) > code {
     font-family: var(--font-mono);
     font-size: 0.9em;
     padding: 0.1em 0.35em;
     border-radius: var(--radius-sm);
-    background: var(--muted);
+    background: var(--accent);
   }
   .prose-lesson blockquote {
-    border-left: 3px solid var(--border);
+    border-left: 3px solid var(--flare);
     padding-left: 1em;
     color: var(--muted-foreground);
   }
@@ -260,7 +331,7 @@
   }
   figure[data-rehype-pretty-code-figure] [data-highlighted-line] {
     background: var(--code-active-line);
-    box-shadow: inset 3px 0 0 var(--oxide);
+    box-shadow: inset 3px 0 0 var(--flare);
   }
   [data-rehype-pretty-code-title] {
     font-family: var(--font-mono);
@@ -270,17 +341,260 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* ---------- Gerak ---------- */
+@layer components {
+  /* Judul kinetik (KineticText): kata naik dari balik masker, atau huruf jatuh seperti peti. */
+  .kinetic {
+    text-wrap: balance;
+  }
+  .kinetic-mask {
+    display: inline-block;
+    overflow: clip;
+    padding: 0.14em 0.06em 0.1em;
+    margin: -0.14em -0.06em -0.1em;
+    vertical-align: bottom;
+  }
+  .kinetic-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .kinetic-rise {
+    display: inline-block;
+    animation: kinetic-rise 1000ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * 55ms);
+  }
+  .kinetic-drop {
+    display: inline-block;
+    animation: kinetic-drop 900ms var(--ease-back) both;
+    animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * 45ms);
+  }
+
+  /* Cap "LULUS", "SELESAI", dan sejenisnya. */
+  .stamp {
+    display: inline-block;
+    padding: 0.2em 0.5em 0.1em;
+    border: 3px solid currentColor;
+    border-radius: 0.35rem;
+    font-family: var(--font-stencil);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    transform: rotate(var(--stamp-rotate, -7deg));
+    animation: stamp-in 650ms var(--ease-out-expo) both;
+  }
+
+  .animate-shake {
+    animation: shake 520ms ease-in-out both;
+  }
+  .animate-line-in {
+    animation: line-in 460ms var(--ease-out-expo) both;
+    animation-delay: calc(min(var(--i, 0), 24) * 45ms);
+  }
+  .animate-fill-x {
+    transform-origin: left;
+    animation: fill-x 1200ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 150ms);
+  }
+  .animate-float {
+    animation: float-y 5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -700ms);
+  }
+  .flash-line {
+    animation: flash-line 1600ms ease-out both;
+  }
+
+  /* Perintah terminal yang "diketik" (lebar bertambah per karakter, font mono). */
+  .type-in {
+    display: inline-block;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: bottom;
+    animation: type-in 900ms steps(var(--chars)) 150ms forwards;
+  }
+  .caret {
+    animation: caret-blink 1s steps(1) infinite;
+  }
+
+  /* Bilah "Compiling..." bergaris seperti pita kargo. */
+  .cargo-bar {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--flare) 0 0.5rem,
+      color-mix(in oklab, var(--flare) 30%, transparent) 0.5rem 1rem
+    );
+    background-size: 1.414rem 100%;
+    animation: cargo-progress 700ms linear infinite;
+  }
+
+  /* Pesan kompilator: baris muncul bergiliran, penanda ^^^ digambar perlahan. */
+  .diagnostics-animated > [data-kind] {
+    animation: line-in 380ms var(--ease-out-expo) both;
+    animation-delay: calc(min(var(--i, 0), 24) * 30ms);
+  }
+  .diagnostics-animated > [data-kind="marker"] {
+    animation: draw-marker 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(min(var(--i, 0), 24) * 30ms + 250ms);
+  }
+
+  /* Tautan bergulir: salinan teks naik menggantikan yang asli saat disorot. */
+  .roll {
+    display: inline-grid;
+    overflow: clip;
+    vertical-align: bottom;
+  }
+  .roll > span {
+    grid-area: 1 / 1;
+    transition: transform 450ms var(--ease-out-expo);
+  }
+  .roll > span + span {
+    transform: translateY(105%);
+  }
+  :is(a, button):is(:hover, :focus-visible) .roll > span:first-child {
+    transform: translateY(-105%);
+  }
+  :is(a, button):is(:hover, :focus-visible) .roll > span + span {
+    transform: none;
+  }
+
+  /* Serpihan perayaan (lihat motion/lib/celebrate.ts). */
+  .celebrate-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .celebrate-bit {
+    position: absolute;
+    width: 0.6rem;
+    height: 1rem;
+    margin: -0.5rem 0 0 -0.3rem;
+    border-radius: 2px;
+    background: var(--c);
+  }
+  .celebrate-glyph {
+    position: absolute;
+    margin: -0.7rem 0 0 -0.5rem;
+    color: var(--c);
+    font: 800 1.35rem/1 var(--font-mono);
   }
 }
 
-/* Satu-satunya animasi otomatis di situs: penanda ^^^ pada demo beranda digambar perlahan. */
+/* Elemen [data-reveal] disembunyikan hanya jika skrip aktif; failsafe memunculkannya
+ * sendiri bila skrip tidak pernah berjalan. Komponen Reveal mematikan failsafe ini. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    animation: reveal-failsafe 1ms 2.5s forwards;
+  }
+}
+
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kinetic-rise {
+  from {
+    transform: translateY(110%) rotate(3deg);
+  }
+}
+@keyframes kinetic-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.9em) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(var(--stamp-rotate, -7deg));
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(var(--stamp-rotate, -7deg));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(var(--stamp-rotate, -7deg));
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0;
+  }
+  15% {
+    translate: -7px 0;
+  }
+  30% {
+    translate: 6px 0;
+  }
+  45% {
+    translate: -4px 0;
+  }
+  60% {
+    translate: 3px 0;
+  }
+  75% {
+    translate: -1px 0;
+  }
+}
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+}
+@keyframes fill-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -0.6rem;
+  }
+}
+@keyframes flash-line {
+  0%,
+  35% {
+    background: color-mix(in oklab, var(--signal) 55%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@keyframes type-in {
+  to {
+    width: calc(var(--chars) * 1ch);
+  }
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes cargo-progress {
+  to {
+    background-position: 1.414rem 0;
+  }
+}
 @keyframes draw-marker {
   from {
     clip-path: inset(0 100% 0 0);
@@ -289,12 +603,93 @@
     clip-path: inset(0 0 0 0);
   }
 }
-.demo-diagnostics [data-kind="marker"] {
-  animation: draw-marker 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+/* ---------- Transisi halaman (React <ViewTransition>, lihat PageTransition) ---------- */
+::view-transition {
+  pointer-events: none;
 }
-.demo-diagnostics [data-kind="marker"]:nth-of-type(n + 7) {
-  animation-delay: 250ms;
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
-.demo-diagnostics [data-kind="marker"]:nth-of-type(n + 9) {
-  animation-delay: 600ms;
+/* Header tetap diam dan berada di atas konten yang sedang berganti. */
+::view-transition-group(site-header) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: page-out 260ms var(--ease-in-quart) both;
+}
+::view-transition-new(.page-in) {
+  animation: page-in 650ms var(--ease-out-expo) 110ms both;
+}
+::view-transition-old(.lesson-forward) {
+  animation: slide-out-left 280ms var(--ease-in-quart) both;
+}
+::view-transition-new(.lesson-forward) {
+  animation: slide-in-right 620ms var(--ease-out-expo) 90ms both;
+}
+::view-transition-old(.lesson-back) {
+  animation: slide-out-right 280ms var(--ease-in-quart) both;
+}
+::view-transition-new(.lesson-back) {
+  animation: slide-in-left 620ms var(--ease-out-expo) 90ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2rem) scale(0.985);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(3.5rem);
+  }
+}
+@keyframes slide-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-4rem);
+  }
+}
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(5rem);
+  }
+}
+@keyframes slide-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(4rem);
+  }
+}
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

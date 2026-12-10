@@ -6,14 +6,15 @@ import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const next = resolvedTheme === "dark" ? "light" : "dark";
 
+  // Label tidak bergantung pada tema: server tidak tahu tema pilihan pengguna, jadi label
+  // yang berubah-ubah akan berbeda dengan HTML awal (hydration mismatch) di mode gelap.
   return (
     <Button
       variant="ghost"
       size="icon"
-      onClick={() => setTheme(next)}
-      aria-label={next === "dark" ? "Gunakan mode gelap" : "Gunakan mode terang"}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      aria-label="Ganti mode terang/gelap"
     >
       <SunIcon className="hidden dark:block" />
       <MoonIcon className="dark:hidden" />

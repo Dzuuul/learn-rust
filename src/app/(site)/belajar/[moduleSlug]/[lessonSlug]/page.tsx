@@ -15,6 +15,9 @@ import { TableOfContents } from "@/features/curriculum/components/table-of-conte
 import { getLessonPagerLinks } from "@/features/curriculum/pager-links";
 import { moduleHref } from "@/features/curriculum/paths";
 import { ExerciseCard } from "@/features/exercises/components/exercise-card";
+import { KineticText } from "@/features/motion/components/kinetic-text";
+import { ReadingProgress } from "@/features/motion/components/reading-progress";
+import { Reveal } from "@/features/motion/components/reveal";
 import {
   LessonCompletion,
   LessonCompletionFallback,
@@ -49,26 +52,40 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_13rem] xl:gap-12">
-      <article className="min-w-0">
-        <header className="mb-10 max-w-[68ch]">
+      <ReadingProgress target="#isi-pelajaran" />
+      <article id="isi-pelajaran" className="min-w-0">
+        <header className="relative mb-10 max-w-[68ch]">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-6 right-0 font-stencil text-[clamp(5.5rem,13vw,9rem)] leading-none font-black text-flare/20 select-none"
+          >
+            {String(courseModule.order).padStart(2, "0")}.{lesson.order}
+          </span>
           <Link
             href={moduleHref(moduleSlug)}
-            className="font-semibold text-muted-foreground hover:underline"
+            className="relative font-semibold text-muted-foreground hover:text-foreground hover:underline"
           >
             Modul {courseModule.order}: {courseModule.title}
           </Link>
-          <h1 className="mt-2 text-[2.25rem] leading-tight font-extrabold tracking-tight sm:text-[2.6rem]">
-            {lesson.title}
-          </h1>
-          <p className="mt-3 text-lg text-muted-foreground">{lesson.description}</p>
-          <p className="mt-2 text-sm text-muted-foreground">Sekitar {lesson.duration} menit</p>
+          <KineticText
+            text={lesson.title}
+            className="relative mt-2 font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-extrabold"
+          />
+          <p className="animate-line-in relative mt-4 text-lg text-muted-foreground [--i:6]">
+            {lesson.description}
+          </p>
+          <p className="animate-line-in relative mt-2 text-sm text-muted-foreground [--i:8]">
+            Sekitar {lesson.duration} menit
+          </p>
         </header>
 
-        <MdxContent code={lesson.body} />
+        <Reveal>
+          <MdxContent code={lesson.body} />
+        </Reveal>
 
         {exercises.length > 0 && (
           <section aria-labelledby="latihan" className="mt-16 space-y-10">
-            <h2 id="latihan" className="text-2xl font-bold">
+            <h2 id="latihan" className="font-display text-[2.5rem] leading-none font-extrabold">
               Latihan
             </h2>
             {exercises.map((exercise, index) => (

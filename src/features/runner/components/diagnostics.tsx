@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { classifyLine, splitGutter, type LineKind } from "../lib/diagnostics";
 
@@ -11,12 +12,15 @@ const LINE_STYLE: Record<LineKind, string> = {
   plain: "text-foreground",
 };
 
-/** Menampilkan output kompilator Rust apa adanya, diberi warna seperti di terminal. */
+/**
+ * Menampilkan output kompilator Rust apa adanya, diberi warna seperti di terminal.
+ * Baris muncul bergiliran dan penanda ^^^ digambar perlahan (lihat .diagnostics-animated).
+ */
 export function Diagnostics({ text, className }: { text: string; className?: string }) {
   return (
     <pre
       className={cn(
-        "overflow-x-auto px-4 py-3 font-mono text-[0.8125rem] leading-relaxed",
+        "diagnostics-animated overflow-x-auto px-4 py-3 font-mono text-[0.8125rem] leading-relaxed",
         className,
       )}
     >
@@ -24,7 +28,12 @@ export function Diagnostics({ text, className }: { text: string; className?: str
         const kind = classifyLine(line);
         const parts = kind === "marker" || kind === "source" ? splitGutter(line) : null;
         return (
-          <span key={index} data-kind={kind} className={cn("block min-h-[1lh]", LINE_STYLE[kind])}>
+          <span
+            key={index}
+            data-kind={kind}
+            style={{ "--i": index } as CSSProperties}
+            className={cn("block min-h-[1lh]", LINE_STYLE[kind])}
+          >
             {parts ? (
               <>
                 <span className="font-bold text-blueprint">{parts.gutter}</span>

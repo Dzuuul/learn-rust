@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { PageTransition } from "@/features/motion/components/page-transition";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
@@ -12,7 +13,8 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       </a>
       <SiteHeader />
       <main id="konten" className="flex-1">
-        {children}
+        {/* Satu modul berbagi kunci, jadi sidebar-nya tidak di-mount ulang antarpelajaran. */}
+        <PageTransition depth={2}>{children}</PageTransition>
       </main>
       <SiteFooter />
     </div>

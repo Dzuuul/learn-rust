@@ -4,9 +4,17 @@ import { ExerciseWorkspaceLazy } from "./exercise-workspace-lazy";
 
 export function ExerciseCard({ exercise, number }: { exercise: PublicExercise; number: number }) {
   return (
-    <section aria-labelledby={`latihan-${exercise.id}`} className="border-t pt-8">
-      <p className="text-sm text-muted-foreground">Latihan {number}</p>
-      <h3 id={`latihan-${exercise.id}`} className="mt-1 text-xl font-bold">
+    <section
+      aria-labelledby={`latihan-${exercise.id}`}
+      className="border-t-2 border-foreground/15 pt-8"
+    >
+      <p className="inline-block -rotate-2 rounded-md bg-signal px-2 font-display text-lg font-bold text-signal-foreground">
+        Latihan {number}
+      </p>
+      <h3
+        id={`latihan-${exercise.id}`}
+        className="mt-2 font-display text-[1.75rem] leading-tight font-extrabold"
+      >
         {exercise.title}
       </h3>
       <InlineMarkdown

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { UserNav, UserNavFallback } from "@/features/auth/components/user-nav";
 import { CommandSearch } from "@/features/search/components/command-search";
 import { getSearchGroups } from "@/features/search/search-items";
+import { HeaderShell } from "./header-shell";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { NAV_ITEMS } from "./nav-items";
@@ -10,7 +11,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
+    <HeaderShell>
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <MobileNav />
         <Logo />
@@ -29,6 +30,6 @@ export function SiteHeader() {
           </Suspense>
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

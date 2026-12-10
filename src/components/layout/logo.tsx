@@ -4,19 +4,15 @@ import { SITE_NAME } from "@/lib/constants";
 /** Tanda "&": operator borrow di Rust, konsep pertama yang membuat Rust terasa berbeda. */
 export function Logo() {
   return (
-    <Link
-      href="/"
-      className="flex items-center gap-2 font-bold tracking-tight"
-      aria-label={SITE_NAME}
-    >
+    <Link href="/" className="group flex items-center gap-2" aria-label={SITE_NAME}>
       <span
         aria-hidden
-        className="grid size-7 place-items-center rounded-md bg-primary font-mono text-base leading-none text-primary-foreground"
+        className="grid size-8 place-items-center rounded-md bg-flare font-mono text-lg leading-none font-bold text-flare-foreground shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] transition-transform duration-500 ease-(--ease-back) group-hover:scale-110 group-hover:-rotate-12"
       >
         &amp;
       </span>
-      <span className="text-[1.05rem]">
-        belajar<span className="text-muted-foreground">·</span>rust
+      <span className="font-display text-[1.5rem] leading-none font-extrabold">
+        belajar<span className="text-flare">·</span>rust
       </span>
     </Link>
   );
