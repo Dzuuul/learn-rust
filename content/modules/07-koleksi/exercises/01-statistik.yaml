@@ -1,0 +1,85 @@
+title: Rata-rata dan median
+lesson: vector
+prompt: |
+  Lengkapi dua fungsi statistik untuk daftar nilai ujian. Keduanya mengembalikan `None` jika daftarnya kosong.
+
+  `rata_rata` mengembalikan jumlah semua nilai dibagi banyaknya nilai. `median` mengembalikan nilai tengah setelah daftar diurutkan. Jika banyaknya nilai genap, median adalah rata-rata dua nilai di tengah.
+starter: |
+  fn rata_rata(nilai: &[u32]) -> Option<f64> {
+      todo!()
+  }
+
+  fn median(nilai: &[u32]) -> Option<f64> {
+      todo!()
+  }
+
+  fn main() {
+      let nilai = vec![70, 85, 90, 60, 95];
+      println!("Rata-rata: {:?}", rata_rata(&nilai));
+      println!("Median: {:?}", median(&nilai));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn rata_rata_biasa() {
+          assert_eq!(rata_rata(&[70, 80, 90]), Some(80.0));
+      }
+
+      #[test]
+      fn median_jumlah_ganjil() {
+          assert_eq!(median(&[95, 60, 85, 70, 90]), Some(85.0));
+      }
+
+      #[test]
+      fn median_jumlah_genap() {
+          assert_eq!(median(&[4, 1, 3, 2]), Some(2.5));
+      }
+
+      #[test]
+      fn data_asli_tidak_berubah_urutannya() {
+          let nilai = vec![3, 1, 2];
+          median(&nilai);
+          assert_eq!(nilai, vec![3, 1, 2]);
+      }
+
+      #[test]
+      fn daftar_kosong() {
+          assert_eq!(rata_rata(&[]), None);
+          assert_eq!(median(&[]), None);
+      }
+  }
+solution: |
+  fn rata_rata(nilai: &[u32]) -> Option<f64> {
+      if nilai.is_empty() {
+          return None;
+      }
+      let total: u32 = nilai.iter().sum();
+      Some(total as f64 / nilai.len() as f64)
+  }
+
+  fn median(nilai: &[u32]) -> Option<f64> {
+      if nilai.is_empty() {
+          return None;
+      }
+      let mut urut = nilai.to_vec();
+      urut.sort();
+      let tengah = urut.len() / 2;
+      if urut.len() % 2 == 0 {
+          Some((urut[tengah - 1] + urut[tengah]) as f64 / 2.0)
+      } else {
+          Some(urut[tengah] as f64)
+      }
+  }
+
+  fn main() {
+      let nilai = vec![70, 85, 90, 60, 95];
+      println!("Rata-rata: {:?}", rata_rata(&nilai));
+      println!("Median: {:?}", median(&nilai));
+  }
+hints:
+  - "Periksa `nilai.is_empty()` lebih dulu dan kembalikan `None`."
+  - "Jumlahkan dengan perulangan, atau `let total: u32 = nilai.iter().sum();`. Ubah ke desimal dengan `as f64` sebelum membagi."
+  - "Slice tidak bisa diurutkan karena hanya dipinjam. Buat salinan dulu: `let mut urut = nilai.to_vec(); urut.sort();`."

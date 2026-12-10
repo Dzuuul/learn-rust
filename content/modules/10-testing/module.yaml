@@ -1,0 +1,7 @@
+title: "Menulis test"
+summary: "Unit test, integration test, dan cara mengatur jalannya test dengan cargo test."
+status: draft
+outline:
+  - "Anatomi sebuah test"
+  - "Mengatur jalannya test"
+  - "Unit test, integration test, dan doc test"

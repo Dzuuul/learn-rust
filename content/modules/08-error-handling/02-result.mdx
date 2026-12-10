@@ -1,0 +1,153 @@
+---
+title: Result dan operator ?
+description: Menangani error dengan match, unwrap dan expect, serta meneruskan error dengan ?.
+duration: 20
+---
+
+Untuk error yang wajar terjadi, Rust memakai enum dari standard library ini:
+
+```rust
+enum Result<T, E> {
+    Ok(T),
+    Err(E),
+}
+```
+
+`T` adalah tipe nilai jika berhasil, `E` adalah tipe error jika gagal. Seperti `Option`, `Result` sudah otomatis tersedia.
+
+## Menangani dengan match
+
+```rust run
+fn main() {
+    let input = ["42", "  7 ", "empat", "300"];
+
+    for teks in input {
+        match teks.trim().parse::<u8>() {
+            Ok(angka) => println!("{teks:?} -> {angka}"),
+            Err(e) => println!("{teks:?} gagal: {e}"),
+        }
+    }
+}
+```
+
+`parse::<u8>()` mengembalikan `Result<u8, ParseIntError>`. Kompilator memaksa kamu memutuskan apa yang terjadi di kedua kemungkinan. Perhatikan bahwa `"300"` juga gagal karena tidak muat di `u8`.
+
+## unwrap dan expect
+
+Menulis `match` setiap saat bisa melelahkan. Ada jalan pintas:
+
+```rust run
+fn main() {
+    let a: i32 = "10".parse().unwrap();
+    let b: i32 = "20".parse().expect("literal di kode pasti angka");
+    println!("{}", a + b);
+}
+```
+
+`unwrap()` mengembalikan isi `Ok`, atau **panic** jika isinya `Err`. `expect` sama, tetapi dengan pesan yang kamu tentukan. Pakai keduanya hanya jika kamu yakin nilainya pasti `Ok`, dan tuliskan alasannya di pesan `expect`. Untuk input dari luar, tangani error-nya.
+
+Ada juga method yang tidak panic:
+
+| Method | Jika `Err` |
+| --- | --- |
+| `unwrap_or(nilai)` | memakai nilai cadangan |
+| `unwrap_or_default()` | memakai nilai default tipenya, misalnya 0 |
+| `ok()` | mengubah `Result` menjadi `Option`, membuang error-nya |
+| `map_err(f)` | mengubah error menjadi tipe lain |
+
+## Meneruskan error
+
+Sering kali fungsi tidak bisa memutuskan apa yang harus dilakukan saat error, dan lebih baik menyerahkannya ke pemanggil. Ini disebut **propagating**:
+
+```rust run
+use std::num::ParseIntError;
+
+fn total_harga(harga: &str, jumlah: &str) -> Result<u32, ParseIntError> {
+    let h = match harga.trim().parse::<u32>() {
+        Ok(n) => n,
+        Err(e) => return Err(e),
+    };
+    let j = match jumlah.trim().parse::<u32>() {
+        Ok(n) => n,
+        Err(e) => return Err(e),
+    };
+    Ok(h * j)
+}
+
+fn main() {
+    println!("{:?}", total_harga("15000", "3"));
+    println!("{:?}", total_harga("15000", "tiga"));
+}
+```
+
+## Operator ?
+
+Pola di atas sangat umum sehingga Rust punya operator khusus untuknya. Kode berikut setara:
+
+```rust run
+use std::num::ParseIntError;
+
+fn total_harga(harga: &str, jumlah: &str) -> Result<u32, ParseIntError> {
+    let h: u32 = harga.trim().parse()?;
+    let j: u32 = jumlah.trim().parse()?;
+    Ok(h * j)
+}
+
+fn main() {
+    println!("{:?}", total_harga("15000", "3"));
+    println!("{:?}", total_harga("15000", "tiga"));
+}
+```
+
+`?` setelah sebuah `Result` artinya: jika `Ok`, ambil isinya dan lanjutkan; jika `Err`, langsung kembalikan error itu dari fungsi ini. `?` juga otomatis mengubah tipe error lewat trait `From`, sehingga satu fungsi bisa meneruskan beberapa jenis error.
+
+`?` hanya bisa dipakai di fungsi yang mengembalikan `Result` (atau `Option`, untuk `Option`). Termasuk `main`:
+
+```rust run
+use std::error::Error;
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let umur: u8 = "17".parse()?;
+    let tinggi: f64 = "165.5".parse()?;
+    println!("Umur {umur}, tinggi {tinggi} cm");
+    Ok(())
+}
+```
+
+`Box<dyn Error>` artinya "error jenis apa pun". Tipe ini praktis untuk `main` dan program kecil. Untuk library, sebaiknya buat tipe error sendiri agar pemanggil bisa membedakan jenis error-nya.
+
+## Error buatan sendiri
+
+Tipe error bisa berupa enum biasa:
+
+```rust run
+#[derive(Debug)]
+enum ErrorPendaftaran {
+    NamaKosong,
+    UmurTidakValid(String),
+    TerlaluMuda(u8),
+}
+
+fn daftar(nama: &str, umur: &str) -> Result<String, ErrorPendaftaran> {
+    if nama.trim().is_empty() {
+        return Err(ErrorPendaftaran::NamaKosong);
+    }
+    let umur: u8 = umur
+        .trim()
+        .parse()
+        .map_err(|_| ErrorPendaftaran::UmurTidakValid(umur.to_string()))?;
+    if umur < 17 {
+        return Err(ErrorPendaftaran::TerlaluMuda(umur));
+    }
+    Ok(format!("{nama} terdaftar"))
+}
+
+fn main() {
+    println!("{:?}", daftar("Sari", "20"));
+    println!("{:?}", daftar("", "20"));
+    println!("{:?}", daftar("Budi", "dua puluh"));
+    println!("{:?}", daftar("Citra", "15"));
+}
+```
+
+`map_err` mengubah `ParseIntError` menjadi varian error milik kita, lalu `?` meneruskannya. Bagian `|_| ...` adalah **closure**, fungsi kecil tanpa nama, yang dibahas di modul 11.

@@ -1,0 +1,83 @@
+---
+title: Future, async, dan await
+description: Konsep pemrograman asinkron dan menjalankan future dengan tokio.
+duration: 18
+---
+
+Banyak program lebih sering **menunggu** daripada menghitung: menunggu respons server, menunggu database, menunggu pengguna. Selama menunggu, thread tidak melakukan apa-apa. Server yang melayani sepuluh ribu koneksi dengan satu thread per koneksi akan menghabiskan banyak memori hanya untuk thread yang sedang menunggu.
+
+**Pemrograman asinkron** memungkinkan satu thread mengurus banyak pekerjaan. Saat satu pekerjaan menunggu, thread itu beralih ke pekerjaan lain.
+
+## Future
+
+Inti async di Rust adalah trait `Future`: sebuah nilai yang **mungkin belum siap**, tetapi akan siap suatu saat. Fungsi yang diberi kata kunci `async` tidak langsung mengembalikan hasilnya. Ia mengembalikan future yang nanti menghasilkan nilai itu:
+
+```rust
+async fn ambil_judul(url: &str) -> String {
+    // ...
+}
+// Kira-kira setara dengan:
+// fn ambil_judul(url: &str) -> impl Future<Output = String>
+```
+
+Kata kunci `.await` menunggu sebuah future sampai selesai. Selama menunggu, thread bebas mengerjakan hal lain.
+
+## Runtime
+
+Standard library Rust menyediakan sintaks dan trait `Future`, tetapi **tidak** menyediakan mesin yang menjalankannya (*executor*). Karena itu `main` tidak bisa langsung async:
+
+```rust run expect-error
+async fn main() {
+    println!("halo");
+}
+```
+
+Executor disediakan oleh crate. Yang paling populer adalah **tokio**:
+
+```toml title="Cargo.toml"
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+```
+
+```rust run
+use std::time::Duration;
+use tokio::time::sleep;
+
+async fn ambil_data(nama: &str, ms: u64) -> String {
+    sleep(Duration::from_millis(ms)).await;
+    format!("data {nama}")
+}
+
+#[tokio::main]
+async fn main() {
+    let profil = ambil_data("profil", 200).await;
+    let pesanan = ambil_data("pesanan", 300).await;
+    println!("{profil}, {pesanan}");
+}
+```
+
+`#[tokio::main]` adalah macro yang membuat runtime tokio, lalu menjalankan `main` di dalamnya. `tokio::time::sleep` mensimulasikan pekerjaan yang menunggu, seperti permintaan jaringan.
+
+## Future bersifat malas
+
+```rust run
+async fn sapa() {
+    println!("halo dari dalam future");
+}
+
+#[tokio::main]
+async fn main() {
+    let f = sapa();
+    println!("future sudah dibuat, tetapi belum berjalan");
+    f.await;
+    println!("sekarang sudah");
+}
+```
+
+Memanggil `sapa()` hanya membuat future. Isinya baru berjalan saat di-`await`. Ini berbeda dengan Promise di JavaScript, yang langsung berjalan saat dibuat.
+
+Program di atas masih mengerjakan semuanya satu per satu, jadi belum lebih cepat dari kode biasa. Keuntungan async baru terasa saat beberapa future dijalankan bersamaan, seperti di pelajaran berikutnya.
+
+<Callout type="note">
+Blok `async { ... }` juga menghasilkan future, sama seperti `async fn`. Bentuk `async move { ... }` memindahkan variabel yang dipakai ke dalam future, mirip closure `move`.
+</Callout>

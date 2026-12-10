@@ -1,0 +1,8 @@
+title: "Proyek: aplikasi CLI"
+summary: "Membangun alat pencari teks di terminal dari nol, menggabungkan semua yang sudah dipelajari."
+status: draft
+outline:
+  - "Merancang program dan membaca argumen"
+  - "Membaca file dan merapikan struktur"
+  - "Mengembangkan fitur dengan test"
+  - "Menyempurnakan dan merilis"

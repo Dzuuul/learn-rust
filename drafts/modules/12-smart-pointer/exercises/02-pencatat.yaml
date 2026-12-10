@@ -1,0 +1,97 @@
+title: Pencatat yang dipakai bersama
+lesson: rc-refcell
+prompt: |
+  `Pencatat` dipakai bersama oleh beberapa bagian program lewat `Rc`, sehingga yang dipegang setiap bagian hanya referensi `&`. Namun method `catat` tetap perlu menambah pesan ke daftar.
+
+  Ubah field `pesan` agar mendukung interior mutability, lalu lengkapi semua method-nya. `terakhir` mengembalikan salinan pesan terakhir, atau `None` jika belum ada.
+starter: |
+  use std::rc::Rc;
+
+  struct Pencatat {
+      pesan: Vec<String>,
+  }
+
+  impl Pencatat {
+      fn new() -> Self {
+          Pencatat { pesan: Vec::new() }
+      }
+
+      fn catat(&self, teks: &str) {
+          todo!()
+      }
+
+      fn jumlah(&self) -> usize {
+          todo!()
+      }
+
+      fn terakhir(&self) -> Option<String> {
+          todo!()
+      }
+  }
+
+  fn main() {
+      let log = Rc::new(Pencatat::new());
+      let modul_kasir = Rc::clone(&log);
+      modul_kasir.catat("transaksi dimulai");
+      log.catat("stok diperbarui");
+      println!("{} pesan, terakhir: {:?}", log.jumlah(), log.terakhir());
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn mencatat_lewat_referensi_bersama() {
+          let log = Rc::new(Pencatat::new());
+          let lain = Rc::clone(&log);
+          lain.catat("satu");
+          log.catat("dua");
+          assert_eq!(log.jumlah(), 2);
+          assert_eq!(lain.terakhir(), Some(String::from("dua")));
+      }
+
+      #[test]
+      fn pencatat_baru_kosong() {
+          let log = Pencatat::new();
+          assert_eq!(log.jumlah(), 0);
+          assert_eq!(log.terakhir(), None);
+      }
+  }
+solution: |
+  use std::cell::RefCell;
+  use std::rc::Rc;
+
+  struct Pencatat {
+      pesan: RefCell<Vec<String>>,
+  }
+
+  impl Pencatat {
+      fn new() -> Self {
+          Pencatat { pesan: RefCell::new(Vec::new()) }
+      }
+
+      fn catat(&self, teks: &str) {
+          self.pesan.borrow_mut().push(teks.to_string());
+      }
+
+      fn jumlah(&self) -> usize {
+          self.pesan.borrow().len()
+      }
+
+      fn terakhir(&self) -> Option<String> {
+          self.pesan.borrow().last().cloned()
+      }
+  }
+
+  fn main() {
+      let log = Rc::new(Pencatat::new());
+      let modul_kasir = Rc::clone(&log);
+      modul_kasir.catat("transaksi dimulai");
+      log.catat("stok diperbarui");
+      println!("{} pesan, terakhir: {:?}", log.jumlah(), log.terakhir());
+  }
+hints:
+  - "Ganti tipe field menjadi `RefCell<Vec<String>>` dan buat dengan `RefCell::new(Vec::new())`."
+  - "Di `catat`, pakai `self.pesan.borrow_mut().push(...)`. Di method yang hanya membaca, pakai `self.pesan.borrow()`."
+  - "`last()` mengembalikan `Option<&String>`. `.cloned()` mengubahnya menjadi `Option<String>`."

@@ -1,0 +1,122 @@
+title: Deskripsi pesanan dengan pattern
+lesson: pattern-lanjutan
+prompt: |
+  Lengkapi `deskripsi`, yang menghasilkan teks dari sebuah pesanan dengan aturan berikut, diperiksa berurutan dari atas:
+
+  1. Total 0 menjadi `pesanan #<id>: gratis`.
+  2. Tunai dengan total minimal 1.000.000 menjadi `pesanan #<id>: tunai, perlu verifikasi`.
+  3. Tunai lainnya menjadi `pesanan #<id>: tunai`.
+  4. Transfer menjadi `pesanan #<id>: transfer via <bank>`.
+  5. Kartu tanpa cicilan (0) menjadi `pesanan #<id>: kartu <jenis>`.
+  6. Kartu dengan cicilan 1 sampai 12 menjadi `pesanan #<id>: kartu <jenis>, cicilan <n> bulan`.
+  7. Selain itu menjadi `pesanan #<id>: cicilan tidak valid`.
+
+  Usahakan memakai satu `match` dengan destructuring, guard, dan binding `@`.
+starter: |
+  enum Pembayaran {
+      Tunai,
+      Transfer { bank: String },
+      Kartu { jenis: String, cicilan: u8 },
+  }
+
+  struct Pesanan {
+      id: u32,
+      total: u32,
+      pembayaran: Pembayaran,
+  }
+
+  fn deskripsi(pesanan: &Pesanan) -> String {
+      todo!()
+  }
+
+  fn main() {
+      let p = Pesanan {
+          id: 7,
+          total: 250_000,
+          pembayaran: Pembayaran::Kartu { jenis: String::from("debit"), cicilan: 3 },
+      };
+      println!("{}", deskripsi(&p));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      fn pesanan(total: u32, pembayaran: Pembayaran) -> Pesanan {
+          Pesanan { id: 1, total, pembayaran }
+      }
+
+      fn kartu(cicilan: u8) -> Pembayaran {
+          Pembayaran::Kartu { jenis: String::from("kredit"), cicilan }
+      }
+
+      #[test]
+      fn gratis_didahulukan() {
+          assert_eq!(deskripsi(&pesanan(0, kartu(99))), "pesanan #1: gratis");
+      }
+
+      #[test]
+      fn tunai() {
+          assert_eq!(deskripsi(&pesanan(50_000, Pembayaran::Tunai)), "pesanan #1: tunai");
+          assert_eq!(
+              deskripsi(&pesanan(1_000_000, Pembayaran::Tunai)),
+              "pesanan #1: tunai, perlu verifikasi"
+          );
+      }
+
+      #[test]
+      fn transfer() {
+          let bayar = Pembayaran::Transfer { bank: String::from("BSI") };
+          assert_eq!(deskripsi(&pesanan(10, bayar)), "pesanan #1: transfer via BSI");
+      }
+
+      #[test]
+      fn kartu_dan_cicilan() {
+          assert_eq!(deskripsi(&pesanan(10, kartu(0))), "pesanan #1: kartu kredit");
+          assert_eq!(deskripsi(&pesanan(10, kartu(12))), "pesanan #1: kartu kredit, cicilan 12 bulan");
+          assert_eq!(deskripsi(&pesanan(10, kartu(24))), "pesanan #1: cicilan tidak valid");
+      }
+  }
+solution: |
+  enum Pembayaran {
+      Tunai,
+      Transfer { bank: String },
+      Kartu { jenis: String, cicilan: u8 },
+  }
+
+  struct Pesanan {
+      id: u32,
+      total: u32,
+      pembayaran: Pembayaran,
+  }
+
+  fn deskripsi(pesanan: &Pesanan) -> String {
+      let id = pesanan.id;
+      let isi = match pesanan {
+          Pesanan { total: 0, .. } => String::from("gratis"),
+          Pesanan { total, pembayaran: Pembayaran::Tunai, .. } if *total >= 1_000_000 => {
+              String::from("tunai, perlu verifikasi")
+          }
+          Pesanan { pembayaran: Pembayaran::Tunai, .. } => String::from("tunai"),
+          Pesanan { pembayaran: Pembayaran::Transfer { bank }, .. } => format!("transfer via {bank}"),
+          Pesanan { pembayaran: Pembayaran::Kartu { jenis, cicilan: 0 }, .. } => format!("kartu {jenis}"),
+          Pesanan { pembayaran: Pembayaran::Kartu { jenis, cicilan: n @ 1..=12 }, .. } => {
+              format!("kartu {jenis}, cicilan {n} bulan")
+          }
+          Pesanan { .. } => String::from("cicilan tidak valid"),
+      };
+      format!("pesanan #{id}: {isi}")
+  }
+
+  fn main() {
+      let p = Pesanan {
+          id: 7,
+          total: 250_000,
+          pembayaran: Pembayaran::Kartu { jenis: String::from("debit"), cicilan: 3 },
+      };
+      println!("{}", deskripsi(&p));
+  }
+hints:
+  - "Struct bisa di-destructure langsung di pola: `Pesanan { total: 0, .. }`."
+  - "Pola bisa bersarang: `Pesanan { pembayaran: Pembayaran::Kartu { jenis, cicilan: 0 }, .. }`."
+  - "Untuk cicilan 1 sampai 12 sambil menyimpan nilainya: `cicilan: n @ 1..=12`. Untuk aturan tunai minimal 1.000.000, pakai guard `if *total >= 1_000_000`."

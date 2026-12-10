@@ -1,0 +1,106 @@
+---
+title: Modul dan visibilitas
+description: mod, pub, path absolut dan relatif, serta privasi struct dan enum.
+duration: 18
+---
+
+Modul mengelompokkan kode yang saling berkaitan dan menentukan bagian mana yang boleh dipakai dari luar. Bayangkan sebuah restoran: ada bagian depan yang dilihat tamu (menerima pesanan, menyajikan) dan dapur yang tertutup.
+
+```rust run
+mod restoran {
+    pub mod depan {
+        pub fn terima_pesanan(menu: &str) {
+            println!("Pesanan diterima: {menu}");
+            super::dapur::masak(menu);
+        }
+    }
+
+    mod dapur {
+        pub fn masak(menu: &str) {
+            println!("Dapur sedang memasak {menu}");
+        }
+    }
+}
+
+fn main() {
+    restoran::depan::terima_pesanan("nasi goreng");
+}
+```
+
+Modul membentuk pohon, dengan crate root sebagai akarnya:
+
+```text
+crate
+└── restoran
+    ├── depan
+    │   └── terima_pesanan
+    └── dapur
+        └── masak
+```
+
+## Privat secara default
+
+Semua item, baik fungsi, struct, enum, maupun modul, bersifat **privat** secara default. Aturannya:
+
+- Item privat bisa diakses oleh modul tempat ia didefinisikan dan semua modul turunannya.
+- Modul induk **tidak** bisa melihat item privat milik modul anak.
+
+Itulah sebabnya `main` tidak bisa memanggil `restoran::dapur::masak` (modul `dapur` privat), tetapi `depan` bisa, karena `depan` dan `dapur` sama-sama berada di dalam `restoran`.
+
+```rust run expect-error
+mod restoran {
+    mod dapur {
+        pub fn masak(menu: &str) {
+            println!("Memasak {menu}");
+        }
+    }
+}
+
+fn main() {
+    restoran::dapur::masak("soto");
+}
+```
+
+Baca pesan error-nya: kompilator menyebut `module dapur is private` dan menunjuk tempat modul itu didefinisikan.
+
+## Path
+
+Ada dua cara menulis path:
+
+- **Absolut**, dimulai dari crate root: `crate::restoran::depan::terima_pesanan`.
+- **Relatif**, dimulai dari modul saat ini: memakai nama modul, `self`, atau `super` (modul induk).
+
+Path absolut lebih tahan terhadap pemindahan kode. Path relatif dengan `super` cocok untuk memanggil kode tetangga, seperti `super::dapur::masak` di atas.
+
+## Struct dan enum
+
+Untuk **struct**, `pub` pada struct tidak membuat field-nya publik. Setiap field harus ditandai sendiri:
+
+```rust run
+mod kasir {
+    pub struct Pesanan {
+        pub menu: String,
+        harga: u32,
+    }
+
+    impl Pesanan {
+        pub fn new(menu: &str) -> Self {
+            let harga = if menu == "es teh" { 5_000 } else { 15_000 };
+            Self { menu: menu.to_string(), harga }
+        }
+
+        pub fn harga(&self) -> u32 {
+            self.harga
+        }
+    }
+}
+
+fn main() {
+    let p = kasir::Pesanan::new("es teh");
+    println!("{} harganya Rp{}", p.menu, p.harga());
+}
+```
+
+Karena `harga` privat, kode di luar modul `kasir` tidak bisa membuat `Pesanan` dengan harga sembarangan. Satu-satunya cara adalah lewat `Pesanan::new`, yang menentukan harga dengan benar. Pola ini disebut **enkapsulasi**.
+
+Untuk **enum**, kebalikannya: jika enum-nya `pub`, semua variannya ikut publik. Enum yang variannya tidak bisa dipakai memang tidak banyak gunanya.

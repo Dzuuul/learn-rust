@@ -1,0 +1,66 @@
+title: Saldo bersama
+lesson: shared-state
+prompt: |
+  Beberapa kasir menyetor uang ke rekening yang sama secara bersamaan. Lengkapi `setor_bersamaan`, yang menjalankan satu thread untuk setiap setoran. Setiap thread menambahkan setorannya ke saldo bersama, lalu fungsi mengembalikan saldo akhir.
+
+  Gunakan `Arc<Mutex<i64>>` untuk saldo bersama.
+starter: |
+  use std::sync::{Arc, Mutex};
+  use std::thread;
+
+  fn setor_bersamaan(saldo_awal: i64, setoran: Vec<i64>) -> i64 {
+      todo!()
+  }
+
+  fn main() {
+      println!("{}", setor_bersamaan(100_000, vec![25_000, 50_000, -10_000]));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn banyak_setoran_kecil() {
+          assert_eq!(setor_bersamaan(0, vec![1; 200]), 200);
+      }
+
+      #[test]
+      fn setoran_dan_penarikan() {
+          assert_eq!(setor_bersamaan(100_000, vec![25_000, 50_000, -10_000]), 165_000);
+      }
+
+      #[test]
+      fn tanpa_setoran() {
+          assert_eq!(setor_bersamaan(42, vec![]), 42);
+      }
+  }
+solution: |
+  use std::sync::{Arc, Mutex};
+  use std::thread;
+
+  fn setor_bersamaan(saldo_awal: i64, setoran: Vec<i64>) -> i64 {
+      let saldo = Arc::new(Mutex::new(saldo_awal));
+      let mut handles = Vec::new();
+
+      for jumlah in setoran {
+          let saldo = Arc::clone(&saldo);
+          handles.push(thread::spawn(move || {
+              *saldo.lock().unwrap() += jumlah;
+          }));
+      }
+
+      for h in handles {
+          h.join().unwrap();
+      }
+      let akhir = *saldo.lock().unwrap();
+      akhir
+  }
+
+  fn main() {
+      println!("{}", setor_bersamaan(100_000, vec![25_000, 50_000, -10_000]));
+  }
+hints:
+  - "Bungkus saldo: `let saldo = Arc::new(Mutex::new(saldo_awal));`."
+  - "Untuk setiap setoran, buat `Arc::clone(&saldo)` lalu pindahkan ke thread dengan `move`. Di dalamnya: `*saldo.lock().unwrap() += jumlah;`."
+  - "Simpan semua `JoinHandle`, dan panggil `join()` pada semuanya sebelum membaca saldo akhir."

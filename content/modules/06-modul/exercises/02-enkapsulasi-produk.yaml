@@ -1,0 +1,84 @@
+title: Enkapsulasi produk
+lesson: modul-dan-visibilitas
+prompt: |
+  Di modul `toko`, struct `Produk` menyimpan `nama` dan `harga`. Lengkapi dan buka aksesnya dengan aturan berikut:
+
+  `nama` boleh dibaca langsung dari luar modul, tetapi `harga` tetap **privat**. `Produk::new(nama, harga)` membuat produk baru. `harga_setelah_diskon(persen)` mengembalikan harga setelah dipotong diskon (pembulatan ke bawah). Diskon di atas 50 persen dianggap 50 persen.
+starter: |
+  mod toko {
+      struct Produk {
+          nama: String,
+          harga: u32,
+      }
+
+      impl Produk {
+          fn new(nama: &str, harga: u32) -> Self {
+              todo!()
+          }
+
+          fn harga_setelah_diskon(&self, persen: u32) -> u32 {
+              todo!()
+          }
+      }
+  }
+
+  fn main() {
+      let kopi = toko::Produk::new("Kopi susu", 18_000);
+      println!("{}: Rp{}", kopi.nama, kopi.harga_setelah_diskon(10));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use crate::toko::Produk;
+
+      #[test]
+      fn nama_bisa_dibaca() {
+          let p = Produk::new("Teh", 5_000);
+          assert_eq!(p.nama, "Teh");
+      }
+
+      #[test]
+      fn diskon_sepuluh_persen() {
+          assert_eq!(Produk::new("Kopi", 20_000).harga_setelah_diskon(10), 18_000);
+      }
+
+      #[test]
+      fn diskon_dibatasi_lima_puluh_persen() {
+          assert_eq!(Produk::new("Kopi", 20_000).harga_setelah_diskon(90), 10_000);
+      }
+
+      #[test]
+      fn tanpa_diskon() {
+          assert_eq!(Produk::new("Roti", 7_500).harga_setelah_diskon(0), 7_500);
+      }
+  }
+solution: |
+  mod toko {
+      pub struct Produk {
+          pub nama: String,
+          harga: u32,
+      }
+
+      impl Produk {
+          pub fn new(nama: &str, harga: u32) -> Self {
+              Self {
+                  nama: nama.to_string(),
+                  harga,
+              }
+          }
+
+          pub fn harga_setelah_diskon(&self, persen: u32) -> u32 {
+              let persen = persen.min(50);
+              self.harga * (100 - persen) / 100
+          }
+      }
+  }
+
+  fn main() {
+      let kopi = toko::Produk::new("Kopi susu", 18_000);
+      println!("{}: Rp{}", kopi.nama, kopi.harga_setelah_diskon(10));
+  }
+hints:
+  - "Butuh `pub` pada struct, field `nama`, dan kedua method. Field `harga` jangan diberi `pub`."
+  - "`persen.min(50)` mengembalikan nilai yang lebih kecil antara `persen` dan 50."
+  - "Kalikan dulu baru bagi: `self.harga * (100 - persen) / 100`. Jika dibagi dulu, hasil pembagian bulat bisa membuang angka."

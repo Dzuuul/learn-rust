@@ -1,0 +1,91 @@
+title: Tipe uang dengan operator
+lesson: trait-lanjutan
+prompt: |
+  Buat newtype `Rupiah` yang membungkus `u64`. Implementasikan dua trait:
+
+  `Add`, agar dua nilai `Rupiah` bisa dijumlahkan dengan `+`. `Display`, yang menampilkan nilai dengan awalan `Rp` dan titik sebagai pemisah ribuan, misalnya `Rp1.234.567`.
+starter: |
+  use std::fmt;
+  use std::ops::Add;
+
+  #[derive(Debug, Clone, Copy, PartialEq)]
+  struct Rupiah(u64);
+
+  impl Add for Rupiah {
+      type Output = Rupiah;
+
+      fn add(self, lain: Rupiah) -> Rupiah {
+          todo!()
+      }
+  }
+
+  impl fmt::Display for Rupiah {
+      fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+          todo!()
+      }
+  }
+
+  fn main() {
+      let total = Rupiah(18_000) + Rupiah(1_250_500);
+      println!("Total: {total}");
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn penjumlahan() {
+          assert_eq!(Rupiah(10_000) + Rupiah(2_500), Rupiah(12_500));
+      }
+
+      #[test]
+      fn pemisah_ribuan() {
+          assert_eq!(Rupiah(12_500).to_string(), "Rp12.500");
+          assert_eq!(Rupiah(1_234_567).to_string(), "Rp1.234.567");
+          assert_eq!(Rupiah(100_000).to_string(), "Rp100.000");
+      }
+
+      #[test]
+      fn tanpa_pemisah() {
+          assert_eq!(Rupiah(0).to_string(), "Rp0");
+          assert_eq!(Rupiah(999).to_string(), "Rp999");
+      }
+  }
+solution: |
+  use std::fmt;
+  use std::ops::Add;
+
+  #[derive(Debug, Clone, Copy, PartialEq)]
+  struct Rupiah(u64);
+
+  impl Add for Rupiah {
+      type Output = Rupiah;
+
+      fn add(self, lain: Rupiah) -> Rupiah {
+          Rupiah(self.0 + lain.0)
+      }
+  }
+
+  impl fmt::Display for Rupiah {
+      fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+          let angka = self.0.to_string();
+          let mut hasil = String::new();
+          for (i, c) in angka.chars().enumerate() {
+              if i > 0 && (angka.len() - i) % 3 == 0 {
+                  hasil.push('.');
+              }
+              hasil.push(c);
+          }
+          write!(f, "Rp{hasil}")
+      }
+  }
+
+  fn main() {
+      let total = Rupiah(18_000) + Rupiah(1_250_500);
+      println!("Total: {total}");
+  }
+hints:
+  - "Isi newtype diakses dengan `.0`, jadi penjumlahannya `Rupiah(self.0 + lain.0)`."
+  - "Ubah angka menjadi teks dengan `to_string()`, lalu ulangi setiap karakternya bersama indeksnya."
+  - "Sisipkan titik sebelum karakter ke-`i` jika `i > 0` dan sisa digit di sebelah kanannya (`panjang - i`) habis dibagi 3."

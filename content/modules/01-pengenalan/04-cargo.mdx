@@ -1,0 +1,89 @@
+---
+title: Mengenal Cargo
+description: Membuat proyek, menjalankan, memeriksa, dan menambahkan dependency dengan Cargo.
+duration: 12
+---
+
+Program kecil bisa dikompilasi langsung dengan `rustc main.rs`. Tetapi proyek sungguhan punya banyak file dan memakai library orang lain. Untuk itu ada **Cargo**, build tool sekaligus package manager Rust.
+
+## Membuat proyek baru
+
+```bash
+cargo new halo_cargo
+cd halo_cargo
+```
+
+Cargo membuat struktur berikut:
+
+```text
+halo_cargo/
+├── Cargo.toml
+├── .gitignore
+└── src/
+    └── main.rs
+```
+
+`src/main.rs` sudah berisi program "Hello, world!". Cargo juga langsung menyiapkan repository Git.
+
+## Cargo.toml
+
+```toml title="Cargo.toml"
+[package]
+name = "halo_cargo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+```
+
+File ini memakai format TOML. Bagian `[package]` berisi informasi proyek. `edition` menentukan edisi bahasa Rust yang dipakai. Kursus ini memakai edition 2024, yang terbaru.
+
+## Perintah sehari-hari
+
+| Perintah | Yang dilakukan |
+| --- | --- |
+| `cargo run` | Mengompilasi lalu menjalankan program |
+| `cargo build` | Mengompilasi ke `target/debug/` |
+| `cargo build --release` | Mengompilasi dengan optimasi ke `target/release/` |
+| `cargo check` | Memeriksa apakah kode bisa dikompilasi, tanpa membuat binary |
+| `cargo test` | Menjalankan semua test |
+| `cargo fmt` | Merapikan format kode |
+| `cargo clippy` | Memberi saran perbaikan kode |
+
+`cargo check` jauh lebih cepat daripada `cargo build` karena tidak menghasilkan file executable. Banyak programmer Rust menjalankannya berkali-kali selama menulis kode.
+
+Gunakan `--release` hanya untuk program yang akan dipakai sungguhan atau diukur performanya. Kompilasinya lebih lama, tetapi programnya bisa berjalan berkali-kali lebih cepat.
+
+## Menambahkan dependency
+
+Library Rust disebut **crate**, dan sebagian besar dipublikasikan di [crates.io](https://crates.io). Untuk menambahkan crate `rand` (pembangkit angka acak):
+
+```bash
+cargo add rand
+```
+
+Perintah ini menambahkan baris ke `Cargo.toml`:
+
+```toml
+[dependencies]
+rand = "0.10"
+```
+
+Saat build berikutnya, Cargo mengunduh `rand` beserta semua dependency-nya, lalu mencatat versi persisnya di `Cargo.lock`. File lock ini memastikan semua orang di tim membangun program dengan versi library yang sama.
+
+Playground di situs ini sudah menyediakan crate populer seperti `rand`, `serde`, `regex`, dan `tokio`:
+
+```rust run
+use rand::RngExt;
+
+fn main() {
+    let dadu = rand::rng().random_range(1..=6);
+    println!("Dadu menunjukkan angka {dadu}");
+}
+```
+
+Jalankan beberapa kali dan perhatikan angkanya berubah.
+
+<Callout type="note">
+Folder `target/` berisi hasil kompilasi dan bisa berukuran ratusan megabyte. Folder ini sudah otomatis dimasukkan ke `.gitignore`, dan aman dihapus dengan `cargo clean`.
+</Callout>

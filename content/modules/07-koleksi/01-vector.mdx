@@ -1,0 +1,112 @@
+---
+title: Vector
+description: Membuat, menambah, membaca, dan mengulang Vec<T>.
+duration: 15
+---
+
+`Vec<T>`, atau **vector**, menyimpan beberapa nilai bertipe sama secara berurutan di memori. Berbeda dengan array, ukurannya bisa bertambah dan berkurang saat program berjalan, karena isinya disimpan di heap.
+
+## Membuat vector
+
+```rust run
+fn main() {
+    let mut kosong: Vec<i32> = Vec::new();
+    kosong.push(10);
+    kosong.push(20);
+
+    let nilai = vec![80, 92, 75];
+    let nol = vec![0; 5];
+
+    println!("{kosong:?} {nilai:?} {nol:?}");
+}
+```
+
+Untuk `Vec::new()`, tipe elemennya perlu ditulis karena kompilator belum bisa menebaknya. Macro `vec!` lebih praktis karena tipenya terlihat dari isinya.
+
+## Membaca elemen
+
+Ada dua cara, dengan perilaku yang berbeda saat indeksnya tidak ada:
+
+```rust run
+fn main() {
+    let antrean = vec!["Ani", "Budi", "Citra"];
+
+    let kedua = &antrean[1];
+    println!("Yang kedua: {kedua}");
+
+    match antrean.get(5) {
+        Some(nama) => println!("Yang keenam: {nama}"),
+        None => println!("Tidak ada orang keenam"),
+    }
+}
+```
+
+`antrean[5]` akan membuat program panic, sedangkan `antrean.get(5)` mengembalikan `None`. Pakai indeks jika indeks yang salah berarti ada bug di programmu. Pakai `get` jika indeks itu wajar tidak ada, misalnya nomor yang diketik pengguna.
+
+## Aturan borrowing tetap berlaku
+
+```rust run expect-error
+fn main() {
+    let mut v = vec![1, 2, 3];
+    let pertama = &v[0];
+    v.push(4);
+    println!("Elemen pertama: {pertama}");
+}
+```
+
+Kenapa menambah elemen di akhir mempengaruhi referensi ke elemen pertama? Jika kapasitas vector sudah penuh, `push` meminta memori baru yang lebih besar dan memindahkan semua elemen ke sana. Referensi `pertama` akan menunjuk ke memori lama yang sudah dibebaskan. Kompilator mencegah situasi itu dengan aturan yang sama seperti di modul 3.
+
+## Mengulang elemen
+
+```rust run
+fn main() {
+    let mut harga = vec![12_000, 8_500, 30_000];
+
+    for h in &harga {
+        println!("Rp{h}");
+    }
+
+    for h in &mut harga {
+        *h += 1_000;
+    }
+
+    println!("Setelah naik: {harga:?}");
+    println!("Total: {}", harga.iter().sum::<i32>());
+}
+```
+
+`for h in &harga` meminjam setiap elemen. `for h in &mut harga` meminjam untuk diubah, dan `*h` (dereference) dipakai untuk mengakses nilai di balik referensi itu. Jika kamu menulis `for h in harga` tanpa `&`, vector-nya dipindahkan ke dalam perulangan dan tidak bisa dipakai lagi setelahnya.
+
+## Method yang sering dipakai
+
+| Method | Kegunaan |
+| --- | --- |
+| `len()` | jumlah elemen |
+| `is_empty()` | apakah kosong |
+| `push(x)` / `pop()` | menambah di akhir / mengambil dari akhir (`Option`) |
+| `insert(i, x)` / `remove(i)` | menyisipkan / menghapus di posisi tertentu |
+| `contains(&x)` | apakah ada elemen yang sama dengan `x` |
+| `sort()` / `reverse()` | mengurutkan / membalik urutan |
+| `first()` / `last()` | elemen pertama / terakhir (`Option`) |
+
+## Menyimpan beberapa jenis data
+
+Vector hanya bisa menyimpan satu tipe. Jika butuh beberapa jenis data, bungkus dengan enum:
+
+```rust run
+#[derive(Debug)]
+enum Sel {
+    Angka(i64),
+    Teks(String),
+    Kosong,
+}
+
+fn main() {
+    let baris = vec![
+        Sel::Teks(String::from("Jakarta")),
+        Sel::Angka(10_679_951),
+        Sel::Kosong,
+    ];
+    println!("{baris:?}");
+}
+```

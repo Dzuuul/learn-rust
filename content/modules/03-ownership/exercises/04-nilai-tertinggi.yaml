@@ -1,0 +1,55 @@
+title: Nilai tertinggi dari slice
+lesson: slice
+prompt: |
+  Lengkapi fungsi `tertinggi` yang menerima slice berisi angka dan mengembalikan angka terbesar di dalamnya. Kamu boleh menganggap slice-nya tidak pernah kosong.
+
+  Karena parameternya `&[i32]`, fungsi ini bisa dipanggil dengan array, vector, maupun sebagian dari keduanya.
+starter: |
+  fn tertinggi(angka: &[i32]) -> i32 {
+      todo!()
+  }
+
+  fn main() {
+      let nilai = [72, 91, 65, 88];
+      println!("Tertinggi: {}", tertinggi(&nilai));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn dari_array() {
+          assert_eq!(tertinggi(&[72, 91, 65, 88]), 91);
+      }
+
+      #[test]
+      fn dari_sebagian_array() {
+          let nilai = [99, 10, 20, 30];
+          assert_eq!(tertinggi(&nilai[1..]), 30);
+      }
+
+      #[test]
+      fn angka_negatif() {
+          assert_eq!(tertinggi(&[-8, -3, -5]), -3);
+      }
+  }
+solution: |
+  fn tertinggi(angka: &[i32]) -> i32 {
+      let mut maks = angka[0];
+      for &n in angka {
+          if n > maks {
+              maks = n;
+          }
+      }
+      maks
+  }
+
+  fn main() {
+      let nilai = [72, 91, 65, 88];
+      println!("Tertinggi: {}", tertinggi(&nilai));
+  }
+hints:
+  - "Mulai dengan menganggap elemen pertama `angka[0]` sebagai yang terbesar."
+  - "Saat mengulang slice, setiap elemen bertipe `&i32`. Tulis `for &n in angka` untuk langsung mendapat `i32`, atau bandingkan dengan `*n`."
+  - Jangan mulai dari 0, karena semua angka bisa saja negatif.

@@ -1,0 +1,66 @@
+title: Jarak dua titik
+lesson: mendefinisikan-struct
+prompt: |
+  Struct `Titik` menyimpan koordinat `x` dan `y`. Lengkapi fungsi `jarak` yang menghitung jarak lurus antara dua titik dengan rumus Pythagoras: akar dari (x2 - x1)² + (y2 - y1)².
+
+  Kedua titik dikirim sebagai referensi, jadi fungsi ini tidak mengambil kepemilikannya.
+starter: |
+  struct Titik {
+      x: f64,
+      y: f64,
+  }
+
+  fn jarak(a: &Titik, b: &Titik) -> f64 {
+      todo!()
+  }
+
+  fn main() {
+      let rumah = Titik { x: 0.0, y: 0.0 };
+      let sekolah = Titik { x: 3.0, y: 4.0 };
+      println!("Jarak: {}", jarak(&rumah, &sekolah));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn segitiga_tiga_empat_lima() {
+          let a = Titik { x: 0.0, y: 0.0 };
+          let b = Titik { x: 3.0, y: 4.0 };
+          assert!((jarak(&a, &b) - 5.0).abs() < 1e-9);
+      }
+
+      #[test]
+      fn titik_yang_sama() {
+          let a = Titik { x: 2.5, y: -1.0 };
+          assert_eq!(jarak(&a, &a), 0.0);
+      }
+
+      #[test]
+      fn urutan_tidak_berpengaruh() {
+          let a = Titik { x: -1.0, y: 2.0 };
+          let b = Titik { x: 5.0, y: -6.0 };
+          assert!((jarak(&a, &b) - jarak(&b, &a)).abs() < 1e-9);
+      }
+  }
+solution: |
+  struct Titik {
+      x: f64,
+      y: f64,
+  }
+
+  fn jarak(a: &Titik, b: &Titik) -> f64 {
+      let dx = b.x - a.x;
+      let dy = b.y - a.y;
+      (dx * dx + dy * dy).sqrt()
+  }
+
+  fn main() {
+      let rumah = Titik { x: 0.0, y: 0.0 };
+      let sekolah = Titik { x: 3.0, y: 4.0 };
+      println!("Jarak: {}", jarak(&rumah, &sekolah));
+  }
+hints:
+  - "Akses field dengan titik, misalnya `b.x - a.x`."
+  - "Tipe `f64` punya method `sqrt()` untuk akar kuadrat dan `powi(2)` untuk pangkat dua."

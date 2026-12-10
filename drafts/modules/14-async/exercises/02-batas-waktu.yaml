@@ -1,0 +1,76 @@
+title: Menyerah jika terlalu lama
+lesson: bersamaan
+prompt: |
+  `cari_harga` mensimulasikan permintaan harga ke sebuah toko. Ada toko yang cepat merespons, ada yang lambat.
+
+  Lengkapi `harga_dengan_batas`. Jika toko merespons dalam `batas_ms` milidetik, kembalikan `Ok(harga)`. Jika tidak, kembalikan `Err` berisi pesan `"<nama toko> tidak merespons dalam <batas> ms"`, tanpa menunggu toko itu selesai.
+starter: |
+  use std::time::Duration;
+  use tokio::time::sleep;
+
+  async fn cari_harga(toko: &str) -> u32 {
+      if toko == "Toko Cepat" {
+          sleep(Duration::from_millis(50)).await;
+          10_000
+      } else {
+          sleep(Duration::from_millis(1_000)).await;
+          9_000
+      }
+  }
+
+  async fn harga_dengan_batas(toko: &str, batas_ms: u64) -> Result<u32, String> {
+      todo!()
+  }
+
+  #[tokio::main]
+  async fn main() {
+      println!("{:?}", harga_dengan_batas("Toko Cepat", 200).await);
+      println!("{:?}", harga_dengan_batas("Toko Lambat", 200).await);
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+      use std::time::{Duration, Instant};
+
+      #[tokio::test]
+      async fn toko_cepat_berhasil() {
+          assert_eq!(harga_dengan_batas("Toko Cepat", 200).await, Ok(10_000));
+      }
+
+      #[tokio::test]
+      async fn toko_lambat_gagal_tanpa_menunggu() {
+          let mulai = Instant::now();
+          let hasil = harga_dengan_batas("Toko Lambat", 200).await;
+          assert_eq!(hasil, Err(String::from("Toko Lambat tidak merespons dalam 200 ms")));
+          assert!(mulai.elapsed() < Duration::from_millis(600));
+      }
+  }
+solution: |
+  use std::time::Duration;
+  use tokio::time::sleep;
+
+  async fn cari_harga(toko: &str) -> u32 {
+      if toko == "Toko Cepat" {
+          sleep(Duration::from_millis(50)).await;
+          10_000
+      } else {
+          sleep(Duration::from_millis(1_000)).await;
+          9_000
+      }
+  }
+
+  async fn harga_dengan_batas(toko: &str, batas_ms: u64) -> Result<u32, String> {
+      tokio::time::timeout(Duration::from_millis(batas_ms), cari_harga(toko))
+          .await
+          .map_err(|_| format!("{toko} tidak merespons dalam {batas_ms} ms"))
+  }
+
+  #[tokio::main]
+  async fn main() {
+      println!("{:?}", harga_dengan_batas("Toko Cepat", 200).await);
+      println!("{:?}", harga_dengan_batas("Toko Lambat", 200).await);
+  }
+hints:
+  - "`tokio::time::timeout(durasi, future).await` menghasilkan `Ok(nilai)` atau `Err(Elapsed)` jika waktunya habis."
+  - "Ubah error-nya menjadi pesan dengan `map_err(|_| format!(...))`."

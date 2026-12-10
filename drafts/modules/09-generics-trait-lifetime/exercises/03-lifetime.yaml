@@ -1,0 +1,74 @@
+title: Menambahkan anotasi lifetime
+lesson: lifetime
+prompt: |
+  Kode ini belum bisa dikompilasi karena kompilator tidak tahu berapa lama referensi yang dikembalikan tetap valid. Jalankan dulu dan baca pesan error-nya.
+
+  Tambahkan anotasi lifetime yang diperlukan pada fungsi `lebih_panjang` dan struct `Kalimat`. Lalu lengkapi method `kata_pertama`, yang mengembalikan kata pertama dari kalimat, atau teks kosong jika kalimatnya kosong.
+starter: |
+  fn lebih_panjang(a: &str, b: &str) -> &str {
+      if a.len() >= b.len() { a } else { b }
+  }
+
+  struct Kalimat {
+      teks: &str,
+  }
+
+  impl Kalimat {
+      fn kata_pertama(&self) -> &str {
+          todo!()
+      }
+  }
+
+  fn main() {
+      println!("{}", lebih_panjang("ferris", "rust"));
+      let k = Kalimat { teks: "Belajar Rust itu seru" };
+      println!("{}", k.kata_pertama());
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn memilih_yang_lebih_panjang() {
+          assert_eq!(lebih_panjang("ferris", "rust"), "ferris");
+          assert_eq!(lebih_panjang("go", "zig"), "zig");
+          assert_eq!(lebih_panjang("abc", "xyz"), "abc");
+      }
+
+      #[test]
+      fn kata_pertama_kalimat() {
+          let teks = String::from("  Belajar Rust itu seru");
+          let k = Kalimat { teks: &teks };
+          assert_eq!(k.kata_pertama(), "Belajar");
+      }
+
+      #[test]
+      fn kalimat_kosong() {
+          assert_eq!(Kalimat { teks: "" }.kata_pertama(), "");
+      }
+  }
+solution: |
+  fn lebih_panjang<'a>(a: &'a str, b: &'a str) -> &'a str {
+      if a.len() >= b.len() { a } else { b }
+  }
+
+  struct Kalimat<'a> {
+      teks: &'a str,
+  }
+
+  impl<'a> Kalimat<'a> {
+      fn kata_pertama(&self) -> &'a str {
+          self.teks.split_whitespace().next().unwrap_or("")
+      }
+  }
+
+  fn main() {
+      println!("{}", lebih_panjang("ferris", "rust"));
+      let k = Kalimat { teks: "Belajar Rust itu seru" };
+      println!("{}", k.kata_pertama());
+  }
+hints:
+  - "Tanda tangan fungsinya menjadi `fn lebih_panjang<'a>(a: &'a str, b: &'a str) -> &'a str`."
+  - "Struct yang menyimpan referensi ditulis `struct Kalimat<'a> { teks: &'a str }`, dan blok impl-nya `impl<'a> Kalimat<'a>`."
+  - "`split_whitespace().next()` mengembalikan `Option<&str>`. Pakai `unwrap_or(\"\")` untuk kalimat kosong."

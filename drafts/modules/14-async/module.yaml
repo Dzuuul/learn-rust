@@ -1,0 +1,43 @@
+title: Async dan await
+summary: Pemrograman asinkron untuk pekerjaan yang banyak menunggu, seperti jaringan, dengan async/await dan runtime tokio.
+quiz:
+  - question: "Apa yang terjadi jika `async fn` dipanggil tanpa `.await`?"
+    options:
+      - Fungsinya langsung berjalan di latar belakang
+      - Tidak ada yang berjalan, karena yang dihasilkan hanya sebuah future yang belum dijalankan
+      - Program panic
+      - Fungsinya berjalan di thread baru
+    answer: 1
+    explanation: "Future di Rust bersifat malas. Kompilator juga memberi peringatan `unused implementer of Future that must be used` untuk kode seperti ini."
+  - question: Kenapa program async di Rust membutuhkan runtime seperti tokio?
+    options:
+      - Karena async/await adalah fitur milik tokio, bukan milik Rust
+      - Karena standard library hanya menyediakan sintaks dan trait Future, sedangkan yang menjalankan future (executor) disediakan oleh crate
+      - Karena tokio membuat kode lebih aman
+      - Tidak perlu, runtime hanya untuk server web
+    answer: 1
+    explanation: "Pemisahan ini memungkinkan runtime yang berbeda untuk kebutuhan berbeda: tokio untuk server, embassy untuk mikrokontroler, dan seterusnya."
+  - question: "Dua operasi masing-masing menunggu 300 ms. Berapa kira-kira waktu totalnya jika dijalankan dengan `tokio::join!`?"
+    options:
+      - 600 ms
+      - Sekitar 300 ms, karena keduanya menunggu bersamaan
+      - 0 ms
+      - 900 ms
+    answer: 1
+    explanation: "Dengan `.await` satu per satu, totalnya sekitar 600 ms. `join!` menjalankan keduanya bersamaan, jadi totalnya sekitar waktu yang paling lama."
+  - question: "Kenapa `std::thread::sleep` sebaiknya tidak dipakai di dalam fungsi async?"
+    options:
+      - Karena tidak bisa dikompilasi
+      - Karena ia memblokir seluruh thread, sehingga task lain di thread yang sama ikut tertahan
+      - Karena durasinya tidak akurat
+      - Tidak ada masalah
+    answer: 1
+    explanation: "Gunakan `tokio::time::sleep(...).await`, yang menyerahkan giliran ke task lain selama menunggu. Untuk pekerjaan berat yang memblokir, pakai `tokio::task::spawn_blocking`."
+  - question: Untuk program yang menghitung statistik dari data besar di memori (berat di CPU, tanpa menunggu jaringan), mana yang lebih cocok?
+    options:
+      - Async, karena selalu lebih cepat
+      - Thread (atau rayon), karena pekerjaannya membutuhkan banyak inti prosesor, bukan menunggu
+      - Tidak bisa dibuat paralel
+      - Channel saja tanpa thread
+    answer: 1
+    explanation: "Async unggul untuk banyak pekerjaan yang sebagian besar waktunya menunggu (I/O). Untuk pekerjaan berat di CPU, thread lebih tepat."

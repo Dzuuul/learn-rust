@@ -1,0 +1,97 @@
+title: Membaca konfigurasi dari argumen
+lesson: menyempurnakan
+prompt: |
+  Lengkapi `Config::build`, yang membaca argumen dari iterator. Argumen pertama selalu nama program dan diabaikan. Berikutnya kata yang dicari, lalu nama berkas. Setelah itu boleh ada argumen opsional `-i` untuk pencarian tanpa membedakan huruf besar.
+
+  Kembalikan `Err("kata yang dicari belum diisi")` atau `Err("nama berkas belum diisi")` jika argumennya kurang, dan `Err("argumen tidak dikenal")` jika argumen keempat bukan `-i` atau masih ada argumen sesudahnya.
+starter: |
+  #[derive(Debug, PartialEq)]
+  pub struct Config {
+      pub kueri: String,
+      pub nama_berkas: String,
+      pub abaikan_huruf_besar: bool,
+  }
+
+  impl Config {
+      pub fn build(mut args: impl Iterator<Item = String>) -> Result<Config, &'static str> {
+          todo!()
+      }
+  }
+
+  fn main() {
+      let args = ["cari", "tak", "puisi.txt", "-i"].map(String::from).into_iter();
+      println!("{:?}", Config::build(args));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      fn bangun(args: &[&str]) -> Result<Config, &'static str> {
+          Config::build(args.iter().map(|a| a.to_string()))
+      }
+
+      #[test]
+      fn argumen_lengkap() {
+          assert_eq!(
+              bangun(&["cari", "tak", "puisi.txt"]),
+              Ok(Config {
+                  kueri: String::from("tak"),
+                  nama_berkas: String::from("puisi.txt"),
+                  abaikan_huruf_besar: false,
+              })
+          );
+      }
+
+      #[test]
+      fn dengan_opsi_i() {
+          assert!(bangun(&["cari", "tak", "puisi.txt", "-i"]).unwrap().abaikan_huruf_besar);
+      }
+
+      #[test]
+      fn argumen_kurang() {
+          assert_eq!(bangun(&["cari"]), Err("kata yang dicari belum diisi"));
+          assert_eq!(bangun(&["cari", "tak"]), Err("nama berkas belum diisi"));
+      }
+
+      #[test]
+      fn argumen_tidak_dikenal() {
+          assert_eq!(bangun(&["cari", "tak", "puisi.txt", "-x"]), Err("argumen tidak dikenal"));
+          assert_eq!(bangun(&["cari", "tak", "puisi.txt", "-i", "lagi"]), Err("argumen tidak dikenal"));
+      }
+  }
+solution: |
+  #[derive(Debug, PartialEq)]
+  pub struct Config {
+      pub kueri: String,
+      pub nama_berkas: String,
+      pub abaikan_huruf_besar: bool,
+  }
+
+  impl Config {
+      pub fn build(mut args: impl Iterator<Item = String>) -> Result<Config, &'static str> {
+          args.next();
+
+          let kueri = args.next().ok_or("kata yang dicari belum diisi")?;
+          let nama_berkas = args.next().ok_or("nama berkas belum diisi")?;
+          let abaikan_huruf_besar = match args.next().as_deref() {
+              None => false,
+              Some("-i") => true,
+              Some(_) => return Err("argumen tidak dikenal"),
+          };
+          if args.next().is_some() {
+              return Err("argumen tidak dikenal");
+          }
+
+          Ok(Config { kueri, nama_berkas, abaikan_huruf_besar })
+      }
+  }
+
+  fn main() {
+      let args = ["cari", "tak", "puisi.txt", "-i"].map(String::from).into_iter();
+      println!("{:?}", Config::build(args));
+  }
+hints:
+  - "Lewati nama program dengan `args.next();`, lalu ambil argumen berikutnya dengan `args.next().ok_or(\"...\")?`."
+  - "`args.next().as_deref()` mengubah `Option<String>` menjadi `Option<&str>`, sehingga bisa dicocokkan dengan `Some(\"-i\")` di dalam `match`."
+  - "Setelah opsi dibaca, pastikan `args.next()` bernilai `None`."

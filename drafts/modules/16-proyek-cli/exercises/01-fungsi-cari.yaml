@@ -1,0 +1,76 @@
+title: Fungsi pencarian
+lesson: tdd
+prompt: |
+  Lengkapi dua fungsi inti program `cari`.
+
+  `cari` mengembalikan setiap baris dari `isi` yang mengandung `kueri`, dengan membedakan huruf besar dan kecil. `cari_tanpa_huruf_besar` melakukan hal yang sama tanpa membedakan huruf besar dan kecil. Urutan baris pada hasil harus sama dengan urutan di teks aslinya.
+starter: |
+  pub fn cari<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+      todo!()
+  }
+
+  pub fn cari_tanpa_huruf_besar<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+      todo!()
+  }
+
+  fn main() {
+      let puisi = "Kalau sampai waktuku\n'Ku mau tak seorang 'kan merayu\nTak perlu sedu sedan itu";
+      println!("{:?}", cari("tak", puisi));
+      println!("{:?}", cari_tanpa_huruf_besar("tak", puisi));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      const PUISI: &str = "\
+  Kalau sampai waktuku
+  'Ku mau tak seorang 'kan merayu
+  Tidak juga kau
+  Tak perlu sedu sedan itu
+  Aku ini binatang jalang";
+
+      #[test]
+      fn membedakan_huruf_besar() {
+          assert_eq!(cari("tak", PUISI), vec!["'Ku mau tak seorang 'kan merayu"]);
+      }
+
+      #[test]
+      fn tanpa_membedakan_huruf_besar() {
+          assert_eq!(
+              cari_tanpa_huruf_besar("TAK", PUISI),
+              vec!["'Ku mau tak seorang 'kan merayu", "Tak perlu sedu sedan itu"]
+          );
+      }
+
+      #[test]
+      fn tidak_ditemukan() {
+          assert!(cari("rindu", PUISI).is_empty());
+      }
+
+      #[test]
+      fn kata_di_dalam_kata_lain() {
+          assert_eq!(cari("ku", PUISI), vec!["Kalau sampai waktuku", "Aku ini binatang jalang"]);
+      }
+  }
+solution: |
+  pub fn cari<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+      isi.lines().filter(|baris| baris.contains(kueri)).collect()
+  }
+
+  pub fn cari_tanpa_huruf_besar<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+      let kueri = kueri.to_lowercase();
+      isi.lines()
+          .filter(|baris| baris.to_lowercase().contains(&kueri))
+          .collect()
+  }
+
+  fn main() {
+      let puisi = "Kalau sampai waktuku\n'Ku mau tak seorang 'kan merayu\nTak perlu sedu sedan itu";
+      println!("{:?}", cari("tak", puisi));
+      println!("{:?}", cari_tanpa_huruf_besar("tak", puisi));
+  }
+hints:
+  - "`isi.lines()` menghasilkan iterator berisi setiap baris sebagai `&str` yang meminjam dari `isi`."
+  - "`filter(|baris| baris.contains(kueri))` lalu `collect()`."
+  - "Untuk versi tanpa huruf besar, ubah kueri dan setiap baris ke huruf kecil dengan `to_lowercase()` sebelum dibandingkan, tetapi tetap kumpulkan baris aslinya."

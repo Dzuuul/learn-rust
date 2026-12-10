@@ -1,0 +1,69 @@
+---
+title: Program pertama
+description: Fungsi main, macro println!, dan format! untuk menyusun teks.
+duration: 10
+---
+
+Tradisi belajar bahasa baru dimulai dengan mencetak satu kalimat ke layar. Di Rust, programnya seperti ini:
+
+```rust run
+fn main() {
+    println!("Halo, dunia!");
+}
+```
+
+Tekan **Jalankan**. Kode dikirim ke server, dikompilasi, lalu output-nya muncul di bawah.
+
+## Membedah programnya
+
+`fn main()` mendefinisikan sebuah **fungsi** bernama `main`. Fungsi ini istimewa: setiap program Rust yang bisa dijalankan dimulai dari `main`. Tanda kurung kosong berarti fungsi ini tidak menerima parameter, dan isi fungsi berada di antara kurung kurawal.
+
+`println!("Halo, dunia!");` mencetak teks lalu pindah baris. Perhatikan tiga hal:
+
+- `println!` diakhiri tanda seru karena ia adalah **macro**, bukan fungsi biasa. Macro adalah kode yang menghasilkan kode lain saat kompilasi. Untuk sekarang, cukup ingat bahwa tanda `!` berarti kamu memanggil macro.
+- Teks di antara tanda kutip ganda adalah **string literal**.
+- Baris diakhiri titik koma. Sebagian besar baris di Rust diakhiri titik koma.
+
+## Menyisipkan nilai
+
+`println!` bisa menyisipkan nilai ke dalam teks dengan placeholder `{}`:
+
+```rust run
+fn main() {
+    let bahasa = "Rust";
+    let tahun = 2015;
+
+    println!("{} versi 1.0 dirilis tahun {}.", bahasa, tahun);
+    println!("{bahasa} versi 1.0 dirilis tahun {tahun}.");
+}
+```
+
+Kedua baris menghasilkan teks yang sama. Bentuk kedua menulis nama variabel langsung di dalam kurung kurawal, dan lebih mudah dibaca.
+
+Kompilator memeriksa placeholder ini. Jika jumlah `{}` tidak sama dengan jumlah argumen, program tidak akan dikompilasi. Coba hapus `tahun` dari baris pertama lalu jalankan.
+
+## Menyusun teks tanpa mencetak
+
+Kadang kamu butuh teksnya, bukan mencetaknya. Untuk itu ada macro `format!`. Aturannya sama dengan `println!`, tetapi hasilnya dikembalikan sebagai nilai bertipe `String`:
+
+```rust run
+fn main() {
+    let nama = "Sari";
+    let sapaan = format!("Selamat pagi, {nama}!");
+
+    println!("{sapaan}");
+    println!("Panjang sapaan: {} karakter", sapaan.len());
+}
+```
+
+## Macro cetak lainnya
+
+| Macro | Kegunaan |
+| --- | --- |
+| `print!` | Mencetak tanpa pindah baris |
+| `println!` | Mencetak lalu pindah baris |
+| `eprintln!` | Mencetak ke *standard error*, untuk pesan kesalahan |
+| `format!` | Mengembalikan `String`, tidak mencetak apa pun |
+| `dbg!` | Mencetak nilai beserta nama file dan nomor barisnya, untuk debugging |
+
+Di latihan di bawah, kamu akan menulis fungsi pertamamu. Bentuk fungsinya sudah disiapkan. Kamu cukup mengganti `todo!()` dengan kode yang benar. `todo!()` adalah macro yang menandai kode yang belum selesai, dan akan membuat program berhenti jika dijalankan.

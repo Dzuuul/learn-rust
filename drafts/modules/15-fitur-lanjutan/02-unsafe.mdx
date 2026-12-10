@@ -1,0 +1,100 @@
+---
+title: Unsafe Rust
+description: Lima kemampuan tambahan, raw pointer, dan membungkus kode unsafe dengan API yang aman.
+duration: 18
+---
+
+Pemeriksaan kompilator Rust bersifat konservatif. Ia lebih memilih menolak program yang sebenarnya benar daripada menerima program yang salah. Kadang kamu tahu sesuatu yang tidak bisa dibuktikan kompilator, misalnya saat berinteraksi langsung dengan hardware atau dengan kode C. Untuk itu ada `unsafe`.
+
+## Lima kemampuan tambahan
+
+Di dalam blok `unsafe`, kamu boleh:
+
+1. Melakukan dereference pada raw pointer.
+2. Memanggil fungsi atau method `unsafe`.
+3. Mengakses atau mengubah variabel `static mut`.
+4. Mengimplementasikan trait `unsafe`.
+5. Mengakses field `union`.
+
+Hanya itu. `unsafe` **tidak** mematikan borrow checker atau pemeriksaan tipe. Kata kuncinya berarti "programmer menjamin bagian ini aman", sehingga jika terjadi bug memori, kamu tahu harus mencari di blok `unsafe`. Karena itu, buat blok `unsafe` sekecil mungkin.
+
+## Raw pointer
+
+Raw pointer `*const T` dan `*mut T` mirip pointer di C. Ia boleh null, boleh menunjuk ke memori yang tidak valid, dan tidak mengikuti aturan borrowing. **Membuat** raw pointer aman. Yang tidak aman adalah **membaca** isinya:
+
+```rust run
+fn main() {
+    let mut angka = 5;
+
+    let baca = &raw const angka;
+    let tulis = &raw mut angka;
+
+    unsafe {
+        *tulis += 1;
+        println!("nilai lewat raw pointer: {}", *baca);
+    }
+}
+```
+
+## Membungkus unsafe dengan API yang aman
+
+Standard library punya `split_at_mut`, yang membagi slice menjadi dua bagian yang bisa diubah secara terpisah. Coba tulis sendiri dengan Rust biasa:
+
+```rust run expect-error
+fn bagi_dua_mut(nilai: &mut [i32], tengah: usize) -> (&mut [i32], &mut [i32]) {
+    (&mut nilai[..tengah], &mut nilai[tengah..])
+}
+
+fn main() {}
+```
+
+Borrow checker hanya melihat bahwa `nilai` dipinjam mutable dua kali. Ia tidak tahu bahwa kedua bagian tidak tumpang tindih. Kita tahu, jadi kita bisa memakai `unsafe`, lalu membungkusnya dalam fungsi yang aman dipakai siapa pun:
+
+```rust run
+use std::slice;
+
+fn bagi_dua_mut(nilai: &mut [i32], tengah: usize) -> (&mut [i32], &mut [i32]) {
+    let panjang = nilai.len();
+    let ptr = nilai.as_mut_ptr();
+    assert!(tengah <= panjang, "tengah melebihi panjang slice");
+
+    // AMAN: kedua bagian tidak tumpang tindih dan berada di dalam slice asli.
+    unsafe {
+        (
+            slice::from_raw_parts_mut(ptr, tengah),
+            slice::from_raw_parts_mut(ptr.add(tengah), panjang - tengah),
+        )
+    }
+}
+
+fn main() {
+    let mut v = vec![1, 2, 3, 4, 5, 6];
+    let (kiri, kanan) = bagi_dua_mut(&mut v, 3);
+    kiri[0] = 100;
+    kanan[0] = 400;
+    println!("{v:?}");
+}
+```
+
+`assert!` memastikan syaratnya terpenuhi sebelum masuk ke blok `unsafe`. Komentar `AMAN:` menjelaskan kenapa blok itu benar. Biasakan menulis keduanya.
+
+## Fungsi unsafe dan FFI
+
+Fungsi bertanda `unsafe fn` punya syarat yang harus dipenuhi pemanggil, dan syarat itu ditulis di bagian `# Safety` dokumentasinya. Contoh paling umum adalah memanggil fungsi dari bahasa lain (*foreign function interface*), seperti fungsi `abs` dari pustaka standar C:
+
+```rust run
+unsafe extern "C" {
+    fn abs(input: i32) -> i32;
+}
+
+fn main() {
+    let hasil = unsafe { abs(-3) };
+    println!("|-3| menurut C = {hasil}");
+}
+```
+
+Kompilator tidak bisa memeriksa kode C, jadi setiap pemanggilannya `unsafe`.
+
+<Callout type="tip">
+Untuk memeriksa kode `unsafe`, gunakan **Miri** (`cargo +nightly miri test`). Miri menjalankan program di interpreter yang mendeteksi perilaku tak terdefinisi seperti akses di luar batas atau pelanggaran aturan aliasing.
+</Callout>

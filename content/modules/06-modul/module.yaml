@@ -1,0 +1,43 @@
+title: Package, crate, dan modul
+summary: Mengorganisasi kode yang mulai besar, mengatur apa yang publik dan privat, serta memakai crate lain.
+quiz:
+  - question: Apa beda package dan crate?
+    options:
+      - Sama saja, hanya beda nama
+      - Package berisi `Cargo.toml` dan satu atau lebih crate. Crate adalah unit yang dikompilasi
+      - Crate berisi beberapa package
+      - Package hanya untuk library, crate hanya untuk program
+    answer: 1
+    explanation: Satu package boleh punya paling banyak satu library crate dan sebanyak apa pun binary crate. `cargo new` membuat package dengan satu binary crate (`src/main.rs`).
+  - question: Secara default, item di dalam modul bersifat...
+    options:
+      - Publik untuk semua kode
+      - Privat, hanya bisa diakses dari modul itu sendiri dan modul turunannya
+      - Publik hanya di dalam satu file
+      - Privat untuk semua kode, termasuk modul itu sendiri
+    answer: 1
+    explanation: "Semua item privat secara default. Tambahkan `pub` untuk membukanya ke modul induk."
+  - question: "Sebuah struct `pub struct Produk { nama: String }`. Apakah kode di luar modul bisa membaca `produk.nama`?"
+    options:
+      - Bisa, karena struct-nya `pub`
+      - Tidak bisa, field juga harus ditandai `pub`
+      - Bisa, tetapi hanya untuk dibaca
+      - Hanya jika memakai `use`
+    answer: 1
+    explanation: Membuat struct publik tidak otomatis membuat field-nya publik. Ini memungkinkan struct menjaga aturan internalnya, misalnya lewat method `new` yang memvalidasi data. Untuk enum, sebaliknya, semua varian ikut publik.
+  - question: Apa fungsi `use`?
+    options:
+      - Mengunduh crate dari internet
+      - Membuat jalan pintas (shortcut) ke sebuah path, sehingga nama panjang tidak perlu ditulis berulang
+      - Menyalin kode dari modul lain
+      - Membuat item menjadi publik
+    answer: 1
+    explanation: "`use std::collections::HashMap;` memungkinkan kamu menulis `HashMap` saja. `use` tidak menyalin kode dan tidak mengubah visibilitas. Untuk mengekspor ulang, pakai `pub use`."
+  - question: "Path `super::hitung()` merujuk ke..."
+    options:
+      - Fungsi `hitung` di crate root
+      - Fungsi `hitung` di modul induk dari modul saat ini
+      - Fungsi `hitung` di standard library
+      - Fungsi `hitung` milik trait `Super`
+    answer: 1
+    explanation: "`super` berarti modul induk, mirip `..` di path file. `crate::` dimulai dari akar crate, dan `self::` dari modul saat ini."

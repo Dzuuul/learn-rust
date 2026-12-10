@@ -1,0 +1,7 @@
+title: "Closure dan iterator"
+summary: "Fungsi tanpa nama yang menangkap lingkungannya, dan cara Rust memproses koleksi secara ringkas tanpa mengorbankan performa."
+status: draft
+outline:
+  - "Closure"
+  - "Iterator"
+  - "Membuat iterator sendiri dan soal performa"

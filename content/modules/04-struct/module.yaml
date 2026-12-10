@@ -1,0 +1,48 @@
+title: Struct
+summary: Mengelompokkan data yang saling berkaitan, lalu memberinya perilaku lewat method.
+quiz:
+  - question: Bagaimana cara mengubah satu field dari sebuah instance struct?
+    options:
+      - Tandai field itu dengan `mut` di definisi struct
+      - Seluruh instance harus dideklarasikan `let mut`
+      - Panggil method `set()` bawaan
+      - Field struct tidak pernah bisa diubah
+    answer: 1
+    explanation: Rust tidak mengizinkan sebagian field saja yang mutable. Mutabilitas melekat pada variabelnya, jadi seluruh instance harus `let mut`.
+  - question: Apa arti `..pengguna1` di kode berikut?
+    code: |
+      let pengguna2 = Pengguna {
+          email: String::from("b@contoh.id"),
+          ..pengguna1
+      };
+    options:
+      - Menyalin seluruh `pengguna1` lalu menimpa `email`
+      - Mengisi field lain yang belum disebut dengan nilai dari `pengguna1`
+      - Membuat referensi ke `pengguna1`
+      - Menggabungkan dua struct berbeda
+    answer: 1
+    explanation: Ini **struct update syntax**. Field yang tidak disebut diambil dari `pengguna1`. Perhatikan bahwa field bertipe non-`Copy` seperti `String` ikut dipindahkan, sehingga bagian itu dari `pengguna1` tidak bisa dipakai lagi.
+  - question: Kenapa `println!("{:?}", persegi)` gagal dikompilasi untuk struct buatan sendiri?
+    options:
+      - Karena struct tidak bisa dicetak sama sekali
+      - Karena struct belum mengimplementasikan trait `Debug`
+      - "Karena `{:?}` hanya untuk angka"
+      - Karena struct harus dicetak dengan `dbg!`
+    answer: 1
+    explanation: "Tambahkan `#[derive(Debug)]` di atas definisi struct agar kompilator membuatkan implementasi `Debug` secara otomatis."
+  - question: Apa beda `&self`, `&mut self`, dan `self` sebagai parameter pertama method?
+    options:
+      - Tidak ada bedanya, hanya gaya penulisan
+      - "Meminjam, meminjam untuk mengubah, dan mengambil kepemilikan instance"
+      - "`self` hanya boleh dipakai di associated function"
+      - "`&mut self` membuat salinan instance"
+    answer: 1
+    explanation: Pilih yang paling sempit sesuai kebutuhan. Kebanyakan method cukup `&self`. Method yang mengubah data memakai `&mut self`. Method yang mengubah instance menjadi sesuatu yang lain memakai `self`.
+  - question: Bagaimana memanggil associated function `persegi` yang tidak punya parameter `self`?
+    options:
+      - "`PersegiPanjang.persegi(3)`"
+      - "`PersegiPanjang::persegi(3)`"
+      - "`persegi(3)`"
+      - "`self.persegi(3)`"
+    answer: 1
+    explanation: "Associated function dipanggil dengan nama tipe dan `::`, sama seperti `String::from`. Fungsi seperti ini sering dipakai sebagai konstruktor."

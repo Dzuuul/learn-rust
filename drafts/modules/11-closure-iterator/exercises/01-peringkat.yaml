@@ -1,0 +1,51 @@
+title: Daftar peserta lulus
+lesson: iterator
+prompt: |
+  Lengkapi `peserta_lulus`, yang menerima daftar pasangan nama dan nilai beserta nilai batas lulus. Fungsi ini mengembalikan nama peserta yang nilainya **sama dengan atau di atas** batas, diurutkan dari nilai tertinggi. Jika nilainya sama, pertahankan urutan aslinya.
+
+  Coba kerjakan dengan rantai iterator, tanpa perulangan `for`.
+starter: |
+  fn peserta_lulus(peserta: &[(&str, u32)], batas: u32) -> Vec<String> {
+      todo!()
+  }
+
+  fn main() {
+      let kelas = [("Ani", 82), ("Budi", 67), ("Citra", 95), ("Dodi", 82)];
+      println!("{:?}", peserta_lulus(&kelas, 75));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn urut_dari_nilai_tertinggi() {
+          let kelas = [("Ani", 82), ("Budi", 67), ("Citra", 95), ("Dodi", 82)];
+          assert_eq!(peserta_lulus(&kelas, 75), vec!["Citra", "Ani", "Dodi"]);
+      }
+
+      #[test]
+      fn nilai_tepat_di_batas_lulus() {
+          assert_eq!(peserta_lulus(&[("Eka", 75)], 75), vec!["Eka"]);
+      }
+
+      #[test]
+      fn tidak_ada_yang_lulus() {
+          assert!(peserta_lulus(&[("Fajar", 40)], 75).is_empty());
+      }
+  }
+solution: |
+  fn peserta_lulus(peserta: &[(&str, u32)], batas: u32) -> Vec<String> {
+      let mut lulus: Vec<&(&str, u32)> = peserta.iter().filter(|(_, nilai)| *nilai >= batas).collect();
+      lulus.sort_by(|a, b| b.1.cmp(&a.1));
+      lulus.into_iter().map(|(nama, _)| nama.to_string()).collect()
+  }
+
+  fn main() {
+      let kelas = [("Ani", 82), ("Budi", 67), ("Citra", 95), ("Dodi", 82)];
+      println!("{:?}", peserta_lulus(&kelas, 75));
+  }
+hints:
+  - "Mulai dengan `peserta.iter().filter(|(_, nilai)| *nilai >= batas)`."
+  - "`collect` dulu ke `Vec`, lalu urutkan dengan `sort_by(|a, b| b.1.cmp(&a.1))`. `sort_by` bersifat stabil, jadi nilai yang sama tetap pada urutan aslinya."
+  - "Terakhir, `map` setiap pasangan menjadi `nama.to_string()` dan `collect`."

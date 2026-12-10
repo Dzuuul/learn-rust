@@ -1,0 +1,67 @@
+---
+title: Function pointer dan mengembalikan closure
+description: Mengirim fungsi bernama sebagai argumen, dan mengembalikan closure dari fungsi.
+duration: 10
+---
+
+## Function pointer
+
+Fungsi biasa juga bisa dikirim sebagai argumen. Tipenya ditulis dengan `fn` huruf kecil:
+
+```rust run
+fn tambah_satu(x: i32) -> i32 {
+    x + 1
+}
+
+fn lakukan_dua_kali(f: fn(i32) -> i32, nilai: i32) -> i32 {
+    f(f(nilai))
+}
+
+#[derive(Debug)]
+enum Status {
+    Nilai(u32),
+}
+
+fn main() {
+    println!("{}", lakukan_dua_kali(tambah_satu, 5));
+
+    let teks: Vec<String> = [1, 2, 3].iter().map(ToString::to_string).collect();
+    println!("{teks:?}");
+
+    let status: Vec<Status> = (1..=3).map(Status::Nilai).collect();
+    println!("{status:?}");
+}
+```
+
+`fn` (function pointer) adalah tipe, sedangkan `Fn` adalah trait. Function pointer mengimplementasikan ketiga trait closure, jadi fungsi bernama bisa dipakai di mana pun closure diterima. Perhatikan juga `Status::Nilai`: konstruktor varian enum adalah fungsi, sehingga bisa langsung dikirim ke `map`.
+
+Saat berinteraksi dengan kode C yang tidak mengenal closure, hanya `fn` yang bisa dipakai.
+
+## Mengembalikan closure
+
+Setiap closure punya tipe unik yang tidak bisa ditulis, jadi kembalikan dengan `impl Fn`:
+
+```rust run
+fn buat_pengali(faktor: i32) -> impl Fn(i32) -> i32 {
+    move |x| x * faktor
+}
+
+fn buat_operasi(nama: &str) -> Box<dyn Fn(i32) -> i32> {
+    match nama {
+        "ganda" => Box::new(|x| x * 2),
+        "kuadrat" => Box::new(|x| x * x),
+        _ => Box::new(|x| x),
+    }
+}
+
+fn main() {
+    let kali_tiga = buat_pengali(3);
+    println!("{}", kali_tiga(7));
+
+    let langkah: Vec<Box<dyn Fn(i32) -> i32>> = vec![buat_operasi("ganda"), buat_operasi("kuadrat")];
+    let hasil = langkah.iter().fold(3, |acc, f| f(acc));
+    println!("(3 * 2)^2 = {hasil}");
+}
+```
+
+`impl Fn` hanya bisa mengembalikan **satu** tipe closure. Jika fungsi bisa mengembalikan closure yang berbeda-beda, seperti `buat_operasi`, bungkus dengan `Box<dyn Fn>`.

@@ -1,0 +1,72 @@
+---
+title: Membuat thread
+description: thread::spawn, join, dan closure move.
+duration: 15
+---
+
+Program biasanya berjalan di satu **thread**: instruksi dikerjakan satu per satu. Dengan beberapa thread, beberapa bagian program bisa berjalan bersamaan dan memanfaatkan banyak inti prosesor.
+
+Konsekuensinya, urutan kerja antar thread tidak bisa ditebak. Di banyak bahasa, ini sumber bug yang paling sulit dilacak: *data race*, *deadlock*, dan bug yang hanya muncul sesekali. Rust mencegah sebagian besar masalah ini saat kompilasi. Komunitas Rust menyebutnya **fearless concurrency**.
+
+## thread::spawn
+
+```rust run
+use std::thread;
+use std::time::Duration;
+
+fn main() {
+    let pekerja = thread::spawn(|| {
+        for i in 1..=5 {
+            println!("thread baru: langkah {i}");
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+
+    for i in 1..=3 {
+        println!("thread utama: langkah {i}");
+        thread::sleep(Duration::from_millis(1));
+    }
+
+    pekerja.join().unwrap();
+    println!("selesai");
+}
+```
+
+Jalankan beberapa kali. Urutan baris bisa berbeda setiap kali, karena sistem operasi yang mengatur giliran thread.
+
+`thread::spawn` mengembalikan `JoinHandle`. Memanggil `join()` membuat thread utama menunggu sampai thread itu selesai. Tanpa `join()`, thread baru ikut berhenti saat `main` selesai, meskipun pekerjaannya belum tuntas.
+
+## Closure move
+
+Thread baru sering membutuhkan data dari thread yang membuatnya:
+
+```rust run expect-error
+use std::thread;
+
+fn main() {
+    let v = vec![1, 2, 3];
+    let h = thread::spawn(|| {
+        println!("isi vector: {v:?}");
+    });
+    h.join().unwrap();
+}
+```
+
+Closure hanya meminjam `v`. Rust tidak bisa memastikan thread baru selesai sebelum `v` dibebaskan, karena bisa saja thread utama melakukan `drop(v)` lalu thread baru membaca memori yang sudah hilang. Solusinya, pindahkan kepemilikan ke thread baru dengan `move`:
+
+```rust run
+use std::thread;
+
+fn main() {
+    let v = vec![1, 2, 3];
+    let h = thread::spawn(move || {
+        let total: i32 = v.iter().sum();
+        total
+    });
+
+    let total = h.join().unwrap();
+    println!("total dari thread lain: {total}");
+}
+```
+
+Nilai yang dikembalikan closure bisa diambil lewat `join()`. Hasilnya `Result`, karena thread itu mungkin panic.

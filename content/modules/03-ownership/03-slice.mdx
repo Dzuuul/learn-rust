@@ -1,0 +1,98 @@
+---
+title: Slice
+description: Merujuk sebagian koleksi dengan &str dan &[T].
+duration: 15
+---
+
+**Slice** adalah referensi ke sebagian elemen yang berurutan di dalam sebuah koleksi. Karena slice adalah referensi, ia tidak memiliki datanya.
+
+## String slice
+
+```rust run
+fn main() {
+    let kalimat = String::from("selamat pagi Jakarta");
+
+    let pertama = &kalimat[0..7];
+    let kedua = &kalimat[8..12];
+    let terakhir = &kalimat[13..];
+
+    println!("{pertama} | {kedua} | {terakhir}");
+}
+```
+
+`&kalimat[0..7]` artinya referensi ke byte nomor 0 sampai sebelum 7. Range boleh disingkat: `[..7]` dari awal, `[13..]` sampai akhir, dan `[..]` seluruhnya. Tipe string slice ditulis `&str`.
+
+## Kenapa slice lebih aman
+
+Misalkan kita ingin mencari kata pertama dari sebuah kalimat. Tanpa slice, kita mungkin mengembalikan indeks akhir kata pertama sebagai angka. Masalahnya, angka itu tidak terhubung dengan kalimatnya. Jika kalimatnya diubah, indeksnya jadi tidak bermakna dan tidak ada yang memperingatkan.
+
+Dengan slice, kompilator ikut menjaga:
+
+```rust run expect-error
+fn kata_pertama(s: &str) -> &str {
+    for (i, huruf) in s.char_indices() {
+        if huruf == ' ' {
+            return &s[..i];
+        }
+    }
+    s
+}
+
+fn main() {
+    let mut kalimat = String::from("halo dunia");
+    let kata = kata_pertama(&kalimat);
+    kalimat.clear();
+    println!("Kata pertama: {kata}");
+}
+```
+
+`kata` adalah referensi biasa ke dalam `kalimat`, sedangkan `clear` butuh referensi mutable. Aturan borrowing melarang keduanya hidup bersamaan, jadi bug ini tertangkap saat kompilasi. Hapus baris `kalimat.clear();` dan programnya berjalan.
+
+## String literal adalah slice
+
+```rust
+let s = "halo";
+```
+
+Tipe `s` adalah `&str`: slice yang menunjuk teks yang tertanam di dalam file program. Itu sebabnya string literal tidak bisa diubah.
+
+Ini juga alasan parameter `&str` lebih fleksibel daripada `&String`. Fungsi yang menerima `&str` bisa dipanggil dengan string literal, dengan slice dari `String`, maupun dengan `&String` (Rust otomatis mengubah `&String` menjadi `&str` lewat mekanisme yang disebut *deref coercion*).
+
+```rust run
+fn sapa(nama: &str) {
+    println!("Halo, {nama}!");
+}
+
+fn main() {
+    let pemilik = String::from("Bayu Pratama");
+    sapa("Ferris");
+    sapa(&pemilik);
+    sapa(&pemilik[..4]);
+}
+```
+
+<Callout type="warning" title="Hati-hati dengan karakter non-ASCII">
+Indeks pada string slice dihitung dalam **byte**, bukan karakter. Huruf seperti é atau emoji memakai lebih dari satu byte. Memotong di tengah karakter akan membuat program panic. Untuk bekerja per karakter, gunakan method seperti `chars()` atau `char_indices()`.
+</Callout>
+
+## Slice untuk koleksi lain
+
+Slice juga bisa dibuat dari array dan vector. Tipenya `&[T]`:
+
+```rust run
+fn jumlah(angka: &[i32]) -> i32 {
+    let mut total = 0;
+    for n in angka {
+        total += n;
+    }
+    total
+}
+
+fn main() {
+    let nilai = [80, 75, 90, 60, 85];
+    println!("Total semua: {}", jumlah(&nilai));
+    println!("Total tiga terakhir: {}", jumlah(&nilai[2..]));
+}
+```
+
+Konsep ownership, borrowing, dan slice akan muncul di hampir setiap baris Rust yang kamu tulis. Jika terasa berat, tidak apa-apa. Kerjakan latihan di bawah, dan perhatikan baik-baik pesan dari kompilator.

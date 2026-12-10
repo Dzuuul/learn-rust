@@ -1,0 +1,64 @@
+title: Pembagian yang aman
+lesson: enum-dan-option
+prompt: |
+  Membagi dengan nol membuat program panic. Lengkapi `bagi` agar mengembalikan `None` jika pembaginya nol, dan `Some(hasil)` jika tidak.
+
+  Lalu lengkapi `bagi_atau_nol`, yang memakai `bagi` dan mengembalikan hasilnya, atau 0 jika hasilnya `None`.
+starter: |
+  fn bagi(a: i32, b: i32) -> Option<i32> {
+      todo!()
+  }
+
+  fn bagi_atau_nol(a: i32, b: i32) -> i32 {
+      todo!()
+  }
+
+  fn main() {
+      println!("{:?} {:?}", bagi(10, 2), bagi(1, 0));
+      println!("{}", bagi_atau_nol(7, 0));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn pembagian_biasa() {
+          assert_eq!(bagi(10, 2), Some(5));
+          assert_eq!(bagi(-9, 3), Some(-3));
+      }
+
+      #[test]
+      fn pembagi_nol() {
+          assert_eq!(bagi(1, 0), None);
+      }
+
+      #[test]
+      fn nilai_cadangan() {
+          assert_eq!(bagi_atau_nol(12, 4), 3);
+          assert_eq!(bagi_atau_nol(12, 0), 0);
+      }
+  }
+solution: |
+  fn bagi(a: i32, b: i32) -> Option<i32> {
+      if b == 0 {
+          None
+      } else {
+          Some(a / b)
+      }
+  }
+
+  fn bagi_atau_nol(a: i32, b: i32) -> i32 {
+      match bagi(a, b) {
+          Some(hasil) => hasil,
+          None => 0,
+      }
+  }
+
+  fn main() {
+      println!("{:?} {:?}", bagi(10, 2), bagi(1, 0));
+      println!("{}", bagi_atau_nol(7, 0));
+  }
+hints:
+  - "Untuk `bagi`, cukup `if b == 0 { None } else { Some(a / b) }`."
+  - "Untuk `bagi_atau_nol`, gunakan `match` pada hasil `bagi(a, b)`. Atau, setelah berhasil, coba versi singkatnya: `bagi(a, b).unwrap_or(0)`."

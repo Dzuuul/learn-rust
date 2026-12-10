@@ -1,0 +1,85 @@
+---
+title: Fungsi
+description: Parameter, nilai kembalian, serta beda statement dan expression.
+duration: 12
+---
+
+Fungsi dideklarasikan dengan `fn`. Nama fungsi dan variabel di Rust memakai gaya **snake_case**: huruf kecil semua, kata dipisah garis bawah.
+
+```rust run
+fn main() {
+    sapa_pengguna("Rina", 3);
+}
+
+fn sapa_pengguna(nama: &str, pesan_baru: u32) {
+    println!("Halo {nama}, ada {pesan_baru} pesan baru.");
+}
+```
+
+Urutan deklarasi tidak penting: `sapa_pengguna` boleh ditulis setelah `main`.
+
+## Parameter
+
+Setiap parameter **wajib** diberi tipe. Ini keputusan desain yang disengaja: karena tipe parameter selalu jelas, kompilator hampir tidak pernah perlu bertanya di bagian lain kode, dan pesan error-nya lebih tepat.
+
+## Statement dan expression
+
+Ini konsep penting yang membedakan Rust dari banyak bahasa lain:
+
+- **Statement** melakukan sesuatu tetapi tidak menghasilkan nilai. Contoh: `let x = 5;`.
+- **Expression** menghasilkan nilai. Contoh: `5 + 6`, pemanggilan fungsi, bahkan sebuah blok `{ }`.
+
+```rust run
+fn main() {
+    let y = {
+        let x = 3;
+        x + 1
+    };
+    println!("y = {y}");
+}
+```
+
+Blok di atas adalah expression yang menghasilkan `4`. Perhatikan bahwa `x + 1` **tidak** diakhiri titik koma. Menambahkan titik koma mengubah expression menjadi statement, dan blok itu akan menghasilkan `()`.
+
+## Nilai kembalian
+
+Tipe nilai kembalian ditulis setelah tanda panah `->`. Nilai yang dikembalikan adalah expression terakhir di badan fungsi:
+
+```rust run
+fn luas_persegi_panjang(panjang: f64, lebar: f64) -> f64 {
+    panjang * lebar
+}
+
+fn status_kelulusan(nilai: u32) -> &'static str {
+    if nilai < 60 {
+        return "remedial";
+    }
+    "lulus"
+}
+
+fn main() {
+    println!("{}", luas_persegi_panjang(4.0, 2.5));
+    println!("{}", status_kelulusan(55));
+    println!("{}", status_kelulusan(80));
+}
+```
+
+`return` dipakai untuk keluar lebih awal. Untuk nilai akhir, gaya yang lazim adalah menulis expression tanpa `return` dan tanpa titik koma.
+
+Kesalahan yang paling sering dilakukan pemula adalah menambahkan titik koma di baris terakhir:
+
+```rust run expect-error
+fn kuadrat(x: i32) -> i32 {
+    x * x;
+}
+
+fn main() {
+    println!("{}", kuadrat(4));
+}
+```
+
+Baca pesan error-nya: kompilator bilang fungsi ini mengembalikan `()` padahal dijanjikan `i32`, lalu menyarankan `help: remove this semicolon to return this value`.
+
+<Callout type="note">
+Tipe `&'static str` di contoh `status_kelulusan` adalah referensi ke teks yang tertanam di program. Artinya akan dijelaskan di modul ownership dan lifetime. Untuk sekarang, anggap saja ini tipe untuk teks tetap.
+</Callout>

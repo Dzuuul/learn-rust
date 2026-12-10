@@ -1,0 +1,48 @@
+title: Error handling
+summary: Membedakan error yang tidak bisa dipulihkan (panic) dan yang bisa ditangani (Result), serta operator ? untuk meneruskan error.
+quiz:
+  - question: Kapan sebaiknya memakai `panic!`?
+    options:
+      - Setiap kali input pengguna tidak valid
+      - Ketika program berada dalam keadaan yang seharusnya mustahil, yang berarti ada bug
+      - Setiap kali file tidak ditemukan
+      - Tidak pernah, panic dilarang di Rust
+    answer: 1
+    explanation: "Input salah dan file yang tidak ada adalah kejadian yang wajar dan harus ditangani dengan `Result`. Panic untuk pelanggaran asumsi yang berarti ada bug, atau di contoh dan test."
+  - question: Apa yang dilakukan operator `?` pada nilai `Err(e)`?
+    options:
+      - Mengabaikan error dan melanjutkan
+      - Membuat program panic
+      - Mengembalikan `Err(e)` dari fungsi saat ini (setelah dikonversi jika perlu)
+      - Mengubah error menjadi `None`
+    answer: 2
+    explanation: "Pada `Ok(v)`, `?` menghasilkan `v`. Pada `Err(e)`, `?` langsung `return Err(e.into())` dari fungsi. Karena itu `?` hanya bisa dipakai di fungsi yang mengembalikan `Result` (atau `Option`)."
+  - question: Apa beda `unwrap()` dan `expect("pesan")`?
+    options:
+      - "`expect` tidak pernah panic"
+      - Keduanya panic pada `Err`, tetapi `expect` menyertakan pesan yang kamu tulis
+      - "`unwrap` hanya untuk `Option`"
+      - "`expect` mengembalikan nilai default"
+    answer: 1
+    explanation: Pesan di `expect` sebaiknya menjelaskan kenapa kamu yakin nilainya pasti `Ok`. Ini membantu siapa pun yang membaca log saat asumsi itu ternyata salah.
+  - question: Kenapa kode ini tidak bisa dikompilasi?
+    code: |
+      fn main() {
+          let angka: i32 = "42".parse()?;
+          println!("{angka}");
+      }
+    options:
+      - Karena `"42"` tidak bisa diubah menjadi angka
+      - Karena `main` tidak mengembalikan `Result`, sehingga `?` tidak bisa dipakai
+      - "Karena `parse` tidak mengembalikan `Result`"
+      - Karena tipe `i32` harus ditulis di `parse::<i32>`
+    answer: 1
+    explanation: "`?` butuh fungsi yang mengembalikan `Result` atau `Option`. `main` juga boleh: `fn main() -> Result<(), Box<dyn std::error::Error>>`."
+  - question: Apa keuntungan membuat konstruktor `Tebakan::new` yang memvalidasi nilai, dengan field yang privat?
+    options:
+      - Program jadi lebih cepat
+      - Setiap `Tebakan` yang ada dijamin valid, sehingga fungsi lain tidak perlu memeriksa ulang
+      - Struct tidak perlu di-derive `Debug`
+      - Tidak ada keuntungannya
+    answer: 1
+    explanation: "Jika satu-satunya cara membuat `Tebakan` adalah lewat `new`, maka validasi cukup dilakukan sekali di sana. Tipenya sendiri menjadi bukti bahwa nilainya valid."

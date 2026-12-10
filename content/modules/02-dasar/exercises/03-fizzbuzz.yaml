@@ -1,0 +1,63 @@
+title: FizzBuzz
+lesson: kontrol-alur
+prompt: |
+  Lengkapi fungsi `fizzbuzz` yang menerima angka `n` dan mengembalikan:
+
+  `"FizzBuzz"` jika `n` habis dibagi 3 dan 5, `"Fizz"` jika hanya habis dibagi 3, `"Buzz"` jika hanya habis dibagi 5, dan angka itu sendiri dalam bentuk teks untuk kasus lainnya.
+starter: |
+  fn fizzbuzz(n: u32) -> String {
+      todo!()
+  }
+
+  fn main() {
+      for i in 1..=15 {
+          println!("{}", fizzbuzz(i));
+      }
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn kelipatan_tiga() {
+          assert_eq!(fizzbuzz(9), "Fizz");
+      }
+
+      #[test]
+      fn kelipatan_lima() {
+          assert_eq!(fizzbuzz(10), "Buzz");
+      }
+
+      #[test]
+      fn kelipatan_lima_belas() {
+          assert_eq!(fizzbuzz(30), "FizzBuzz");
+      }
+
+      #[test]
+      fn angka_biasa() {
+          assert_eq!(fizzbuzz(7), "7");
+      }
+  }
+solution: |
+  fn fizzbuzz(n: u32) -> String {
+      if n % 15 == 0 {
+          "FizzBuzz".to_string()
+      } else if n % 3 == 0 {
+          "Fizz".to_string()
+      } else if n % 5 == 0 {
+          "Buzz".to_string()
+      } else {
+          format!("{n}")
+      }
+  }
+
+  fn main() {
+      for i in 1..=15 {
+          println!("{}", fizzbuzz(i));
+      }
+  }
+hints:
+  - "Operator `%` menghasilkan sisa bagi. `n % 3 == 0` berarti `n` habis dibagi 3."
+  - Periksa kasus kelipatan 15 lebih dulu. Jika tidak, angka 15 akan tertangkap oleh pengecekan kelipatan 3.
+  - "Fungsi mengembalikan `String`. Ubah teks tetap dengan `\"Fizz\".to_string()`, dan angka dengan `format!(\"{n}\")`."

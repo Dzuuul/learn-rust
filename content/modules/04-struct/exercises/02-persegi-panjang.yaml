@@ -1,0 +1,89 @@
+title: Method persegi panjang
+lesson: method
+prompt: |
+  Lengkapi tiga bagian di blok `impl PersegiPanjang`:
+
+  `persegi(sisi)` adalah associated function yang membuat persegi panjang dengan lebar dan tinggi sama. `keliling(&self)` mengembalikan keliling. `bisa_memuat(&self, lain)` mengembalikan `true` jika persegi panjang ini lebih lebar **dan** lebih tinggi daripada `lain`.
+starter: |
+  #[derive(Debug, PartialEq)]
+  struct PersegiPanjang {
+      lebar: u32,
+      tinggi: u32,
+  }
+
+  impl PersegiPanjang {
+      fn persegi(sisi: u32) -> Self {
+          todo!()
+      }
+
+      fn keliling(&self) -> u32 {
+          todo!()
+      }
+
+      fn bisa_memuat(&self, lain: &PersegiPanjang) -> bool {
+          todo!()
+      }
+  }
+
+  fn main() {
+      let p = PersegiPanjang::persegi(5);
+      println!("{p:?} kelilingnya {}", p.keliling());
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn membuat_persegi() {
+          assert_eq!(PersegiPanjang::persegi(4), PersegiPanjang { lebar: 4, tinggi: 4 });
+      }
+
+      #[test]
+      fn menghitung_keliling() {
+          assert_eq!(PersegiPanjang { lebar: 3, tinggi: 7 }.keliling(), 20);
+      }
+
+      #[test]
+      fn besar_memuat_kecil() {
+          let besar = PersegiPanjang { lebar: 8, tinggi: 7 };
+          let kecil = PersegiPanjang { lebar: 5, tinggi: 1 };
+          assert!(besar.bisa_memuat(&kecil));
+          assert!(!kecil.bisa_memuat(&besar));
+      }
+
+      #[test]
+      fn ukuran_sama_tidak_memuat() {
+          let a = PersegiPanjang::persegi(5);
+          assert!(!a.bisa_memuat(&PersegiPanjang::persegi(5)));
+      }
+  }
+solution: |
+  #[derive(Debug, PartialEq)]
+  struct PersegiPanjang {
+      lebar: u32,
+      tinggi: u32,
+  }
+
+  impl PersegiPanjang {
+      fn persegi(sisi: u32) -> Self {
+          Self { lebar: sisi, tinggi: sisi }
+      }
+
+      fn keliling(&self) -> u32 {
+          2 * (self.lebar + self.tinggi)
+      }
+
+      fn bisa_memuat(&self, lain: &PersegiPanjang) -> bool {
+          self.lebar > lain.lebar && self.tinggi > lain.tinggi
+      }
+  }
+
+  fn main() {
+      let p = PersegiPanjang::persegi(5);
+      println!("{p:?} kelilingnya {}", p.keliling());
+  }
+hints:
+  - "Di dalam method, field diakses lewat `self`, misalnya `self.lebar`."
+  - "`Self { lebar: sisi, tinggi: sisi }` membuat instance baru dari tipe yang sedang diimplementasikan."
+  - "Gunakan `>` (bukan `>=`) untuk kedua sisi, digabung dengan `&&`."

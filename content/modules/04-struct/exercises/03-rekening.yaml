@@ -1,0 +1,96 @@
+title: Rekening tabungan
+lesson: method
+prompt: |
+  Lengkapi struct `Rekening` dengan tiga method:
+
+  `new(pemilik)` membuat rekening baru dengan saldo 0. `setor(&mut self, jumlah)` menambah saldo. `tarik(&mut self, jumlah)` mengurangi saldo dan mengembalikan `true`, tetapi jika saldo tidak cukup, saldo **tidak** berubah dan method mengembalikan `false`.
+starter: |
+  struct Rekening {
+      pemilik: String,
+      saldo: u64,
+  }
+
+  impl Rekening {
+      fn new(pemilik: &str) -> Self {
+          todo!()
+      }
+
+      fn setor(&mut self, jumlah: u64) {
+          todo!()
+      }
+
+      fn tarik(&mut self, jumlah: u64) -> bool {
+          todo!()
+      }
+  }
+
+  fn main() {
+      let mut r = Rekening::new("Dewi");
+      r.setor(50_000);
+      let berhasil = r.tarik(20_000);
+      println!("{}: saldo {} (tarik berhasil: {berhasil})", r.pemilik, r.saldo);
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn rekening_baru_saldonya_nol() {
+          let r = Rekening::new("Budi");
+          assert_eq!(r.pemilik, "Budi");
+          assert_eq!(r.saldo, 0);
+      }
+
+      #[test]
+      fn setor_lalu_tarik() {
+          let mut r = Rekening::new("Budi");
+          r.setor(100);
+          assert!(r.tarik(30));
+          assert_eq!(r.saldo, 70);
+      }
+
+      #[test]
+      fn saldo_tidak_cukup() {
+          let mut r = Rekening::new("Budi");
+          r.setor(10);
+          assert!(!r.tarik(11));
+          assert_eq!(r.saldo, 10);
+      }
+  }
+solution: |
+  struct Rekening {
+      pemilik: String,
+      saldo: u64,
+  }
+
+  impl Rekening {
+      fn new(pemilik: &str) -> Self {
+          Self {
+              pemilik: pemilik.to_string(),
+              saldo: 0,
+          }
+      }
+
+      fn setor(&mut self, jumlah: u64) {
+          self.saldo += jumlah;
+      }
+
+      fn tarik(&mut self, jumlah: u64) -> bool {
+          if jumlah > self.saldo {
+              return false;
+          }
+          self.saldo -= jumlah;
+          true
+      }
+  }
+
+  fn main() {
+      let mut r = Rekening::new("Dewi");
+      r.setor(50_000);
+      let berhasil = r.tarik(20_000);
+      println!("{}: saldo {} (tarik berhasil: {berhasil})", r.pemilik, r.saldo);
+  }
+hints:
+  - "Parameter `pemilik` bertipe `&str`, sedangkan field-nya `String`. Ubah dengan `pemilik.to_string()` atau `String::from(pemilik)`."
+  - "Periksa saldo sebelum mengurangi. `u64` tidak bisa negatif, jadi `self.saldo - jumlah` yang terlalu besar akan membuat program panic."

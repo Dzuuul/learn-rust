@@ -1,0 +1,110 @@
+---
+title: String
+description: String dan &str, menyusun teks, UTF-8, dan mengulang karakter.
+duration: 18
+---
+
+Teks di Rust sering membingungkan pemula. Penyebabnya bukan Rust yang rumit, tetapi teks itu sendiri memang rumit, dan Rust tidak menyembunyikannya.
+
+## String dan &str
+
+- `String` adalah teks yang **dimiliki**, bisa bertambah, dan disimpan di heap.
+- `&str` adalah **pinjaman** ke sebagian teks, entah dari sebuah `String` atau dari string literal di dalam program.
+
+```rust run
+fn main() {
+    let mut salam = String::from("Selamat");
+    salam.push_str(" pagi");
+    salam.push('!');
+
+    let literal: &str = "teks tetap";
+    let dari_literal: String = literal.to_string();
+
+    println!("{salam} / {literal} / {dari_literal}");
+}
+```
+
+## Menggabungkan teks
+
+```rust run
+fn main() {
+    let kota = String::from("Yogyakarta");
+    let provinsi = String::from("DIY");
+
+    let a = kota.clone() + ", " + &provinsi;
+    let b = format!("{kota}, {provinsi}");
+
+    println!("{a}\n{b}");
+}
+```
+
+Operator `+` mengambil kepemilikan teks di sebelah kiri dan meminjam teks di sebelah kanan. Itulah sebabnya `kota` di-clone dan `provinsi` ditulis `&provinsi`. Untuk menggabungkan lebih dari dua bagian, `format!` jauh lebih mudah dibaca dan tidak mengambil kepemilikan apa pun.
+
+## Kenapa tidak bisa diindeks?
+
+```rust run expect-error
+fn main() {
+    let kata = String::from("halo");
+    let h = kata[0];
+    println!("{h}");
+}
+```
+
+`String` menyimpan teks sebagai byte UTF-8. Huruf `h` memakai satu byte, tetapi huruf `é` memakai dua byte, aksara Jawa `ꦲ` tiga byte, dan emoji 🦀 empat byte. Jadi `kata[0]` tidak jelas maksudnya: byte pertama? Karakter pertama? Rust tidak mau menebak, dan meminta kamu memilih:
+
+```rust run
+fn main() {
+    let kata = "café 🦀";
+
+    println!("{} byte, {} karakter", kata.len(), kata.chars().count());
+
+    for c in kata.chars() {
+        print!("[{c}]");
+    }
+    println!();
+
+    for b in "é".bytes() {
+        print!("{b} ");
+    }
+    println!();
+
+    let huruf_pertama = kata.chars().next();
+    println!("{huruf_pertama:?}");
+}
+```
+
+`len()` menghitung **byte**, bukan karakter. Untuk jumlah karakter, pakai `chars().count()`.
+
+## Method yang sering dipakai
+
+```rust run
+fn main() {
+    let input = "  Rust,Go , Zig  ";
+
+    println!("[{}]", input.trim());
+    println!("{}", input.to_uppercase());
+    println!("{}", input.contains("Go"));
+    println!("{}", input.replace(",", " |"));
+
+    for bagian in input.split(',') {
+        println!("- {}", bagian.trim());
+    }
+
+    for kata in "satu  dua   tiga".split_whitespace() {
+        println!("kata: {kata}");
+    }
+}
+```
+
+| Method | Kegunaan |
+| --- | --- |
+| `trim()` | membuang spasi di awal dan akhir |
+| `to_uppercase()` / `to_lowercase()` | mengubah huruf besar/kecil |
+| `contains(pola)` / `starts_with(pola)` | mencari teks |
+| `replace(dari, ke)` | mengganti, menghasilkan `String` baru |
+| `split(pemisah)` | memecah teks |
+| `split_whitespace()` | memecah berdasarkan spasi, tab, atau baris baru |
+| `chars()` | mengulang per karakter |
+| `parse::<T>()` | mengubah teks menjadi angka atau tipe lain |
+
+Method seperti `trim` dan `split` mengembalikan `&str` yang meminjam dari teks aslinya, jadi tidak ada penyalinan. Method seperti `to_uppercase` dan `replace` membuat `String` baru.

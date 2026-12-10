@@ -1,0 +1,142 @@
+---
+title: Membaca file dan merapikan struktur
+description: Membaca isi file, memisahkan main.rs dan lib.rs, serta error handling yang ramah pengguna.
+duration: 22
+---
+
+## Membaca file
+
+`std::fs::read_to_string` membaca seluruh isi file menjadi `String`. Hasilnya `Result`, karena file mungkin tidak ada atau tidak bisa dibaca:
+
+```rust run
+use std::fs;
+
+fn main() -> std::io::Result<()> {
+    fs::write("puisi.txt", "Kalau sampai waktuku\n'Ku mau tak seorang 'kan merayu\n")?;
+
+    let isi = fs::read_to_string("puisi.txt")?;
+    println!("Isi berkas:\n{isi}");
+
+    match fs::read_to_string("tidak-ada.txt") {
+        Ok(_) => println!("ketemu?"),
+        Err(e) => println!("Gagal membaca: {e}"),
+    }
+    Ok(())
+}
+```
+
+Contoh di atas membuat file-nya lebih dulu dengan `fs::write`, karena di halaman ini belum ada `puisi.txt`.
+
+## Masalah pada main yang gemuk
+
+Jika semua kode ditaruh di `main`, ada empat masalah yang akan muncul seiring program membesar:
+
+1. `main` mengerjakan banyak hal sekaligus: membaca argumen, membaca file, dan mencari. Makin sulit dipahami.
+2. Variabel konfigurasi seperti `kueri` dan `nama_berkas` tercampur dengan variabel logika program.
+3. Semua error berakhir dengan panic dan pesan teknis yang membingungkan pengguna.
+4. Logikanya tidak bisa diuji.
+
+Pola yang dianjurkan komunitas Rust untuk program biner:
+
+- `main.rs` hanya membaca argumen, memanggil `run`, dan menangani error.
+- `lib.rs` berisi semua logika, termasuk `run`, sehingga bisa diuji.
+
+## Struct Config
+
+Kelompokkan konfigurasi dalam struct, dan validasi argumen di konstruktornya. Kurangnya argumen adalah kesalahan pengguna yang wajar, bukan bug, jadi kembalikan `Result`, bukan `panic!`:
+
+```rust run
+#[derive(Debug)]
+pub struct Config {
+    pub kueri: String,
+    pub nama_berkas: String,
+}
+
+impl Config {
+    pub fn build(args: &[String]) -> Result<Config, &'static str> {
+        if args.len() < 3 {
+            return Err("argumen kurang. Pemakaian: cari <kata> <berkas>");
+        }
+        Ok(Config {
+            kueri: args[1].clone(),
+            nama_berkas: args[2].clone(),
+        })
+    }
+}
+
+fn main() {
+    let lengkap = vec![String::from("cari"), String::from("tak"), String::from("puisi.txt")];
+    let kurang = vec![String::from("cari")];
+
+    println!("{:?}", Config::build(&lengkap));
+    println!("{:?}", Config::build(&kurang));
+}
+```
+
+Kita memakai `clone()` agar `Config` memiliki datanya sendiri. Untuk dua string pendek yang dibaca sekali, biayanya bisa diabaikan. Kita akan menghilangkannya dengan iterator di pelajaran terakhir.
+
+## Fungsi `run` dan `Box<dyn Error>`
+
+```rust title="src/lib.rs"
+use std::error::Error;
+use std::fs;
+
+pub struct Config {
+    pub kueri: String,
+    pub nama_berkas: String,
+}
+
+impl Config {
+    pub fn build(args: &[String]) -> Result<Config, &'static str> {
+        if args.len() < 3 {
+            return Err("argumen kurang. Pemakaian: cari <kata> <berkas>");
+        }
+        Ok(Config {
+            kueri: args[1].clone(),
+            nama_berkas: args[2].clone(),
+        })
+    }
+}
+
+pub fn run(config: Config) -> Result<(), Box<dyn Error>> {
+    let isi = fs::read_to_string(config.nama_berkas)?;
+    for baris in cari(&config.kueri, &isi) {
+        println!("{baris}");
+    }
+    Ok(())
+}
+
+pub fn cari<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+    // ditulis di pelajaran berikutnya
+    vec![]
+}
+```
+
+```rust title="src/main.rs"
+use std::env;
+use std::process;
+
+use cari::Config;
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+
+    let config = Config::build(&args).unwrap_or_else(|err| {
+        eprintln!("Gagal membaca argumen: {err}");
+        process::exit(1);
+    });
+
+    if let Err(e) = cari::run(config) {
+        eprintln!("Terjadi kesalahan: {e}");
+        process::exit(1);
+    }
+}
+```
+
+Beberapa hal yang patut diperhatikan:
+
+- `Box<dyn Error>` artinya "tipe error apa pun". `run` bisa meneruskan error dari `read_to_string` dengan `?` tanpa perlu tipe error khusus.
+- `run` tidak mengembalikan nilai yang berguna jika berhasil, jadi tipenya `Result<(), ...>`. Karena itu `main` cukup memakai `if let Err(e)`, bukan `unwrap_or_else`.
+- `process::exit(1)` menghentikan program dengan kode keluar bukan nol. Skrip shell dan CI memakai kode ini untuk mengetahui bahwa program gagal.
+- `eprintln!` menulis ke *standard error*, dibahas di pelajaran terakhir.
+- Nama crate library sama dengan nama package, jadi `main.rs` memakai `cari::Config` dan `cari::run`.

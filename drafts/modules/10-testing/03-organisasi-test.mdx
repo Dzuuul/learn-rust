@@ -1,0 +1,81 @@
+---
+title: Unit test, integration test, dan doc test
+description: Di mana menaruh test, dan bagaimana menguji crate dari sudut pandang pengguna.
+duration: 15
+---
+
+Komunitas Rust membagi test menjadi dua kelompok besar: **unit test** yang kecil dan terfokus, serta **integration test** yang menguji crate dari luar, seperti pengguna sungguhan.
+
+## Unit test
+
+Unit test ditaruh di file yang sama dengan kode yang diuji, di dalam modul `tests` bertanda `#[cfg(test)]`, seperti di pelajaran sebelumnya. Karena berada di dalam crate, unit test boleh menguji fungsi privat.
+
+## Integration test
+
+Integration test ditaruh di folder `tests/` yang sejajar dengan `src/`:
+
+```text
+kalkulator/
+├── Cargo.toml
+├── src/
+│   └── lib.rs
+└── tests/
+    ├── common/
+    │   └── mod.rs
+    └── operasi_dasar.rs
+```
+
+```rust title="src/lib.rs"
+pub fn tambah(a: i32, b: i32) -> i32 {
+    a + b
+}
+```
+
+```rust title="tests/operasi_dasar.rs"
+use kalkulator::tambah;
+
+mod common;
+
+#[test]
+fn tambah_dari_luar_crate() {
+    common::siapkan();
+    assert_eq!(tambah(2, 3), 5);
+}
+```
+
+```rust title="tests/common/mod.rs"
+pub fn siapkan() {
+    // data atau konfigurasi yang dipakai bersama oleh beberapa file test
+}
+```
+
+Beberapa hal yang perlu diingat:
+
+- Setiap file di `tests/` adalah crate terpisah. Ia hanya bisa memakai item `pub` dari library-mu, sama seperti pengguna luar.
+- `#[cfg(test)]` tidak diperlukan, karena folder `tests/` memang hanya dikompilasi saat menjalankan test.
+- Helper bersama ditaruh di `tests/common/mod.rs`, bukan `tests/common.rs`, agar cargo tidak menganggapnya file test.
+- Jalankan satu file saja dengan `cargo test --test operasi_dasar`.
+
+<Callout type="tip">
+Integration test hanya bisa menguji **library crate**. Karena itu, proyek Rust biasanya membuat `src/main.rs` setipis mungkin: membaca input, lalu memanggil fungsi di `src/lib.rs`. Semua logika yang penting tetap bisa diuji. Pola ini dipakai di modul 16.
+</Callout>
+
+## Doc test
+
+Komentar dokumentasi `///` boleh berisi contoh kode. `cargo test` ikut menjalankannya, sehingga contoh di dokumentasi tidak pernah usang:
+
+````rust title="src/lib.rs"
+/// Menambahkan dua ke sebuah angka.
+///
+/// # Contoh
+///
+/// ```
+/// let hasil = kalkulator::tambah_dua(5);
+/// assert_eq!(hasil, 7);
+/// ```
+pub fn tambah_dua(x: i32) -> i32 {
+    x + 2
+}
+````
+
+`cargo doc --open` membuat halaman dokumentasi HTML dari komentar ini, dengan format yang sama seperti dokumentasi di docs.rs.

@@ -1,0 +1,22 @@
+# Dipakai di VPS: docker compose -f compose.yaml up -d
+# Postgres berjalan di container `postgres_global` pada jaringan `infra_network`.
+services:
+  app:
+    image: learn-rust:latest
+    container_name: learn-rust
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${APP_PORT:-3007}:3000"
+    networks:
+      - infra_network
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  infra_network:
+    external: true

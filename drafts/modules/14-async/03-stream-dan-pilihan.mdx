@@ -1,0 +1,64 @@
+---
+title: Aliran data, dan memilih thread atau async
+description: Channel async sebagai aliran data, trait Stream, dan kapan memakai async.
+duration: 12
+---
+
+## Aliran data dengan channel async
+
+Future menghasilkan **satu** nilai. Untuk deretan nilai yang datang seiring waktu, misalnya pesan chat atau pembaruan harga, kita butuh aliran. Cara paling sederhana adalah channel async milik tokio:
+
+```rust run
+use std::time::Duration;
+use tokio::sync::mpsc;
+
+#[tokio::main]
+async fn main() {
+    let (tx, mut rx) = mpsc::channel(8);
+
+    tokio::spawn(async move {
+        for i in 1..=3 {
+            tx.send(format!("pembaruan harga #{i}")).await.unwrap();
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    });
+
+    while let Some(pesan) = rx.recv().await {
+        println!("{pesan}");
+    }
+    println!("aliran selesai");
+}
+```
+
+Bedanya dengan `std::sync::mpsc` di modul 13: `recv().await` tidak memblokir thread, dan kapasitas channel dibatasi (di sini 8). Jika penuh, `send().await` menunggu sampai ada ruang. Mekanisme ini (*backpressure*) mencegah pengirim yang cepat membanjiri penerima yang lambat.
+
+## Trait Stream
+
+Versi async dari `Iterator` disebut **Stream**. Trait ini belum ada di standard library, tetapi tersedia di crate `futures` dan `tokio-stream`, lengkap dengan adaptor seperti `map`, `filter`, dan `take`:
+
+```rust
+use tokio_stream::StreamExt;
+
+let mut harga = tokio_stream::iter(vec![12_000, 15_000, 9_000])
+    .filter(|h| *h > 10_000)
+    .map(|h| h * 2);
+
+while let Some(h) = harga.next().await {
+    println!("{h}");
+}
+```
+
+## Thread atau async?
+
+| Situasi | Pilihan |
+| --- | --- |
+| Server web, klien HTTP, chat, bot: banyak koneksi yang sebagian besar menunggu | async |
+| Pengolahan gambar, kompresi, statistik data besar: berat di CPU | thread atau `rayon` |
+| Program kecil yang hanya melakukan beberapa permintaan jaringan | keduanya bisa, kode sinkron biasa sering paling sederhana |
+| Campuran | async, dengan `spawn_blocking` untuk bagian yang berat |
+
+Async bukan pengganti thread. Runtime tokio sendiri memakai beberapa thread dan membagi task ke semuanya. Async adalah cara agar ribuan pekerjaan yang menunggu bisa berbagi sedikit thread.
+
+<Callout type="tip">
+Ekosistem web Rust dibangun di atas tokio: `axum` dan `actix-web` untuk server, `reqwest` untuk klien HTTP, `sqlx` untuk database. Setelah modul ini, kamu sudah punya dasar untuk mempelajari semuanya.
+</Callout>

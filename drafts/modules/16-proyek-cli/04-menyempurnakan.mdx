@@ -1,0 +1,111 @@
+---
+title: Menyempurnakan dan merilis
+description: Environment variable, standard error, perbaikan dengan iterator, dan cargo install.
+duration: 18
+---
+
+## Environment variable
+
+Pengguna memilih mode pencarian lewat environment variable `ABAIKAN_HURUF_BESAR`. Tambahkan field baru di `Config`:
+
+```rust title="src/lib.rs"
+use std::env;
+
+pub struct Config {
+    pub kueri: String,
+    pub nama_berkas: String,
+    pub abaikan_huruf_besar: bool,
+}
+
+// di dalam Config::build
+let abaikan_huruf_besar = env::var("ABAIKAN_HURUF_BESAR").is_ok();
+
+// di dalam run
+let hasil = if config.abaikan_huruf_besar {
+    cari_tanpa_huruf_besar(&config.kueri, &isi)
+} else {
+    cari(&config.kueri, &isi)
+};
+```
+
+`env::var` mengembalikan `Result`. Kita hanya peduli apakah variabelnya ada, bukan isinya, jadi cukup `is_ok()`.
+
+```bash
+cargo run -- tak puisi.txt                        # 1 baris
+ABAIKAN_HURUF_BESAR=1 cargo run -- tak puisi.txt  # 2 baris
+```
+
+Di PowerShell: `$Env:ABAIKAN_HURUF_BESAR=1; cargo run -- tak puisi.txt`.
+
+## Standard output dan standard error
+
+Terminal punya dua aliran keluaran: **standard output** untuk hasil program, dan **standard error** untuk pesan kesalahan. Bedanya terlihat saat hasil dialihkan ke file:
+
+```bash
+cargo run > hasil.txt
+```
+
+Jika pesan error dicetak dengan `println!`, pesan itu masuk ke `hasil.txt` dan pengguna tidak melihat apa pun di layar. Dengan `eprintln!`, pesan error tetap tampil di layar, sedangkan `hasil.txt` hanya berisi hasil pencarian. Itulah sebabnya `main.rs` di pelajaran sebelumnya memakai `eprintln!`.
+
+```rust run
+fn main() {
+    println!("ini hasil program (stdout)");
+    eprintln!("ini pesan kesalahan (stderr)");
+}
+```
+
+## Menghilangkan clone dengan iterator
+
+`Config::build` masih menyalin argumen dengan `clone()`, karena ia hanya meminjam slice. Padahal `env::args()` sudah menghasilkan `String` milik sendiri. Terima iterator-nya langsung, lalu pindahkan setiap nilainya ke `Config`:
+
+```rust run
+use std::env;
+
+#[derive(Debug)]
+pub struct Config {
+    pub kueri: String,
+    pub nama_berkas: String,
+    pub abaikan_huruf_besar: bool,
+}
+
+impl Config {
+    pub fn build(mut args: impl Iterator<Item = String>) -> Result<Config, &'static str> {
+        args.next(); // lewati nama program
+
+        let kueri = args.next().ok_or("kata yang dicari belum diisi")?;
+        let nama_berkas = args.next().ok_or("nama berkas belum diisi")?;
+        let abaikan_huruf_besar = env::var("ABAIKAN_HURUF_BESAR").is_ok();
+
+        Ok(Config { kueri, nama_berkas, abaikan_huruf_besar })
+    }
+}
+
+fn main() {
+    let args = ["cari", "tak", "puisi.txt"].map(String::from).into_iter();
+    println!("{:?}", Config::build(args));
+
+    let kurang = ["cari", "tak"].map(String::from).into_iter();
+    println!("{:?}", Config::build(kurang));
+}
+```
+
+Di `main.rs`, pemanggilannya menjadi `Config::build(env::args())`, tanpa `collect()`. Tidak ada lagi indeks yang bisa salah dan tidak ada lagi salinan. `ok_or` mengubah `Option` menjadi `Result`, sehingga `?` bisa dipakai.
+
+## Merilis program
+
+```bash
+cargo build --release      # binary teroptimasi di target/release/cari
+cargo install --path .     # memasang ke ~/.cargo/bin
+cari tak puisi.txt         # bisa dipanggil dari folder mana saja
+```
+
+Untuk membagikan program ke orang lain, unggah ke crates.io dengan `cargo publish` (perlu akun dan token API), sehingga siapa pun bisa memasangnya dengan `cargo install cari`. Nama ini mungkin sudah dipakai orang lain, jadi pilih nama yang unik.
+
+## Selamat!
+
+Kamu sudah membangun program Rust yang lengkap: membaca input, menangani error dengan rapi, teruji, dan siap dirilis. Beberapa arah belajar berikutnya:
+
+- **Aplikasi CLI yang lebih serius**: crate `clap` untuk argumen, `anyhow` dan `thiserror` untuk error, `ripgrep` sebagai contoh kode berkualitas tinggi.
+- **Web dan jaringan**: `axum`, `reqwest`, `sqlx`, di atas tokio dari modul 14.
+- **Sistem dan embedded**: The Embedded Rust Book dan `embassy`.
+- **Memperdalam bahasa**: *Rust for Rustaceans* (Jon Gjengset) dan *The Rustonomicon* untuk unsafe.

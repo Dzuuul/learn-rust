@@ -1,0 +1,39 @@
+title: Kartu nama
+lesson: halo-dunia
+prompt: |
+  Fungsi `kartu_nama` menerima nama dan kota, lalu mengembalikan teks dua baris dengan format berikut:
+
+  `Nama: <nama>` di baris pertama dan `Kota: <kota>` di baris kedua. Pisahkan kedua baris dengan karakter baris baru `\n`.
+starter: |
+  fn kartu_nama(nama: &str, kota: &str) -> String {
+      todo!()
+  }
+
+  fn main() {
+      println!("{}", kartu_nama("Ferris", "Bandung"));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn format_dua_baris() {
+          assert_eq!(kartu_nama("Ferris", "Bandung"), "Nama: Ferris\nKota: Bandung");
+      }
+
+      #[test]
+      fn data_lain() {
+          assert_eq!(kartu_nama("Ayu", "Makassar"), "Nama: Ayu\nKota: Makassar");
+      }
+  }
+solution: |
+  fn kartu_nama(nama: &str, kota: &str) -> String {
+      format!("Nama: {nama}\nKota: {kota}")
+  }
+
+  fn main() {
+      println!("{}", kartu_nama("Ferris", "Bandung"));
+  }
+hints:
+  - "Di dalam string literal, `\\n` ditulis langsung, misalnya `\"baris satu\\nbaris dua\"`."

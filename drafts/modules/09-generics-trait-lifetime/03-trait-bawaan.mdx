@@ -1,0 +1,101 @@
+---
+title: Trait bawaan yang sering dipakai
+description: derive, Display, Default, From dan Into, serta trait perbandingan.
+duration: 15
+---
+
+Standard library menyediakan banyak trait yang membuat tipe buatanmu terasa seperti tipe bawaan. Sebagian bisa dibuat otomatis dengan `derive`, sebagian lain perlu ditulis sendiri.
+
+## derive
+
+```rust run
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+enum Prioritas {
+    #[default]
+    Rendah,
+    Sedang,
+    Tinggi,
+}
+
+fn main() {
+    let a = Prioritas::Tinggi;
+    let b = a; // Copy: a masih bisa dipakai
+    println!("{a:?} {b:?}");
+    println!("sama? {}", a == b);
+    println!("Tinggi > Rendah? {}", Prioritas::Tinggi > Prioritas::Rendah);
+    println!("default: {:?}", Prioritas::default());
+
+    let mut daftar = vec![Prioritas::Sedang, Prioritas::Tinggi, Prioritas::Rendah];
+    daftar.sort();
+    println!("{daftar:?}");
+}
+```
+
+| Trait | Kegunaan |
+| --- | --- |
+| `Debug` | dicetak dengan `{:?}` |
+| `Clone` | disalin dengan `.clone()` |
+| `Copy` | disalin otomatis saat assignment; hanya untuk tipe yang seluruh isinya `Copy` |
+| `PartialEq` / `Eq` | dibandingkan dengan `==` |
+| `PartialOrd` / `Ord` | dibandingkan dengan `<`, `>`, dan bisa diurutkan dengan `sort()` |
+| `Hash` | dipakai sebagai kunci `HashMap` |
+| `Default` | punya nilai bawaan lewat `Tipe::default()` |
+
+Untuk enum, urutan perbandingan mengikuti urutan varian. Untuk struct, field dibandingkan satu per satu dari atas.
+
+## Display
+
+`Debug` untuk programmer, `Display` untuk pengguna. `Display` tidak bisa di-derive karena hanya kamu yang tahu tampilan yang pas:
+
+```rust run
+use std::fmt;
+
+struct Suhu {
+    celsius: f64,
+}
+
+impl fmt::Display for Suhu {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{:.1}°C", self.celsius)
+    }
+}
+
+fn main() {
+    let pagi = Suhu { celsius: 24.567 };
+    println!("Suhu pagi ini {pagi}");
+    let teks = pagi.to_string();
+    println!("{} karakter", teks.chars().count());
+}
+```
+
+Setelah `Display` diimplementasikan, method `to_string()` otomatis tersedia.
+
+## From dan Into
+
+`From` mendefinisikan cara mengubah satu tipe menjadi tipe lain. Mengimplementasikan `From` otomatis memberi `Into` ke arah sebaliknya:
+
+```rust run
+#[derive(Debug)]
+struct Celsius(f64);
+
+#[derive(Debug)]
+struct Fahrenheit(f64);
+
+impl From<Celsius> for Fahrenheit {
+    fn from(c: Celsius) -> Self {
+        Fahrenheit(c.0 * 9.0 / 5.0 + 32.0)
+    }
+}
+
+fn main() {
+    let a = Fahrenheit::from(Celsius(100.0));
+    let b: Fahrenheit = Celsius(37.0).into();
+    println!("{a:?} {b:?}");
+
+    let s: String = "halo".into();
+    let n: i64 = 42_i32.into();
+    println!("{s} {n}");
+}
+```
+
+`From` juga dipakai operator `?` untuk mengubah tipe error secara otomatis, seperti yang disinggung di modul 8.

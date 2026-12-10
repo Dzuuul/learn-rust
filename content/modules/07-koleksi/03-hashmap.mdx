@@ -1,0 +1,102 @@
+---
+title: HashMap
+description: Menyimpan pasangan kunci dan nilai, membaca, memperbarui, dan entry API.
+duration: 15
+---
+
+`HashMap<K, V>` menyimpan pasangan **kunci** dan **nilai**. Mencari nilai berdasarkan kuncinya sangat cepat, tidak peduli berapa banyak isinya. HashMap tidak otomatis tersedia, jadi perlu di-import.
+
+```rust run
+use std::collections::HashMap;
+
+fn main() {
+    let mut ibu_kota = HashMap::new();
+    ibu_kota.insert("Jawa Barat", "Bandung");
+    ibu_kota.insert("Sumatera Utara", "Medan");
+    ibu_kota.insert("Bali", "Denpasar");
+
+    match ibu_kota.get("Bali") {
+        Some(kota) => println!("Ibu kota Bali: {kota}"),
+        None => println!("Tidak ditemukan"),
+    }
+
+    let papua = ibu_kota.get("Papua").copied().unwrap_or("belum ada data");
+    println!("Papua: {papua}");
+
+    for (provinsi, kota) in &ibu_kota {
+        println!("{provinsi} -> {kota}");
+    }
+}
+```
+
+`get` mengembalikan `Option`, karena kuncinya mungkin tidak ada. Perhatikan juga bahwa urutan saat mengulang HashMap **tidak** sama dengan urutan saat memasukkan. Jika butuh urutan, pakai `BTreeMap`, yang mengurutkan berdasarkan kunci.
+
+## Ownership
+
+HashMap mengambil kepemilikan kunci dan nilai yang bukan tipe `Copy`:
+
+```rust run expect-error
+use std::collections::HashMap;
+
+fn main() {
+    let nama = String::from("Rina");
+    let mut skor = HashMap::new();
+    skor.insert(nama, 90);
+    println!("{nama}");
+}
+```
+
+Jika `nama` masih dibutuhkan, sisipkan `nama.clone()`.
+
+## Memperbarui nilai
+
+Ada tiga pola yang umum:
+
+```rust run
+use std::collections::HashMap;
+
+fn main() {
+    let mut stok = HashMap::new();
+
+    // 1. Timpa nilai lama
+    stok.insert("pensil", 10);
+    stok.insert("pensil", 25);
+
+    // 2. Sisipkan hanya jika kunci belum ada
+    stok.entry("pensil").or_insert(99);
+    stok.entry("penghapus").or_insert(5);
+
+    // 3. Perbarui berdasarkan nilai lama
+    let jumlah = stok.entry("penghapus").or_insert(0);
+    *jumlah += 3;
+
+    println!("{stok:?}");
+}
+```
+
+`entry` adalah API yang paling sering dipakai. `entry(kunci).or_insert(nilai)` mengembalikan referensi mutable ke nilai yang sudah ada, atau ke nilai baru jika kunci belum ada.
+
+## Contoh: menghitung kemunculan
+
+```rust run
+use std::collections::HashMap;
+
+fn main() {
+    let teks = "satu dua tiga dua tiga tiga";
+    let mut hitungan = HashMap::new();
+
+    for kata in teks.split_whitespace() {
+        *hitungan.entry(kata).or_insert(0) += 1;
+    }
+
+    let mut hasil: Vec<_> = hitungan.into_iter().collect();
+    hasil.sort();
+    println!("{hasil:?}");
+}
+```
+
+Baris `*hitungan.entry(kata).or_insert(0) += 1;` adalah pola yang akan kamu tulis berkali-kali. Kerjakan latihan di bawah untuk mempraktikkannya.
+
+<Callout type="note">
+Secara default, HashMap memakai fungsi hash SipHash yang tahan terhadap serangan HashDoS. Fungsi ini bukan yang tercepat, tetapi aman untuk data dari luar. Jika butuh performa maksimal pada data tepercaya, ada crate seperti `ahash` atau `rustc-hash`.
+</Callout>

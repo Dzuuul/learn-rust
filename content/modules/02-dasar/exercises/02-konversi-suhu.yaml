@@ -1,0 +1,49 @@
+title: Konversi suhu
+lesson: fungsi
+prompt: |
+  Tulis badan fungsi `celsius_ke_fahrenheit`. Rumusnya: **F = C × 9 / 5 + 32**.
+
+  Perhatikan bahwa parameternya bertipe `f64`, jadi semua angka di rumus juga harus ditulis sebagai desimal, misalnya `9.0`, bukan `9`.
+starter: |
+  fn celsius_ke_fahrenheit(c: f64) -> f64 {
+      todo!()
+  }
+
+  fn main() {
+      println!("30°C = {}°F", celsius_ke_fahrenheit(30.0));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      fn kira_kira(a: f64, b: f64) -> bool {
+          (a - b).abs() < 1e-9
+      }
+
+      #[test]
+      fn titik_beku_air() {
+          assert!(kira_kira(celsius_ke_fahrenheit(0.0), 32.0));
+      }
+
+      #[test]
+      fn titik_didih_air() {
+          assert!(kira_kira(celsius_ke_fahrenheit(100.0), 212.0));
+      }
+
+      #[test]
+      fn suhu_negatif() {
+          assert!(kira_kira(celsius_ke_fahrenheit(-40.0), -40.0));
+      }
+  }
+solution: |
+  fn celsius_ke_fahrenheit(c: f64) -> f64 {
+      c * 9.0 / 5.0 + 32.0
+  }
+
+  fn main() {
+      println!("30°C = {}°F", celsius_ke_fahrenheit(30.0));
+  }
+hints:
+  - "Rust tidak mencampur `f64` dengan bilangan bulat. `c * 9` ditolak, `c * 9.0` diterima."
+  - Ingat, baris terakhir fungsi tanpa titik koma adalah nilai kembaliannya.

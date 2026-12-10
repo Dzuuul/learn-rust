@@ -1,0 +1,146 @@
+---
+title: Iterator
+description: Trait Iterator, adaptor seperti map dan filter, serta consumer seperti collect dan sum.
+duration: 20
+---
+
+**Iterator** menghasilkan elemen satu per satu. Kamu sudah memakainya setiap kali menulis `for x in &v`. Sekarang kita lihat cara kerjanya dan cara memanfaatkannya lebih jauh.
+
+## Trait Iterator
+
+```rust
+pub trait Iterator {
+    type Item;
+    fn next(&mut self) -> Option<Self::Item>;
+    // ... puluhan method lain dengan implementasi default
+}
+```
+
+Yang wajib diimplementasikan hanya `next`, yang mengembalikan `Some(elemen)` atau `None` jika sudah habis:
+
+```rust run
+fn main() {
+    let v = vec!["satu", "dua"];
+    let mut it = v.iter();
+
+    println!("{:?}", it.next());
+    println!("{:?}", it.next());
+    println!("{:?}", it.next());
+}
+```
+
+Ada tiga cara membuat iterator dari koleksi:
+
+| Method | Menghasilkan | Koleksi setelahnya |
+| --- | --- | --- |
+| `iter()` | `&T` | tetap bisa dipakai |
+| `iter_mut()` | `&mut T` | tetap bisa dipakai, isinya mungkin berubah |
+| `into_iter()` | `T` | dipindahkan, tidak bisa dipakai lagi |
+
+## Iterator bersifat malas
+
+Method seperti `map` dan `filter` disebut **adaptor**. Mereka menghasilkan iterator baru, tetapi tidak mengerjakan apa pun sampai ada yang meminta elemennya:
+
+```rust run
+fn main() {
+    let v = vec![1, 2, 3];
+    let langkah = v.iter().map(|x| {
+        println!("memproses {x}");
+        x * 2
+    });
+    println!("Belum ada yang diproses.");
+
+    let hasil: Vec<i32> = langkah.collect();
+    println!("{hasil:?}");
+}
+```
+
+Yang memicu pekerjaan disebut **consumer**, seperti `collect`, `sum`, `count`, atau perulangan `for`.
+
+## Adaptor yang sering dipakai
+
+```rust run
+fn main() {
+    let nilai = vec![78, 92, 45, 88, 60, 95];
+
+    let lulus: Vec<i32> = nilai.iter().copied().filter(|&n| n >= 75).collect();
+    println!("lulus: {lulus:?}");
+
+    let tambah_bonus: Vec<i32> = nilai.iter().map(|n| n + 5).collect();
+    println!("bonus: {tambah_bonus:?}");
+
+    for (i, n) in nilai.iter().enumerate().skip(1).step_by(2) {
+        println!("indeks {i}: {n}");
+    }
+
+    let nama = ["Ani", "Budi", "Citra"];
+    let pasangan: Vec<String> = nama
+        .iter()
+        .zip(nilai.iter())
+        .map(|(nama, n)| format!("{nama}={n}"))
+        .collect();
+    println!("{pasangan:?}");
+
+    let tiga_teratas: Vec<i32> = {
+        let mut urut = nilai.clone();
+        urut.sort_by(|a, b| b.cmp(a));
+        urut.into_iter().take(3).collect()
+    };
+    println!("tiga teratas: {tiga_teratas:?}");
+}
+```
+
+| Adaptor | Kegunaan |
+| --- | --- |
+| `map(f)` | mengubah setiap elemen |
+| `filter(f)` | menyisakan elemen yang memenuhi syarat |
+| `filter_map(f)` | `filter` dan `map` sekaligus, untuk closure yang mengembalikan `Option` |
+| `enumerate()` | memberi pasangan `(indeks, elemen)` |
+| `zip(lain)` | memasangkan elemen dari dua iterator |
+| `take(n)` / `skip(n)` | mengambil / melewati `n` elemen pertama |
+| `rev()` | membalik urutan |
+| `copied()` / `cloned()` | mengubah `&T` menjadi `T` |
+| `chain(lain)` | menyambung dua iterator |
+
+## Consumer yang sering dipakai
+
+```rust run
+fn main() {
+    let harga = [12_000, 8_500, 30_000, 5_000];
+
+    println!("total: {}", harga.iter().sum::<u32>());
+    println!("jumlah: {}", harga.iter().count());
+    println!("termahal: {:?}", harga.iter().max());
+    println!("ada di atas 25rb? {}", harga.iter().any(|&h| h > 25_000));
+    println!("semua di atas 1rb? {}", harga.iter().all(|&h| h > 1_000));
+    println!("pertama di bawah 10rb: {:?}", harga.iter().find(|&&h| h < 10_000));
+    println!("posisinya: {:?}", harga.iter().position(|&h| h < 10_000));
+
+    let deret = harga.iter().fold(String::new(), |acc, h| {
+        if acc.is_empty() { h.to_string() } else { format!("{acc} + {h}") }
+    });
+    println!("{deret}");
+}
+```
+
+`collect` bisa menghasilkan banyak jenis koleksi. Tipe tujuannya ditentukan dari anotasi:
+
+```rust run
+use std::collections::{HashMap, HashSet};
+
+fn main() {
+    let kata = ["apel", "jeruk", "apel", "mangga"];
+
+    let unik: HashSet<&str> = kata.iter().copied().collect();
+    let panjang: HashMap<&str, usize> = kata.iter().map(|k| (*k, k.len())).collect();
+    let gabung: String = kata.iter().map(|k| k.to_uppercase()).collect::<Vec<_>>().join(", ");
+    let angka: Result<Vec<i32>, _> = ["1", "2", "tiga"].iter().map(|s| s.parse::<i32>()).collect();
+
+    println!("{} unik", unik.len());
+    println!("{:?}", panjang.get("mangga"));
+    println!("{gabung}");
+    println!("{angka:?}");
+}
+```
+
+Baris terakhir menarik: `collect` ke `Result<Vec<_>, _>` berhenti di error pertama. Ini cara ringkas mem-parse banyak nilai sekaligus.

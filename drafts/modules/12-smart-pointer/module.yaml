@@ -1,0 +1,48 @@
+title: Smart pointer
+summary: Box, Rc, RefCell, dan pola interior mutability untuk struktur data yang lebih kompleks.
+quiz:
+  - question: Kenapa enum ini ditolak kompilator?
+    code: |
+      enum Daftar {
+          Cons(i32, Daftar),
+          Nil,
+      }
+    options:
+      - Karena enum tidak boleh berisi angka
+      - Karena ukurannya tak terbatas, sebab `Daftar` berisi `Daftar` lagi secara langsung
+      - Karena varian harus bernama huruf kecil
+      - Karena `Nil` adalah kata kunci
+    answer: 1
+    explanation: "Rust harus tahu ukuran setiap tipe saat kompilasi. `Box<Daftar>` hanya sebuah pointer berukuran tetap, sehingga `Cons(i32, Box<Daftar>)` punya ukuran yang jelas."
+  - question: "`fn sapa(nama: &str)` dipanggil dengan `sapa(&kotak)`, padahal `kotak` bertipe `KotakKu<String>`. Kenapa ini bisa berhasil?"
+    options:
+      - Karena Rust mengubah semua tipe menjadi string
+      - "Karena deref coercion: `&KotakKu<String>` menjadi `&String`, lalu menjadi `&str`, lewat implementasi `Deref`"
+      - Karena `KotakKu` otomatis mengimplementasikan `Display`
+      - Tidak bisa, kode itu gagal dikompilasi
+    answer: 1
+    explanation: Deref coercion terjadi otomatis saat kompilasi, sehingga tidak ada biaya saat berjalan.
+  - question: Apa yang dilakukan `Rc::clone(&a)`?
+    options:
+      - Menyalin seluruh data di dalam `a`
+      - Menambah hitungan pemilik dan mengembalikan pointer baru ke data yang sama
+      - Memindahkan kepemilikan dari `a`
+      - Membuat salinan yang bisa diubah
+    answer: 1
+    explanation: Data baru dibebaskan saat hitungan pemiliknya mencapai nol. Menulis `Rc::clone(&a)` alih-alih `a.clone()` membantu pembaca membedakannya dari salinan penuh.
+  - question: Apa yang terjadi jika aturan borrowing dilanggar pada `RefCell<T>`, misalnya memanggil `borrow_mut()` saat masih ada `borrow()` aktif?
+    options:
+      - Kompilasi gagal
+      - Program panic saat berjalan
+      - Nilai lama ditimpa diam-diam
+      - Tidak terjadi apa-apa
+    answer: 1
+    explanation: "`RefCell` memindahkan pemeriksaan borrowing dari waktu kompilasi ke waktu berjalan. Aturannya tetap sama, hanya waktu pemeriksaannya yang berbeda."
+  - question: Kapan `Weak<T>` dipakai?
+    options:
+      - Untuk data yang jarang dipakai
+      - Untuk referensi yang tidak ikut mempertahankan data, misalnya dari anak ke induk di struktur pohon, agar tidak terjadi siklus referensi
+      - Untuk mempercepat `Rc`
+      - Untuk berbagi data antar thread
+    answer: 1
+    explanation: "Siklus `Rc` membuat hitungan pemilik tidak pernah nol, sehingga memorinya bocor. `Weak` tidak dihitung sebagai pemilik, dan `upgrade()` mengembalikan `None` jika datanya sudah dibebaskan."

@@ -1,0 +1,57 @@
+---
+title: Mengatur jalannya test
+description: Memilih test, melihat output, mengabaikan test lambat, dan menjalankan test berurutan.
+duration: 10
+---
+
+`cargo test` mengompilasi kode dalam mode test, lalu menjalankan binary test yang dihasilkan. Ada dua jenis argumen: yang ditujukan ke `cargo test` ditulis lebih dulu, sedangkan yang ditujukan ke binary test ditulis setelah `--`.
+
+## Memilih test yang dijalankan
+
+```bash
+cargo test                      # semua test
+cargo test tambah               # test yang namanya mengandung "tambah"
+cargo test tests::tambah_dua_ke_tiga -- --exact   # satu test, nama persis
+```
+
+Nama test berisi path modulnya, jadi menyaring dengan nama modul menjalankan semua test di modul itu.
+
+## Melihat output
+
+Secara default, output `println!` dari test yang **lulus** disembunyikan agar laporan tetap rapi. Output dari test yang gagal tetap ditampilkan. Untuk melihat semuanya:
+
+```bash
+cargo test -- --show-output
+```
+
+## Paralel atau berurutan
+
+Test berjalan paralel di beberapa thread. Hasilnya lebih cepat, tetapi test tidak boleh saling bergantung atau berbagi keadaan, misalnya menulis ke file yang sama. Jika terpaksa, jalankan berurutan:
+
+```bash
+cargo test -- --test-threads=1
+```
+
+## Mengabaikan test lambat
+
+```rust test
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn cepat() {
+        assert_eq!(2 + 2, 4);
+    }
+
+    #[test]
+    #[ignore = "butuh koneksi ke server pembayaran"]
+    fn integrasi_pembayaran() {
+        // test yang lama atau butuh layanan luar
+    }
+}
+```
+
+```bash
+cargo test                      # integrasi_pembayaran dilewati
+cargo test -- --ignored         # hanya test yang diabaikan
+cargo test -- --include-ignored # semuanya
+```

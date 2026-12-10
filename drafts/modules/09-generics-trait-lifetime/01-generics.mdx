@@ -1,0 +1,143 @@
+---
+title: Tipe data generik
+description: Satu fungsi, struct, atau enum untuk banyak tipe sekaligus.
+duration: 15
+---
+
+Misalkan kita perlu mencari nilai terbesar dari daftar angka, lalu dari daftar huruf:
+
+```rust run
+fn terbesar_i32(daftar: &[i32]) -> &i32 {
+    let mut hasil = &daftar[0];
+    for item in daftar {
+        if item > hasil {
+            hasil = item;
+        }
+    }
+    hasil
+}
+
+fn terbesar_char(daftar: &[char]) -> &char {
+    let mut hasil = &daftar[0];
+    for item in daftar {
+        if item > hasil {
+            hasil = item;
+        }
+    }
+    hasil
+}
+
+fn main() {
+    println!("{}", terbesar_i32(&[34, 50, 25, 100, 65]));
+    println!("{}", terbesar_char(&['r', 'u', 's', 't']));
+}
+```
+
+Isi kedua fungsi sama persis, hanya tipenya yang berbeda. **Generics** menghilangkan duplikasi ini dengan menjadikan tipe sebagai parameter.
+
+## Fungsi generic
+
+Parameter tipe ditulis di antara `<` dan `>` setelah nama fungsi. Namanya bebas, tetapi konvensinya satu huruf kapital, biasanya `T`:
+
+```rust run expect-error
+fn terbesar<T>(daftar: &[T]) -> &T {
+    let mut hasil = &daftar[0];
+    for item in daftar {
+        if item > hasil {
+            hasil = item;
+        }
+    }
+    hasil
+}
+
+fn main() {
+    println!("{}", terbesar(&[34, 50, 25, 100, 65]));
+}
+```
+
+Kompilator menolak, karena `T` bisa tipe apa saja, termasuk tipe yang tidak bisa dibandingkan. Kita perlu berjanji bahwa `T` hanya tipe yang mendukung `>`. Janji ini disebut **trait bound**, dan trait untuk perbandingan adalah `PartialOrd`:
+
+```rust run
+fn terbesar<T: PartialOrd>(daftar: &[T]) -> &T {
+    let mut hasil = &daftar[0];
+    for item in daftar {
+        if item > hasil {
+            hasil = item;
+        }
+    }
+    hasil
+}
+
+fn main() {
+    println!("{}", terbesar(&[34, 50, 25, 100, 65]));
+    println!("{}", terbesar(&['r', 'u', 's', 't']));
+    println!("{}", terbesar(&[1.5, 0.3, 2.7]));
+}
+```
+
+Trait dibahas lebih dalam di pelajaran berikutnya.
+
+## Struct dan enum generic
+
+```rust run
+#[derive(Debug)]
+struct Titik<T> {
+    x: T,
+    y: T,
+}
+
+impl<T> Titik<T> {
+    fn x(&self) -> &T {
+        &self.x
+    }
+}
+
+impl Titik<f64> {
+    fn jarak_ke_asal(&self) -> f64 {
+        self.x.hypot(self.y)
+    }
+}
+
+fn main() {
+    let bulat = Titik { x: 5, y: 10 };
+    let desimal = Titik { x: 3.0, y: 4.0 };
+
+    println!("{bulat:?}, x = {}", bulat.x());
+    println!("{desimal:?}, jarak = {}", desimal.jarak_ke_asal());
+}
+```
+
+`impl<T> Titik<T>` berlaku untuk semua `Titik`. `impl Titik<f64>` hanya berlaku untuk `Titik` berisi `f64`, jadi `bulat.jarak_ke_asal()` tidak akan bisa dikompilasi.
+
+Karena `x` dan `y` sama-sama bertipe `T`, keduanya harus bertipe sama:
+
+```rust run expect-error
+struct Titik<T> {
+    x: T,
+    y: T,
+}
+
+fn main() {
+    let campur = Titik { x: 5, y: 4.0 };
+}
+```
+
+Jika memang butuh tipe berbeda, pakai dua parameter: `struct Pasangan<K, V> { kunci: K, nilai: V }`.
+
+Sebenarnya kamu sudah memakai enum generic sejak modul 5:
+
+```rust
+enum Option<T> {
+    Some(T),
+    None,
+}
+
+enum Result<T, E> {
+    Ok(T),
+    Err(E),
+}
+```
+
+## Apakah generics membuat program lambat?
+
+Tidak. Saat kompilasi, Rust melihat tipe apa saja yang benar-benar dipakai, lalu membuat salinan kode khusus untuk masing-masing. `terbesar(&[1, 2])` dan `terbesar(&['a', 'b'])` menjadi dua fungsi terpisah di hasil kompilasi. Proses ini disebut **monomorphization**. Hasilnya secepat kode yang ditulis manual untuk setiap tipe.

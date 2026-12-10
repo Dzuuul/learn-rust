@@ -1,0 +1,8 @@
+title: "Concurrency"
+summary: "Menjalankan kode secara paralel dengan thread, channel, Mutex, dan Arc, tanpa takut data race."
+status: draft
+outline:
+  - "Membuat thread"
+  - "Mengirim pesan lewat channel"
+  - "Berbagi data dengan Mutex dan Arc"
+  - "Scoped thread"

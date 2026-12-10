@@ -1,0 +1,107 @@
+---
+title: Enum dan Option
+description: Mendefinisikan enum, varian yang membawa data, dan Option sebagai pengganti null.
+duration: 15
+---
+
+Struct mengelompokkan beberapa nilai yang **semuanya** ada. **Enum** menyatakan sebuah nilai adalah **salah satu** dari beberapa kemungkinan.
+
+```rust run
+#[derive(Debug)]
+enum StatusPesanan {
+    Dibuat,
+    Dibayar,
+    Dikirim,
+    Selesai,
+}
+
+fn main() {
+    let status = StatusPesanan::Dikirim;
+    println!("{status:?}");
+}
+```
+
+Setiap kemungkinan disebut **varian**, dan diakses dengan `NamaEnum::Varian`.
+
+## Varian yang membawa data
+
+Di banyak bahasa, enum hanya berupa daftar nama. Di Rust, setiap varian boleh membawa data, dan bentuknya boleh berbeda-beda:
+
+```rust run
+#[derive(Debug)]
+enum Pembayaran {
+    Tunai,
+    Transfer { bank: String, rekening: String },
+    EWallet(String),
+    Cicilan(u8, u32),
+}
+
+fn main() {
+    let daftar = [
+        Pembayaran::Tunai,
+        Pembayaran::Transfer {
+            bank: String::from("BRI"),
+            rekening: String::from("1234567890"),
+        },
+        Pembayaran::EWallet(String::from("0812-0000-1111")),
+        Pembayaran::Cicilan(12, 250_000),
+    ];
+
+    for p in &daftar {
+        println!("{p:?}");
+    }
+}
+```
+
+Keempat varian bertipe sama, yaitu `Pembayaran`, sehingga bisa disimpan di array yang sama atau diterima oleh satu fungsi. Jika memakai struct, kamu butuh empat tipe berbeda.
+
+Seperti struct, enum juga bisa punya method lewat `impl`:
+
+```rust
+impl Pembayaran {
+    fn butuh_konfirmasi(&self) -> bool {
+        // isi method ini dengan match, yang dibahas di pelajaran berikutnya
+        true
+    }
+}
+```
+
+## Option: pengganti null
+
+Banyak bahasa punya nilai `null` untuk menyatakan "tidak ada nilai". Penemunya, Tony Hoare, menyebutnya *kesalahan miliaran dolar*, karena memakai nilai null seolah-olah ada isinya adalah sumber crash yang sangat umum.
+
+Rust tidak punya null. Sebagai gantinya, standard library menyediakan enum ini:
+
+```rust
+enum Option<T> {
+    None,
+    Some(T),
+}
+```
+
+`T` adalah parameter tipe generik: `Option<i32>` berisi `i32` atau kosong, `Option<String>` berisi `String` atau kosong. `Option`, `Some`, dan `None` sudah tersedia tanpa perlu di-import.
+
+```rust run
+fn main() {
+    let angka: Option<i32> = Some(5);
+    let tidak_ada: Option<i32> = None;
+    let huruf_pertama = "Rust".chars().next();
+    let huruf_pertama_kosong = "".chars().next();
+
+    println!("{angka:?} {tidak_ada:?}");
+    println!("{huruf_pertama:?} {huruf_pertama_kosong:?}");
+}
+```
+
+Kuncinya: `Option<i32>` dan `i32` adalah **tipe yang berbeda**. Kamu tidak bisa langsung menjumlahkannya:
+
+```rust run expect-error
+fn main() {
+    let x: i32 = 5;
+    let y: Option<i32> = Some(5);
+    let total = x + y;
+    println!("{total}");
+}
+```
+
+Untuk memakai isinya, kamu harus menangani kemungkinan `None` secara eksplisit. Jadi setiap nilai yang mungkin kosong terlihat jelas di tipenya, dan kompilator memastikan kamu tidak lupa memeriksanya. Cara memeriksanya adalah dengan `match`, topik pelajaran berikutnya.

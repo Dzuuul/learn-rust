@@ -1,0 +1,122 @@
+---
+title: match
+description: Mencocokkan pola, mengikat nilai dari varian, dan pola penangkap sisa.
+duration: 15
+---
+
+`match` membandingkan sebuah nilai dengan serangkaian **pola**, lalu menjalankan kode dari pola pertama yang cocok. Bayangkan mesin pemilah koin: koin meluncur dan jatuh ke lubang pertama yang ukurannya pas.
+
+```rust run
+enum Koin {
+    Seratus,
+    DuaRatus,
+    LimaRatus,
+    Seribu,
+}
+
+fn nilai(koin: Koin) -> u32 {
+    match koin {
+        Koin::Seratus => 100,
+        Koin::DuaRatus => 200,
+        Koin::LimaRatus => 500,
+        Koin::Seribu => {
+            println!("Koin seribu!");
+            1000
+        }
+    }
+}
+
+fn main() {
+    println!("{}", nilai(Koin::LimaRatus));
+    println!("{}", nilai(Koin::Seribu));
+}
+```
+
+Setiap cabang terdiri dari pola, tanda `=>`, lalu expression. `match` sendiri adalah expression, jadi nilainya bisa langsung dikembalikan dari fungsi.
+
+## Mengambil data dari varian
+
+Pola bisa **mengikat** data di dalam varian ke sebuah variabel:
+
+```rust run
+enum Pembayaran {
+    Tunai,
+    Transfer { bank: String },
+    Cicilan(u8, u32),
+}
+
+fn keterangan(p: &Pembayaran) -> String {
+    match p {
+        Pembayaran::Tunai => String::from("Bayar di tempat"),
+        Pembayaran::Transfer { bank } => format!("Transfer lewat {bank}"),
+        Pembayaran::Cicilan(bulan, per_bulan) => {
+            format!("{bulan} x Rp{per_bulan}, total Rp{}", *bulan as u32 * per_bulan)
+        }
+    }
+}
+
+fn main() {
+    println!("{}", keterangan(&Pembayaran::Tunai));
+    println!("{}", keterangan(&Pembayaran::Transfer { bank: String::from("BNI") }));
+    println!("{}", keterangan(&Pembayaran::Cicilan(6, 150_000)));
+}
+```
+
+## match dengan Option
+
+```rust run
+fn tambah_satu(x: Option<i32>) -> Option<i32> {
+    match x {
+        None => None,
+        Some(n) => Some(n + 1),
+    }
+}
+
+fn main() {
+    println!("{:?}", tambah_satu(Some(5)));
+    println!("{:?}", tambah_satu(None));
+}
+```
+
+Pola ini, membuka isi `Some`, mengolahnya, lalu membungkusnya lagi, akan sangat sering kamu tulis.
+
+## Match harus lengkap
+
+`match` di Rust harus **exhaustive**: semua kemungkinan harus ditangani.
+
+```rust run expect-error
+fn tambah_satu(x: Option<i32>) -> Option<i32> {
+    match x {
+        Some(n) => Some(n + 1),
+    }
+}
+
+fn main() {
+    println!("{:?}", tambah_satu(None));
+}
+```
+
+Kompilator menyebutkan bahwa pola `None` belum ditangani. Inilah yang membuat `Option` aman: kamu tidak mungkin lupa menangani kasus kosong.
+
+## Menangkap sisa
+
+Untuk nilai dengan banyak kemungkinan, seperti angka, gunakan nama variabel atau `_` sebagai pola terakhir:
+
+```rust run
+fn hadiah(lemparan_dadu: u8) -> &'static str {
+    match lemparan_dadu {
+        6 => "dapat bonus",
+        1 => "mundur satu langkah",
+        2..=5 => "jalan biasa",
+        _ => "dadu tidak valid",
+    }
+}
+
+fn main() {
+    for d in [1, 3, 6, 9] {
+        println!("{d}: {}", hadiah(d));
+    }
+}
+```
+
+`_` cocok dengan apa saja tanpa mengikat nilainya. `2..=5` adalah pola range, dan pola juga bisa digabung dengan `|`, misalnya `1 | 6 => ...`.

@@ -1,0 +1,113 @@
+---
+title: Box<T>
+description: Menyimpan data di heap, membuat tipe rekursif, dan menampung trait object.
+duration: 15
+---
+
+**Pointer** adalah variabel yang berisi alamat memori. Referensi `&` adalah pointer paling sederhana di Rust: hanya meminjam, tanpa kemampuan tambahan. **Smart pointer** adalah struct yang bertingkah seperti pointer, tetapi punya metadata dan kemampuan ekstra. Sebenarnya kamu sudah memakainya: `String` dan `Vec<T>` adalah smart pointer yang memiliki data di heap.
+
+Smart pointer paling sederhana adalah `Box<T>`. Isinya disimpan di heap, dan yang tersisa di stack hanya pointer ke sana.
+
+```rust run
+fn main() {
+    let b = Box::new(5);
+    println!("b = {b}");
+    println!("ditambah satu: {}", *b + 1);
+}
+```
+
+Saat `b` keluar dari scope, pointer di stack dan data di heap sama-sama dibebaskan. Menyimpan satu angka di heap memang tidak berguna. `Box` berguna dalam tiga situasi berikut.
+
+## 1. Tipe rekursif
+
+Misalkan kita membuat daftar berantai: setiap elemen berisi nilai dan sisa daftarnya.
+
+```rust run expect-error
+enum Daftar {
+    Cons(i32, Daftar),
+    Nil,
+}
+
+fn main() {}
+```
+
+Untuk menghitung ukuran `Daftar`, kompilator perlu ukuran `Daftar`, yang butuh ukuran `Daftar` lagi, dan seterusnya tanpa akhir. Solusinya, simpan sisa daftar di balik pointer yang ukurannya selalu tetap:
+
+```rust run
+#[derive(Debug)]
+enum Daftar {
+    Cons(i32, Box<Daftar>),
+    Nil,
+}
+
+use Daftar::{Cons, Nil};
+
+fn jumlah(daftar: &Daftar) -> i32 {
+    match daftar {
+        Cons(nilai, sisa) => nilai + jumlah(sisa),
+        Nil => 0,
+    }
+}
+
+fn main() {
+    let d = Cons(1, Box::new(Cons(2, Box::new(Cons(3, Box::new(Nil))))));
+    println!("{d:?}");
+    println!("jumlah = {}", jumlah(&d));
+}
+```
+
+Struktur seperti pohon sintaks, pohon keputusan, dan daftar berantai memakai pola ini.
+
+## 2. Trait object yang dimiliki
+
+Di modul 9 kita memakai `Vec<&dyn Trait>`, yang hanya meminjam. Untuk memiliki nilai-nilai bertipe berbeda dalam satu koleksi, pakai `Box<dyn Trait>`:
+
+```rust run
+trait Bentuk {
+    fn luas(&self) -> f64;
+    fn nama(&self) -> String;
+}
+
+struct Lingkaran {
+    jari_jari: f64,
+}
+
+struct Persegi {
+    sisi: f64,
+}
+
+impl Bentuk for Lingkaran {
+    fn luas(&self) -> f64 {
+        std::f64::consts::PI * self.jari_jari * self.jari_jari
+    }
+    fn nama(&self) -> String {
+        format!("lingkaran r={}", self.jari_jari)
+    }
+}
+
+impl Bentuk for Persegi {
+    fn luas(&self) -> f64 {
+        self.sisi * self.sisi
+    }
+    fn nama(&self) -> String {
+        format!("persegi s={}", self.sisi)
+    }
+}
+
+fn main() {
+    let gambar: Vec<Box<dyn Bentuk>> = vec![
+        Box::new(Lingkaran { jari_jari: 1.0 }),
+        Box::new(Persegi { sisi: 2.0 }),
+    ];
+
+    for b in &gambar {
+        println!("{}: {:.2}", b.nama(), b.luas());
+    }
+    let total: f64 = gambar.iter().map(|b| b.luas()).sum();
+    println!("total luas: {total:.2}");
+}
+```
+
+## 3. Memindahkan data besar
+
+Memindahkan nilai berarti menyalin byte-nya. Untuk data yang sangat besar, memindahkan `Box` hanya menyalin pointer-nya, sementara datanya tetap di heap.

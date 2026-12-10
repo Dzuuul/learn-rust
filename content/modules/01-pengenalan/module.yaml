@@ -1,0 +1,43 @@
+title: Pengenalan Rust
+summary: Mengenal Rust, memasang toolchain, menulis program pertama, dan memakai Cargo.
+quiz:
+  - question: Mekanisme apa yang dipakai Rust untuk menjamin keamanan memori tanpa garbage collector?
+    options:
+      - Reference counting otomatis untuk setiap nilai
+      - Sistem ownership yang diperiksa saat kompilasi
+      - Garbage collector yang berjalan di thread terpisah
+      - Programmer wajib memanggil `free()` secara manual
+    answer: 1
+    explanation: Rust memakai aturan **ownership** dan **borrowing** yang diperiksa oleh kompilator. Karena dicek saat kompilasi, tidak ada biaya tambahan saat program berjalan.
+  - question: Alat apa yang dipakai untuk memasang dan memperbarui toolchain Rust?
+    options:
+      - "`cargo`"
+      - "`rustc`"
+      - "`rustup`"
+      - "`crates.io`"
+    answer: 2
+    explanation: "`rustup` mengelola versi toolchain (stable, beta, nightly). `rustc` adalah kompilatornya, `cargo` adalah build tool dan package manager."
+  - question: Kenapa `println!` ditulis dengan tanda seru?
+    options:
+      - Karena `println!` adalah macro, bukan fungsi biasa
+      - Supaya output dicetak dengan huruf tebal
+      - Karena fungsi yang mencetak ke layar harus diberi tanda seru
+      - Tanda seru menandakan fungsi tersebut bisa panic
+    answer: 0
+    explanation: Tanda `!` menandakan pemanggilan **macro**. Macro bisa menerima jumlah argumen yang berubah-ubah dan diperiksa saat kompilasi, misalnya jumlah `{}` harus cocok dengan jumlah argumen.
+  - question: Perintah Cargo mana yang paling cepat untuk memastikan kode bisa dikompilasi, tanpa menghasilkan file executable?
+    options:
+      - "`cargo build`"
+      - "`cargo run`"
+      - "`cargo check`"
+      - "`cargo new`"
+    answer: 2
+    explanation: "`cargo check` hanya memeriksa kode tanpa membuat binary, sehingga jauh lebih cepat. Cocok dijalankan berkali-kali selama menulis kode."
+  - question: Di file mana dependency sebuah proyek Cargo dituliskan?
+    options:
+      - "`src/main.rs`"
+      - "`Cargo.lock`"
+      - "`Cargo.toml`"
+      - "`rust-toolchain`"
+    answer: 2
+    explanation: Dependency ditulis di bagian `[dependencies]` pada `Cargo.toml`. `Cargo.lock` dibuat otomatis untuk mencatat versi persis yang dipakai.

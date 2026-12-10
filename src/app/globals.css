@@ -1,0 +1,300 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Palet "baja & oksida": kertas baja dingin, tinta grafit, oksida besi untuk aksi utama
+ * & error, verdigris (patina tembaga) untuk sukses, biru cetak-biru untuk catatan/tautan.
+ * Warna diagnostik mengikuti semantik pesan rustc: error, warning, note/help.
+ */
+:root {
+  --paper: #f3f5f6;
+  --graphite: #1b2227;
+  --oxide: #a63d24;
+  --verdigris: #2c7a6a;
+  --blueprint: #2b5c8a;
+  --ochre: #8a5a00;
+
+  --background: var(--paper);
+  --foreground: var(--graphite);
+  --card: #ffffff;
+  --card-foreground: var(--graphite);
+  --popover: #ffffff;
+  --popover-foreground: var(--graphite);
+  --primary: var(--oxide);
+  --primary-foreground: #fff8f5;
+  --secondary: #e6eaed;
+  --secondary-foreground: var(--graphite);
+  --muted: #e6eaed;
+  --muted-foreground: #56626b;
+  --accent: #e2ebe9;
+  --accent-foreground: var(--graphite);
+  --destructive: #b3261e;
+  --success: var(--verdigris);
+  --border: #d3d9de;
+  --input: #c6cdd3;
+  --ring: var(--blueprint);
+  --radius: 0.375rem;
+
+  --code-bg: #ffffff;
+  --code-fg: #1f2a30;
+  --code-gutter: #9aa5ad;
+  --code-active-line: #f1f4f6;
+  --code-selection: #cfe0ef;
+  --code-keyword: var(--oxide);
+  --code-function: var(--blueprint);
+  --code-string: var(--verdigris);
+  --code-constant: var(--ochre);
+  --code-type: #6b4c8a;
+  --code-comment: #7a8790;
+  --code-punctuation: #56626b;
+}
+
+.dark {
+  --paper: #172026;
+  --graphite: #e6eaec;
+  --oxide: #e8674a;
+  --verdigris: #5fbca7;
+  --blueprint: #84b0dc;
+  --ochre: #e0b45c;
+
+  --background: var(--paper);
+  --foreground: var(--graphite);
+  --card: #1d282f;
+  --card-foreground: var(--graphite);
+  --popover: #1d282f;
+  --popover-foreground: var(--graphite);
+  --primary: var(--oxide);
+  --primary-foreground: #1a0e0a;
+  --secondary: #24313a;
+  --secondary-foreground: var(--graphite);
+  --muted: #24313a;
+  --muted-foreground: #9aa8b2;
+  --accent: #213a37;
+  --accent-foreground: var(--graphite);
+  --destructive: #f08070;
+  --border: #2c3a43;
+  --input: #364650;
+  --ring: var(--blueprint);
+
+  --code-bg: #121a1f;
+  --code-fg: #dbe2e6;
+  --code-gutter: #5d6b74;
+  --code-active-line: #18232a;
+  --code-selection: #2a4560;
+  --code-type: #c4a8e6;
+  --code-comment: #7f8c95;
+  --code-punctuation: #9aa8b2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-oxide: var(--oxide);
+  --color-verdigris: var(--verdigris);
+  --color-blueprint: var(--blueprint);
+  --color-ochre: var(--ochre);
+  --color-code: var(--code-bg);
+
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "kern";
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Token sintaks Shiki (createCssVariablesTheme) ---------- */
+:root {
+  --shiki-foreground: var(--code-fg);
+  --shiki-background: var(--code-bg);
+  --shiki-token-keyword: var(--code-keyword);
+  --shiki-token-function: var(--code-function);
+  --shiki-token-string: var(--code-string);
+  --shiki-token-string-expression: var(--code-string);
+  --shiki-token-constant: var(--code-constant);
+  --shiki-token-parameter: var(--code-fg);
+  --shiki-token-comment: var(--code-comment);
+  --shiki-token-punctuation: var(--code-punctuation);
+  --shiki-token-link: var(--code-function);
+}
+
+/* ---------- Isi materi ---------- */
+@layer components {
+  .prose-lesson {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    max-width: 68ch;
+    color: var(--foreground);
+  }
+  .prose-lesson > * + * {
+    margin-top: 1.1em;
+  }
+  .prose-lesson h2 {
+    margin-top: 2.4em;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+  }
+  .prose-lesson h3 {
+    margin-top: 1.8em;
+    font-size: 1.1875rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .prose-lesson h2 + *,
+  .prose-lesson h3 + * {
+    margin-top: 0.6em;
+  }
+  .prose-lesson a {
+    color: var(--blueprint);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-lesson strong {
+    font-weight: 700;
+  }
+  .prose-lesson ul,
+  .prose-lesson ol {
+    padding-left: 1.4em;
+  }
+  .prose-lesson ul {
+    list-style: disc;
+  }
+  .prose-lesson ol {
+    list-style: decimal;
+  }
+  .prose-lesson li + li {
+    margin-top: 0.35em;
+  }
+  .prose-lesson li::marker {
+    color: var(--muted-foreground);
+  }
+  .prose-lesson :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+  }
+  .prose-lesson blockquote {
+    border-left: 3px solid var(--border);
+    padding-left: 1em;
+    color: var(--muted-foreground);
+  }
+  .prose-lesson table {
+    width: 100%;
+    font-size: 0.95em;
+    border-collapse: collapse;
+  }
+  .prose-lesson th,
+  .prose-lesson td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.5em 0.75em 0.5em 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-lesson th {
+    font-weight: 700;
+  }
+
+  /* Blok kode hasil rehype-pretty-code */
+  figure[data-rehype-pretty-code-figure] {
+    margin-inline: 0;
+  }
+  figure[data-rehype-pretty-code-figure] pre {
+    overflow-x: auto;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  figure[data-rehype-pretty-code-figure] code {
+    display: grid;
+    background: none;
+    padding: 0;
+  }
+  figure[data-rehype-pretty-code-figure] [data-highlighted-line] {
+    background: var(--code-active-line);
+    box-shadow: inset 3px 0 0 var(--oxide);
+  }
+  [data-rehype-pretty-code-title] {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    margin-bottom: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Satu-satunya animasi otomatis di situs: penanda ^^^ pada demo beranda digambar perlahan. */
+@keyframes draw-marker {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.demo-diagnostics [data-kind="marker"] {
+  animation: draw-marker 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.demo-diagnostics [data-kind="marker"]:nth-of-type(n + 7) {
+  animation-delay: 250ms;
+}
+.demo-diagnostics [data-kind="marker"]:nth-of-type(n + 9) {
+  animation-delay: 600ms;
+}

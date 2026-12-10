@@ -1,0 +1,85 @@
+title: Pekerja dan channel
+lesson: channel
+prompt: |
+  Lengkapi `hitung_kata_paralel`. Untuk setiap dokumen, jalankan satu thread pekerja yang menghitung kemunculan setiap kata (dalam huruf kecil) di dokumen itu, lalu mengirim `HashMap` hasilnya lewat channel.
+
+  Thread utama menerima semua hasil dan menggabungkannya menjadi satu `HashMap`.
+starter: |
+  use std::collections::HashMap;
+  use std::sync::mpsc;
+  use std::thread;
+
+  fn hitung_kata_paralel(dokumen: Vec<String>) -> HashMap<String, usize> {
+      todo!()
+  }
+
+  fn main() {
+      let dokumen = vec![
+          String::from("Rust cepat dan aman"),
+          String::from("rust itu seru"),
+      ];
+      println!("{:?}", hitung_kata_paralel(dokumen).get("rust"));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn menggabungkan_semua_dokumen() {
+          let hasil = hitung_kata_paralel(vec![
+              String::from("Rust cepat dan aman"),
+              String::from("rust itu seru"),
+              String::from("aman AMAN aman"),
+          ]);
+          assert_eq!(hasil.get("rust"), Some(&2));
+          assert_eq!(hasil.get("aman"), Some(&4));
+          assert_eq!(hasil.get("seru"), Some(&1));
+          assert_eq!(hasil.len(), 6);
+      }
+
+      #[test]
+      fn tanpa_dokumen() {
+          assert!(hitung_kata_paralel(vec![]).is_empty());
+      }
+  }
+solution: |
+  use std::collections::HashMap;
+  use std::sync::mpsc;
+  use std::thread;
+
+  fn hitung_kata_paralel(dokumen: Vec<String>) -> HashMap<String, usize> {
+      let (tx, rx) = mpsc::channel();
+
+      for teks in dokumen {
+          let tx = tx.clone();
+          thread::spawn(move || {
+              let mut hitungan = HashMap::new();
+              for kata in teks.split_whitespace() {
+                  *hitungan.entry(kata.to_lowercase()).or_insert(0) += 1;
+              }
+              tx.send(hitungan).unwrap();
+          });
+      }
+      drop(tx);
+
+      let mut total = HashMap::new();
+      for hitungan in rx {
+          for (kata, jumlah) in hitungan {
+              *total.entry(kata).or_insert(0) += jumlah;
+          }
+      }
+      total
+  }
+
+  fn main() {
+      let dokumen = vec![
+          String::from("Rust cepat dan aman"),
+          String::from("rust itu seru"),
+      ];
+      println!("{:?}", hitung_kata_paralel(dokumen).get("rust"));
+  }
+hints:
+  - "Buat channel sekali, lalu `tx.clone()` untuk setiap thread pekerja dan pindahkan ke thread itu dengan `move`."
+  - "Perulangan `for hitungan in rx` baru berhenti jika **semua** pengirim sudah di-drop, termasuk `tx` asli milik thread utama. Panggil `drop(tx)` sebelum mulai menerima."
+  - "Gabungkan hasilnya dengan pola yang sama seperti di modul 7: `*total.entry(kata).or_insert(0) += jumlah;`."

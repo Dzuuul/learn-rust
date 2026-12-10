@@ -1,0 +1,50 @@
+title: Membuat akronim
+lesson: iterator
+prompt: |
+  Lengkapi `akronim`, yang mengambil huruf pertama setiap kata lalu mengubahnya menjadi huruf besar. Kata dipisahkan oleh spasi atau tanda hubung.
+
+  Contoh: `"Badan Pusat Statistik"` menjadi `"BPS"`, dan `"complementary metal-oxide semiconductor"` menjadi `"CMOS"`.
+starter: |
+  fn akronim(frasa: &str) -> String {
+      todo!()
+  }
+
+  fn main() {
+      println!("{}", akronim("Badan Pusat Statistik"));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn kata_biasa() {
+          assert_eq!(akronim("Badan Pusat Statistik"), "BPS");
+      }
+
+      #[test]
+      fn huruf_kecil_dan_tanda_hubung() {
+          assert_eq!(akronim("complementary metal-oxide semiconductor"), "CMOS");
+      }
+
+      #[test]
+      fn spasi_berlebih() {
+          assert_eq!(akronim("  portable   network graphics "), "PNG");
+      }
+  }
+solution: |
+  fn akronim(frasa: &str) -> String {
+      frasa
+          .split(|c: char| c.is_whitespace() || c == '-')
+          .filter_map(|kata| kata.chars().next())
+          .flat_map(char::to_uppercase)
+          .collect()
+  }
+
+  fn main() {
+      println!("{}", akronim("Badan Pusat Statistik"));
+  }
+hints:
+  - "`split` bisa menerima closure: `frasa.split(|c: char| c.is_whitespace() || c == '-')`."
+  - "Spasi berlebih menghasilkan potongan kosong. `filter_map(|kata| kata.chars().next())` membuang potongan kosong sekaligus mengambil huruf pertamanya."
+  - "`char::to_uppercase` menghasilkan iterator, jadi pakai `flat_map`, lalu `collect` langsung ke `String`."

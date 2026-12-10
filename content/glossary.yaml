@@ -1,0 +1,93 @@
+terms:
+  - term: ownership
+    english: kepemilikan
+    definition: Aturan bahwa setiap nilai punya tepat satu owner. Saat owner keluar dari scope, nilainya dibersihkan secara otomatis. Inilah cara Rust mengelola memori tanpa garbage collector.
+  - term: move
+    english: pemindahan
+    definition: Berpindahnya kepemilikan sebuah nilai ke variabel atau fungsi lain. Setelah dipindahkan, variabel lama tidak bisa dipakai lagi. Terjadi pada tipe yang tidak mengimplementasikan `Copy`, seperti `String` dan `Vec`.
+  - term: borrow
+    english: meminjam
+    definition: Membuat referensi ke sebuah nilai tanpa mengambil kepemilikannya, dengan `&` (hanya baca) atau `&mut` (bisa mengubah).
+  - term: borrow checker
+    definition: Bagian kompilator yang memeriksa aturan borrowing, yaitu boleh banyak `&T` atau tepat satu `&mut T` pada satu waktu, dan referensi tidak boleh hidup lebih lama dari datanya.
+  - term: reference
+    english: referensi
+    definition: Nilai yang menunjuk ke data milik variabel lain, ditulis `&T` atau `&mut T`. Berbeda dengan pointer di C, referensi Rust dijamin selalu valid.
+  - term: lifetime
+    english: masa hidup
+    definition: >-
+      Rentang kode tempat sebuah referensi valid. Biasanya disimpulkan otomatis oleh kompilator,
+      tetapi kadang perlu ditulis, misalnya `'a` pada `fn terpanjang<'a>(x: &'a str, y: &'a str) -> &'a str`.
+  - term: scope
+    english: cakupan
+    definition: Bagian kode tempat sebuah variabel berlaku, biasanya dibatasi oleh kurung kurawal.
+  - term: drop
+    definition: Proses membersihkan sebuah nilai saat owner-nya keluar dari scope. Bisa dikustomisasi dengan mengimplementasikan trait `Drop`.
+  - term: Copy
+    definition: Trait untuk tipe yang cukup disalin bit per bit, seperti angka, `bool`, dan `char`. Assignment pada tipe `Copy` menyalin nilai, bukan memindahkannya.
+  - term: Clone
+    definition: Trait untuk membuat salinan penuh sebuah nilai, termasuk data di heap, dengan memanggil `.clone()` secara eksplisit.
+  - term: slice
+    definition: Referensi ke sebagian elemen yang berurutan dari sebuah koleksi, misalnya `&str` untuk teks atau `&[T]` untuk array dan vector.
+  - term: crate
+    definition: Unit kompilasi di Rust. Bisa berupa binary crate (program dengan `main`) atau library crate (kode yang dipakai crate lain).
+  - term: package
+    english: paket
+    definition: Proyek Cargo yang ditandai file `Cargo.toml`. Berisi paling banyak satu library crate dan sebanyak apa pun binary crate.
+  - term: module
+    english: modul
+    definition: Pengelompokan kode di dalam crate yang sekaligus menjadi batas privasi. Dideklarasikan dengan `mod`.
+  - term: Cargo
+    definition: Build tool dan package manager resmi Rust. Dipakai untuk membuat proyek, mengompilasi, menjalankan test, dan mengelola dependency.
+  - term: trait
+    definition: Kumpulan method yang mendefinisikan perilaku bersama, mirip interface di bahasa lain. Contoh trait bawaan adalah `Debug`, `Clone`, dan `Iterator`.
+  - term: derive
+    definition: Atribut `#[derive(...)]` yang meminta kompilator membuat implementasi trait tertentu secara otomatis, misalnya `#[derive(Debug, Clone, PartialEq)]`.
+  - term: macro
+    definition: Kode yang menghasilkan kode lain saat kompilasi. Pemanggilannya diakhiri tanda seru, seperti `println!`, `vec!`, dan `format!`.
+  - term: struct
+    definition: Tipe buatan sendiri yang mengelompokkan beberapa nilai bernama (field) menjadi satu.
+  - term: enum
+    definition: Tipe yang nilainya adalah salah satu dari beberapa varian. Setiap varian boleh membawa data dengan bentuk yang berbeda.
+  - term: method
+    definition: Fungsi yang didefinisikan di blok `impl` sebuah tipe, dengan parameter pertama `self`, `&self`, atau `&mut self`.
+  - term: associated function
+    definition: Fungsi di blok `impl` yang tidak punya parameter `self`, dipanggil dengan `Tipe::fungsi()`. Contohnya `String::from` dan konstruktor `new`.
+  - term: Option
+    definition: Enum `Option<T>` dengan varian `Some(T)` dan `None`, dipakai untuk nilai yang mungkin tidak ada. Rust tidak punya `null`.
+  - term: Result
+    definition: Enum `Result<T, E>` dengan varian `Ok(T)` dan `Err(E)`, dipakai untuk operasi yang bisa gagal.
+  - term: panic
+    definition: Penghentian program (atau thread) karena error yang tidak bisa dipulihkan, biasanya tanda ada bug. Dipicu oleh `panic!`, `unwrap` pada `None`/`Err`, atau indeks di luar batas.
+  - term: pattern matching
+    english: pencocokan pola
+    definition: Membandingkan nilai dengan pola lalu menjalankan kode sesuai pola yang cocok, menggunakan `match`, `if let`, atau `let ... else`.
+  - term: exhaustive
+    english: menyeluruh
+    definition: Sifat `match` yang mengharuskan semua kemungkinan nilai ditangani. Jika ada yang terlewat, kompilasi gagal.
+  - term: shadowing
+    definition: Mendeklarasikan variabel baru dengan nama yang sama seperti variabel sebelumnya, menggunakan `let`. Variabel baru boleh bertipe berbeda.
+  - term: immutable
+    english: tidak dapat diubah
+    definition: Sifat default variabel di Rust. Untuk membuat variabel yang bisa diubah, gunakan `let mut`.
+  - term: type inference
+    english: inferensi tipe
+    definition: Kemampuan kompilator menebak tipe variabel dari nilainya atau cara ia dipakai, sehingga tipe tidak selalu perlu ditulis.
+  - term: generics
+    english: generik
+    definition: Parameter tipe seperti `T` pada `Vec<T>` atau `Option<T>`, yang membuat kode bisa bekerja untuk banyak tipe sekaligus.
+  - term: closure
+    definition: Fungsi tanpa nama yang bisa menangkap variabel dari lingkungannya, ditulis seperti `|x| x + 1`.
+  - term: iterator
+    definition: Objek yang menghasilkan elemen satu per satu lewat method `next`. Bisa dirangkai dengan adaptor seperti `map` dan `filter`, lalu diakhiri dengan `collect` atau `sum`.
+  - term: heap
+    definition: Area memori untuk data yang ukurannya baru diketahui saat program berjalan atau bisa berubah, seperti isi `String` dan `Vec`.
+  - term: stack
+    definition: Area memori untuk data berukuran tetap yang diketahui saat kompilasi. Akses dan alokasinya sangat cepat.
+  - term: edition
+    english: edisi
+    definition: Versi bahasa Rust (2015, 2018, 2021, 2024) yang memungkinkan perubahan sintaks tanpa merusak kode lama. Ditentukan di `Cargo.toml`.
+  - term: unsafe
+    definition: Blok kode tempat beberapa pemeriksaan kompilator dilonggarkan, misalnya untuk dereference raw pointer. Dipakai sangat terbatas, dengan tanggung jawab keamanan ada di programmer.
+  - term: data race
+    definition: Kondisi saat dua thread mengakses data yang sama, setidaknya satu menulis, tanpa sinkronisasi. Rust mencegahnya saat kompilasi.

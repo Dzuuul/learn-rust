@@ -1,0 +1,142 @@
+# Belajar Rust
+
+Situs belajar bahasa Rust berbahasa Indonesia. Materi bertahap, potongan kode yang bisa dijalankan langsung di halaman, latihan dengan penilaian otomatis lewat test, kuis per modul, dan progres belajar yang tersimpan per akun.
+
+## Teknologi
+
+| Bagian                | Pilihan                                                              |
+| --------------------- | -------------------------------------------------------------------- |
+| Framework             | Next.js 16 (App Router, Cache Components, output `standalone`)       |
+| UI                    | React 19, Tailwind CSS 4, shadcn/ui, CodeMirror 6                    |
+| Konten                | MDX dan YAML di folder `content/`, diproses oleh content-collections |
+| Database              | PostgreSQL dengan Drizzle ORM                                        |
+| Autentikasi           | Better Auth (email dan kata sandi)                                   |
+| Menjalankan kode Rust | API [Rust Playground](https://play.rust-lang.org) resmi              |
+| Test                  | Vitest (unit), skrip verifikasi konten                               |
+
+Kode Rust tidak di-compile di server sendiri. Server meneruskan kode ke Rust Playground, sehingga VPS kecil pun cukup.
+
+## Menjalankan di lokal
+
+Prasyarat: Node.js 24, pnpm 10, dan akses SSH ke VPS yang menjalankan Postgres.
+
+```bash
+pnpm install
+cp .env.example .env          # isi DATABASE_URL dan BETTER_AUTH_SECRET
+```
+
+Postgres di VPS hanya mendengarkan `127.0.0.1`, jadi buka SSH tunnel di terminal terpisah:
+
+```bash
+ssh -N -L 15432:127.0.0.1:5432 user@ip-vps
+```
+
+Lalu:
+
+```bash
+pnpm db:migrate   # sekali, atau setiap ada migrasi baru
+pnpm dev          # http://localhost:3000
+```
+
+## Perintah
+
+| Perintah                                             | Kegunaan                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                                           | server development                                                  |
+| `pnpm build`                                         | build produksi (sekaligus men-generate konten)                      |
+| `pnpm test`                                          | unit test, termasuk pemeriksaan integritas konten                   |
+| `pnpm lint` / `pnpm typecheck` / `pnpm format`       | kualitas kode                                                       |
+| `pnpm content:verify [filter]`                       | menjalankan semua contoh kode dan solusi latihan di Rust Playground |
+| `pnpm content:verify --root drafts/modules [filter]` | sama, untuk modul di `drafts/`                                      |
+| `pnpm db:generate`                                   | membuat file migrasi dari perubahan schema                          |
+| `pnpm db:migrate`                                    | menerapkan migrasi                                                  |
+| `pnpm db:studio`                                     | melihat isi database                                                |
+
+`pnpm test` membaca konten hasil generate, jadi jalankan `pnpm build` (atau `pnpm dev`) lebih dulu. `pnpm content:verify` membaca file konten langsung, jadi bisa dijalankan kapan saja.
+
+## Struktur
+
+```
+content/
+  modules/NN-slug/
+    module.yaml            judul, ringkasan, status, kuis (atau outline jika draft)
+    NN-pelajaran.mdx       materi
+    exercises/NN-*.yaml    latihan: starter, tests, solusi, petunjuk
+  glossary.yaml
+  cheatsheet.mdx
+drafts/
+  modules/NN-slug/         modul lengkap yang belum terbit, formatnya sama dengan content/modules
+src/
+  app/                     routing saja: halaman tipis yang merangkai fitur
+  features/
+    auth/                  sesi, form masuk/daftar, menu pengguna
+    curriculum/            akses konten, sidebar, plugin MDX
+    runner/                menjalankan kode di Rust Playground, editor, tampilan diagnostik
+    exercises/             penilaian latihan
+    quiz/                  penilaian kuis (kunci jawaban hanya di server)
+    progress/              progres, streak harian, dashboard
+    playground/            halaman playground dan berbagi kode lewat URL
+    search/                pencarian Ctrl+K
+    landing/               demo pesan error di beranda
+  components/              layout dan komponen UI bersama
+  db/                      koneksi dan schema Drizzle
+  lib/                     env, auth, utilitas
+drizzle/                   file migrasi SQL
+deploy/                    Dockerfile runtime, compose file, contoh env produksi
+scripts/                   verifikasi konten dan deploy
+```
+
+## Menulis materi
+
+Satu modul adalah satu folder di `content/modules`. Angka di depan nama folder dan file menentukan urutan, dan bagian setelahnya menjadi slug URL. Contoh: `content/modules/07-koleksi/03-hashmap.mdx` tampil di `/belajar/koleksi/hashmap`.
+
+Di dalam MDX:
+
+- ` ```rust run ` membuat potongan kode yang bisa dijalankan dan diubah pembaca.
+- ` ```rust run expect-error ` untuk contoh yang memang sengaja gagal dikompilasi atau panic.
+- ` ```rust test ` untuk contoh berisi `#[test]`. Di situs tampil sebagai kode biasa, tetapi `content:verify` menjalankannya dengan `cargo test` dan semua test harus lulus. Tambahkan `expect-error` jika test-nya memang sengaja gagal.
+- ` ```rust title="src/lib.rs" ` menampilkan nama file di atas blok kode.
+- `<Callout type="note|tip|warning">` untuk catatan.
+
+Modul yang belum siap ditandai `status: draft` dengan daftar `outline` di `module.yaml`. Halamannya tampil sebagai rencana materi.
+
+Setelah menulis atau mengubah materi, jalankan:
+
+```bash
+pnpm build && pnpm test && pnpm content:verify 07-koleksi
+```
+
+`content:verify` memastikan setiap contoh `run` berhasil, setiap contoh `test` lulus, setiap contoh `expect-error` memang gagal, solusi latihan lulus semua test, dan starter latihan belum lulus.
+
+### Menerbitkan modul dari `drafts/`
+
+Modul 9 sampai 16 sudah ditulis lengkap di `drafts/modules`, sedangkan `content/modules` baru berisi kerangkanya (`status: draft` dan `outline`). Untuk menerbitkan satu modul:
+
+```bash
+pnpm content:verify --root drafts/modules 09-generics   # pastikan semua contoh masih lulus
+rm -r content/modules/09-generics-trait-lifetime
+mv drafts/modules/09-generics-trait-lifetime content/modules/
+pnpm build && pnpm test
+```
+
+Lalu deploy. Modul yang sudah terbit tidak perlu disalin balik ke `drafts/`.
+
+## Deploy
+
+Aplikasi berjalan sebagai container Docker di VPS dan terhubung ke container `postgres_global` lewat jaringan `infra_network`. Build dilakukan di mesin lokal, karena VPS terlalu kecil untuk meng-compile Next.js. VPS hanya membuat image dari file hasil build.
+
+Persiapan sekali di VPS:
+
+```bash
+mkdir -p ~/projects/learn-rust
+# salin deploy/.env.example menjadi ~/projects/learn-rust/.env, isi nilainya, lalu:
+chmod 600 ~/projects/learn-rust/.env
+```
+
+Setiap kali deploy, dari mesin lokal:
+
+```bash
+DEPLOY_HOST=user@ip-vps PUBLIC_URL=http://ip-vps:3007 SSH_KEY=path/ke/key ./scripts/deploy.sh
+```
+
+Jika ada migrasi database baru, jalankan `pnpm db:migrate` lewat SSH tunnel sebelum deploy.

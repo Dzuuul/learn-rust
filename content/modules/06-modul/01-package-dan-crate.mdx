@@ -1,0 +1,47 @@
+---
+title: Package dan crate
+description: Unit kompilasi di Rust, binary crate, library crate, dan crate root.
+duration: 10
+---
+
+Selama program masih satu file, organisasi kode tidak terlalu penting. Begitu proyek tumbuh, kamu butuh cara untuk memecah kode menjadi bagian-bagian yang jelas batasnya. Rust menyediakan beberapa lapisan, dari yang terbesar sampai yang terkecil:
+
+| Lapisan | Arti |
+| --- | --- |
+| **Package** | Satu proyek Cargo, ditandai file `Cargo.toml` |
+| **Crate** | Unit terkecil yang dikompilasi oleh `rustc` |
+| **Modul** | Pengelompokan kode di dalam crate, sekaligus batas privasi |
+| **Path** | Cara menyebut sebuah item, misalnya `std::collections::HashMap` |
+
+## Crate
+
+Crate ada dua jenis:
+
+- **Binary crate** dikompilasi menjadi program yang bisa dijalankan. Ia wajib punya fungsi `main`.
+- **Library crate** tidak punya `main` dan tidak bisa dijalankan sendiri. Isinya fungsi, tipe, dan trait untuk dipakai crate lain. Crate `rand` yang dipakai di modul 1 adalah library crate.
+
+Setiap crate punya **crate root**, yaitu file tempat kompilator mulai membaca. Cargo memakai konvensi berikut:
+
+- `src/main.rs` adalah crate root dari binary crate dengan nama yang sama dengan package.
+- `src/lib.rs` adalah crate root dari library crate.
+- Setiap file di `src/bin/` menjadi binary crate tambahan.
+
+## Package
+
+Package berisi satu atau lebih crate. Aturannya: paling banyak **satu** library crate, dan sebanyak apa pun binary crate.
+
+Struktur yang umum untuk aplikasi sungguhan adalah package yang punya `src/lib.rs` **dan** `src/main.rs`:
+
+```text
+pengelola_tugas/
+├── Cargo.toml
+└── src/
+    ├── lib.rs       ← logika utama, bisa di-test dan dipakai ulang
+    └── main.rs      ← tipis: membaca input, memanggil library, mencetak hasil
+```
+
+Dengan pola ini, `main.rs` cukup memanggil fungsi dari library dengan `use pengelola_tugas::...`. Logika utamanya jadi mudah di-test dan bisa dipakai oleh program lain. Kamu akan menerapkannya di proyek akhir modul 16.
+
+<Callout type="note">
+Di playground situs ini, setiap program adalah satu file `src/main.rs`. Kamu tetap bisa mempraktikkan modul dengan menulisnya **inline** memakai blok `mod nama { ... }`, seperti di pelajaran berikutnya.
+</Callout>

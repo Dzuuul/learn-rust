@@ -1,0 +1,7 @@
+title: "Async dan await"
+summary: "Pemrograman asinkron untuk pekerjaan yang banyak menunggu, seperti jaringan, dengan async/await dan runtime tokio."
+status: draft
+outline:
+  - "Future, async, dan await"
+  - "Menjalankan future bersamaan"
+  - "Aliran data, dan memilih thread atau async"

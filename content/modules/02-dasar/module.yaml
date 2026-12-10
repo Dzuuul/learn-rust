@@ -1,0 +1,51 @@
+title: Konsep dasar
+summary: Variabel, tipe data, fungsi, dan kontrol alur. Fondasi yang dipakai di semua modul berikutnya.
+quiz:
+  - question: Apa yang terjadi saat kode berikut dikompilasi?
+    code: |
+      let x = 5;
+      x = 6;
+    options:
+      - Program berjalan dan `x` bernilai 6
+      - Kompilasi gagal karena `x` tidak bisa diubah
+      - Program panik saat berjalan
+      - "`x` otomatis menjadi variabel baru"
+    answer: 1
+    explanation: Variabel di Rust **immutable** secara default. Untuk mengubah nilainya, deklarasikan dengan `let mut x = 5;`.
+  - question: Apa beda shadowing (`let x = x + 1;`) dengan `mut`?
+    options:
+      - Tidak ada bedanya
+      - Shadowing membuat variabel baru, sehingga tipenya boleh berubah
+      - Shadowing hanya bisa dipakai di dalam fungsi `main`
+      - "`mut` lebih cepat daripada shadowing"
+    answer: 1
+    explanation: Setiap `let` membuat variabel baru yang "menutupi" variabel lama. Karena variabel baru, tipenya boleh berbeda, misalnya dari `&str` menjadi `usize`.
+  - question: Tipe apa yang dipakai Rust untuk bilangan bulat jika tidak ada keterangan tipe?
+    options:
+      - "`i64`"
+      - "`u32`"
+      - "`i32`"
+      - "`isize`"
+    answer: 2
+    explanation: Tanpa anotasi atau petunjuk lain, literal bilangan bulat bertipe `i32`, dan literal desimal bertipe `f64`.
+  - question: Apa nilai yang dikembalikan fungsi ini?
+    code: |
+      fn f() -> i32 {
+          let a = 3;
+          a * 2;
+      }
+    options:
+      - "6"
+      - "3"
+      - Kompilasi gagal
+      - "0"
+    answer: 2
+    explanation: "`a * 2;` diakhiri titik koma sehingga menjadi **statement** yang tidak menghasilkan nilai. Fungsi yang menjanjikan `i32` malah mengembalikan `()`, dan kompilator menolaknya. Hapus titik komanya."
+  - question: Bentuk perulangan mana yang paling cocok untuk mengulang elemen sebuah array?
+    options:
+      - "`loop` dengan indeks manual"
+      - "`while` dengan pengecekan panjang array"
+      - "`for elemen in array`"
+      - Rekursi
+    answer: 2
+    explanation: "`for` aman dari kesalahan indeks di luar batas dan lebih ringkas. `loop` dan `while` dengan indeks manual rentan salah hitung."

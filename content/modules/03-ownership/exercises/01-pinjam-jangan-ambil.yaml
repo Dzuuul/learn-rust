@@ -1,0 +1,57 @@
+title: Pinjam, jangan ambil
+lesson: referensi
+prompt: |
+  Fungsi `jumlah_vokal` menghitung huruf vokal (a, i, u, e, o) di dalam teks. Masalahnya, fungsi ini mengambil kepemilikan teksnya, sehingga pemanggil tidak bisa memakai teks itu lagi.
+
+  Ubah fungsi agar hanya **meminjam** teksnya. Test akan memanggilnya dengan `jumlah_vokal(&teks)` lalu tetap memakai `teks` setelahnya.
+starter: |
+  fn jumlah_vokal(teks: String) -> usize {
+      let mut jumlah = 0;
+      for huruf in teks.chars() {
+          if "aiueoAIUEO".contains(huruf) {
+              jumlah += 1;
+          }
+      }
+      jumlah
+  }
+
+  fn main() {
+      let teks = String::from("Belajar Rust");
+      println!("{} vokal", jumlah_vokal(teks));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn teks_masih_bisa_dipakai() {
+          let teks = String::from("Belajar Rust");
+          assert_eq!(jumlah_vokal(&teks), 4);
+          assert_eq!(teks, "Belajar Rust");
+      }
+
+      #[test]
+      fn tanpa_vokal() {
+          let teks = String::from("xyz");
+          assert_eq!(jumlah_vokal(&teks), 0);
+      }
+  }
+solution: |
+  fn jumlah_vokal(teks: &str) -> usize {
+      let mut jumlah = 0;
+      for huruf in teks.chars() {
+          if "aiueoAIUEO".contains(huruf) {
+              jumlah += 1;
+          }
+      }
+      jumlah
+  }
+
+  fn main() {
+      let teks = String::from("Belajar Rust");
+      println!("{} vokal", jumlah_vokal(&teks));
+  }
+hints:
+  - Yang perlu diubah hanya tipe parameter dan cara memanggilnya di `main`.
+  - "Ganti `teks: String` menjadi `teks: &str` (atau `&String`), lalu panggil dengan `jumlah_vokal(&teks)`."

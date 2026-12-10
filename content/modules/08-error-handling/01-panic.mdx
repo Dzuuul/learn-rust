@@ -1,0 +1,56 @@
+---
+title: Error yang tidak bisa dipulihkan
+description: panic!, kapan panic terjadi, dan membaca backtrace.
+duration: 10
+---
+
+Rust membagi error menjadi dua kelompok:
+
+- **Recoverable**: kejadian yang wajar dan bisa ditangani, seperti file tidak ditemukan atau input pengguna salah. Diwakili oleh tipe `Result<T, E>`.
+- **Unrecoverable**: tanda ada bug, seperti mengakses indeks di luar batas. Program dihentikan dengan **panic**.
+
+Banyak bahasa memakai satu mekanisme (exception) untuk keduanya. Rust memisahkannya agar kamu selalu tahu, dari tipe sebuah fungsi, error apa saja yang perlu ditangani.
+
+## panic!
+
+```rust run expect-error
+fn main() {
+    let saldo = 50_000;
+    let tarik = 75_000;
+
+    if tarik > saldo {
+        panic!("saldo tidak cukup: diminta {tarik}, tersedia {saldo}");
+    }
+    println!("Berhasil menarik {tarik}");
+}
+```
+
+Saat panic, Rust mencetak pesan beserta lokasi kodenya, membersihkan memori sambil mundur ke atas tumpukan pemanggilan fungsi (*unwinding*), lalu menghentikan thread tersebut.
+
+## Panic dari kode lain
+
+Kamu tidak selalu menulis `panic!` sendiri. Banyak operasi di standard library akan panic jika dipakai dengan salah:
+
+```rust run expect-error
+fn main() {
+    let antrean = vec!["Ani", "Budi"];
+    let indeks = antrean.len();
+    println!("{}", antrean[indeks]);
+}
+```
+
+Pesan `index out of bounds: the len is 2 but the index is 2` menunjuk baris yang menyebabkan panic. Di bahasa seperti C, akses seperti ini bisa diam-diam membaca memori milik data lain dan menjadi celah keamanan. Rust memilih berhenti.
+
+## Backtrace
+
+Untuk program besar, baris yang panic belum tentu tempat bug-nya. **Backtrace** menampilkan urutan fungsi yang dipanggil sampai titik panic. Jalankan program dengan variabel lingkungan `RUST_BACKTRACE=1`:
+
+```bash
+RUST_BACKTRACE=1 cargo run
+```
+
+Baca backtrace dari atas, lalu cari baris pertama yang menyebut file milikmu sendiri. Baris-baris di atasnya biasanya berasal dari standard library.
+
+<Callout type="note">
+Di `Cargo.toml`, kamu bisa menambahkan `panic = "abort"` pada profil release. Program langsung berhenti tanpa unwinding, sehingga ukuran binary lebih kecil. Ini umum di embedded, tetapi jarang diperlukan untuk aplikasi biasa.
+</Callout>

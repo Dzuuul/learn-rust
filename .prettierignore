@@ -1,0 +1,7 @@
+.next
+.content-collections
+node_modules
+drizzle
+pnpm-lock.yaml
+content
+drafts

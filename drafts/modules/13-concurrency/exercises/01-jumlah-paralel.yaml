@@ -1,0 +1,65 @@
+title: Menjumlahkan secara paralel
+lesson: scoped-thread
+prompt: |
+  Lengkapi `jumlah_paralel`, yang menjumlahkan semua angka dengan membagi pekerjaan ke beberapa thread memakai `thread::scope`.
+
+  Data dibagi menjadi paling banyak `jumlah_thread` bagian. Fungsi harus tetap benar untuk data kosong dan untuk jumlah thread yang lebih banyak dari jumlah data. Nilai `jumlah_thread` selalu minimal 1.
+starter: |
+  use std::thread;
+
+  fn jumlah_paralel(data: &[u64], jumlah_thread: usize) -> u64 {
+      todo!()
+  }
+
+  fn main() {
+      let data: Vec<u64> = (1..=1000).collect();
+      println!("{}", jumlah_paralel(&data, 4));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn data_besar() {
+          let data: Vec<u64> = (1..=10_000).collect();
+          assert_eq!(jumlah_paralel(&data, 4), 50_005_000);
+      }
+
+      #[test]
+      fn thread_lebih_banyak_dari_data() {
+          assert_eq!(jumlah_paralel(&[5, 7], 8), 12);
+      }
+
+      #[test]
+      fn data_kosong() {
+          assert_eq!(jumlah_paralel(&[], 3), 0);
+      }
+
+      #[test]
+      fn satu_thread() {
+          assert_eq!(jumlah_paralel(&[1, 2, 3], 1), 6);
+      }
+  }
+solution: |
+  use std::thread;
+
+  fn jumlah_paralel(data: &[u64], jumlah_thread: usize) -> u64 {
+      let ukuran_bagian = data.len().div_ceil(jumlah_thread).max(1);
+      thread::scope(|s| {
+          let handles: Vec<_> = data
+              .chunks(ukuran_bagian)
+              .map(|bagian| s.spawn(move || bagian.iter().sum::<u64>()))
+              .collect();
+          handles.into_iter().map(|h| h.join().unwrap()).sum()
+      })
+  }
+
+  fn main() {
+      let data: Vec<u64> = (1..=1000).collect();
+      println!("{}", jumlah_paralel(&data, 4));
+  }
+hints:
+  - "Ukuran setiap bagian adalah `data.len().div_ceil(jumlah_thread)`, yaitu pembagian yang dibulatkan ke atas."
+  - "`chunks(0)` membuat program panic. Untuk data kosong, ukuran bagiannya 0, jadi tambahkan `.max(1)`."
+  - "Di dalam `thread::scope(|s| { ... })`, buat thread dengan `s.spawn`, kumpulkan handle-nya, lalu jumlahkan hasil `join()`."

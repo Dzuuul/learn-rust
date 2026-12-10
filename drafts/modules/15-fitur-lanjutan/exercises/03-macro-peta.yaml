@@ -1,0 +1,70 @@
+title: Macro untuk HashMap
+lesson: macro
+prompt: |
+  Standard library punya `vec!` untuk membuat `Vec`, tetapi tidak punya macro yang sepadan untuk `HashMap`. Tulis macro `peta!` yang membuat `HashMap` dari pasangan `kunci => nilai` yang dipisahkan koma.
+
+  Macro harus menerima nol pasangan atau lebih, dan koma di akhir boleh ada atau tidak.
+starter: |
+  use std::collections::HashMap;
+
+  macro_rules! peta {
+      () => {
+          HashMap::new()
+      };
+  }
+
+  fn main() {
+      let harga = peta! {
+          "kopi" => 18_000,
+          "teh" => 5_000,
+      };
+      println!("{:?}", harga.get("kopi"));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn beberapa_pasangan() {
+          let m = peta! { "a" => 1, "b" => 2, "c" => 3 };
+          assert_eq!(m.len(), 3);
+          assert_eq!(m.get("b"), Some(&2));
+      }
+
+      #[test]
+      fn koma_di_akhir() {
+          let m = peta! { 1 => "satu", 2 => "dua", };
+          assert_eq!(m[&2], "dua");
+      }
+
+      #[test]
+      fn kosong() {
+          let m: HashMap<String, u32> = peta! {};
+          assert!(m.is_empty());
+      }
+  }
+solution: |
+  use std::collections::HashMap;
+
+  macro_rules! peta {
+      ( $( $kunci:expr => $nilai:expr ),* $(,)? ) => {
+          {
+              let mut m = HashMap::new();
+              $( m.insert($kunci, $nilai); )*
+              m
+          }
+      };
+  }
+
+  fn main() {
+      let harga = peta! {
+          "kopi" => 18_000,
+          "teh" => 5_000,
+      };
+      println!("{:?}", harga.get("kopi"));
+  }
+hints:
+  - "Polanya: `( $( $kunci:expr => $nilai:expr ),* $(,)? )`. Bagian `$(,)?` mengizinkan koma terakhir."
+  - "Hasil macro dibungkus blok `{ ... }` agar bisa membuat variabel sementara: `let mut m = HashMap::new();`."
+  - "Ulangi penyisipan untuk setiap pasangan dengan `$( m.insert($kunci, $nilai); )*`, lalu kembalikan `m`."

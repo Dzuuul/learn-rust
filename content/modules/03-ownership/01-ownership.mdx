@@ -1,0 +1,110 @@
+---
+title: Apa itu ownership?
+description: Tiga aturan kepemilikan, move, clone, dan Copy.
+duration: 20
+---
+
+Setiap program harus mengatur memori. Sebagian bahasa memakai garbage collector yang mencari memori tak terpakai saat program berjalan. Sebagian lain menyerahkannya ke programmer untuk mengalokasikan dan membebaskan memori sendiri. Rust memakai cara ketiga: **ownership**, seperangkat aturan yang diperiksa kompilator. Jika aturannya dilanggar, program tidak dikompilasi. Pemeriksaan ini tidak membuat program lebih lambat sama sekali.
+
+## Stack dan heap
+
+Untuk memahami ownership, kamu perlu tahu dua tempat penyimpanan data:
+
+- **Stack** menyimpan data yang ukurannya diketahui saat kompilasi, seperti angka atau `bool`. Menambah dan menghapus data di stack sangat cepat.
+- **Heap** menyimpan data yang ukurannya baru diketahui saat program berjalan atau bisa berubah, seperti teks yang diketik pengguna. Program meminta ruang ke allocator, lalu mendapat **pointer** (alamat) ke ruang itu.
+
+Masalah klasik pengelolaan memori ada di heap: lupa membebaskan memori (memory leak), membebaskan dua kali, atau memakai memori yang sudah dibebaskan. Ownership dirancang untuk mengatasi ketiganya.
+
+## Tiga aturan ownership
+
+1. Setiap nilai di Rust punya satu variabel yang menjadi **owner**-nya.
+2. Pada satu waktu, hanya boleh ada **satu** owner.
+3. Saat owner keluar dari **scope**, nilainya dibebaskan (di-*drop*).
+
+```rust run
+fn main() {
+    {
+        let s = String::from("halo");
+        println!("{s}");
+    }
+    // s sudah keluar dari scope di sini, memorinya sudah dibebaskan
+}
+```
+
+`String::from` meminta memori di heap. Saat kurung kurawal penutup tercapai, Rust otomatis memanggil fungsi `drop` untuk membebaskannya. Kamu tidak perlu menulis `free` dan tidak mungkin lupa.
+
+## Move
+
+Perhatikan apa yang terjadi ketika sebuah `String` di-assign ke variabel lain:
+
+```rust run expect-error
+fn main() {
+    let s1 = String::from("halo");
+    let s2 = s1;
+    println!("{s1}, dunia!");
+}
+```
+
+`String` terdiri dari tiga bagian yang disimpan di stack: pointer ke data di heap, panjang, dan kapasitas. `let s2 = s1;` hanya menyalin tiga bagian itu, bukan data teksnya. Sekarang ada dua variabel yang menunjuk ke memori heap yang sama. Jika keduanya di-drop saat keluar scope, memori yang sama akan dibebaskan dua kali.
+
+Rust mencegahnya dengan menganggap `s1` **tidak valid** lagi setelah dipindahkan ke `s2`. Ini disebut **move**. Pesan error E0382 (`borrow of moved value`) adalah error yang paling sering kamu temui di awal belajar Rust. Baca baik-baik, karena kompilator menunjuk tempat nilainya dipindahkan.
+
+## Clone
+
+Jika kamu memang ingin menyalin data di heap juga, panggil `clone`:
+
+```rust run
+fn main() {
+    let s1 = String::from("halo");
+    let s2 = s1.clone();
+    println!("s1 = {s1}, s2 = {s2}");
+}
+```
+
+`clone` terlihat jelas di kode, dan itu disengaja. Menyalin data di heap bisa mahal, jadi Rust tidak pernah melakukannya diam-diam.
+
+## Copy
+
+Lalu kenapa kode ini boleh?
+
+```rust run
+fn main() {
+    let x = 5;
+    let y = x;
+    println!("x = {x}, y = {y}");
+}
+```
+
+Angka berukuran tetap dan seluruhnya ada di stack, sehingga menyalinnya murah. Tipe seperti ini mengimplementasikan trait `Copy`: assignment menyalin nilai, bukan memindahkannya. Tipe `Copy` antara lain semua bilangan bulat dan desimal, `bool`, `char`, serta tuple dan array yang isinya juga `Copy`.
+
+## Ownership dan fungsi
+
+Memberikan nilai ke fungsi mengikuti aturan yang sama dengan assignment: tipe `Copy` disalin, tipe lain dipindahkan.
+
+```rust run expect-error
+fn ambil_alih(teks: String) {
+    println!("Sekarang milik fungsi: {teks}");
+}
+
+fn main() {
+    let pesan = String::from("halo");
+    ambil_alih(pesan);
+    println!("{pesan}");
+}
+```
+
+Setelah `pesan` dikirim ke `ambil_alih`, owner-nya adalah parameter `teks`, dan nilai itu di-drop ketika fungsi selesai. Mengembalikan nilai dari fungsi juga memindahkan kepemilikan, kali ini ke pemanggil:
+
+```rust run
+fn buat_sapaan(nama: &str) -> String {
+    let hasil = format!("Halo, {nama}");
+    hasil
+}
+
+fn main() {
+    let sapaan = buat_sapaan("Ferris");
+    println!("{sapaan}");
+}
+```
+
+Memindahkan kepemilikan bolak-balik ke fungsi lalu mengembalikannya lagi akan cepat merepotkan. Untungnya, Rust punya cara untuk memakai nilai tanpa mengambil kepemilikannya: **referensi**. Itu topik pelajaran berikutnya.

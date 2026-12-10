@@ -1,0 +1,8 @@
+title: "Smart pointer"
+summary: "Box, Rc, RefCell, dan pola interior mutability untuk struktur data yang lebih kompleks."
+status: draft
+outline:
+  - "Box<T>"
+  - "Trait Deref dan Drop"
+  - "Rc<T> dan RefCell<T>"
+  - "Siklus referensi dan Weak<T>"

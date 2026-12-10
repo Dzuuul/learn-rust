@@ -1,0 +1,110 @@
+---
+title: Pattern lanjutan
+description: Destructuring bersarang, mengabaikan nilai, binding dengan @, dan pola yang bisa atau tidak bisa gagal.
+duration: 15
+---
+
+Pattern muncul di banyak tempat: `match`, `if let`, `while let`, `let`, parameter fungsi, dan perulangan `for`. Pelajaran ini merangkum bentuk-bentuk yang belum dibahas di modul 5.
+
+## Destructuring struct dan enum bersarang
+
+```rust run
+struct Titik {
+    x: i32,
+    y: i32,
+}
+
+enum Warna {
+    Rgb(u8, u8, u8),
+    Hsv(u16, u8, u8),
+}
+
+enum Pesan {
+    Keluar,
+    Pindah { x: i32, y: i32 },
+    UbahWarna(Warna),
+}
+
+fn proses(pesan: Pesan) {
+    match pesan {
+        Pesan::UbahWarna(Warna::Rgb(r, g, b)) => println!("warna RGB({r}, {g}, {b})"),
+        Pesan::UbahWarna(Warna::Hsv(h, s, v)) => println!("warna HSV({h}, {s}%, {v}%)"),
+        Pesan::Pindah { x, y: 0 } => println!("geser mendatar ke x = {x}"),
+        Pesan::Pindah { x, y } => println!("pindah ke ({x}, {y})"),
+        Pesan::Keluar => println!("keluar"),
+    }
+}
+
+fn main() {
+    let p = Titik { x: 0, y: 7 };
+    let Titik { x, y: tinggi } = p;
+    println!("x = {x}, tinggi = {tinggi}");
+
+    proses(Pesan::UbahWarna(Warna::Hsv(200, 80, 90)));
+    proses(Pesan::Pindah { x: 5, y: 0 });
+    proses(Pesan::Pindah { x: 5, y: 3 });
+    proses(Pesan::Keluar);
+}
+```
+
+Pola bisa mencampur nama variabel dan nilai tetap. `Pesan::Pindah { x, y: 0 }` hanya cocok jika `y` bernilai 0, sambil menyimpan `x`.
+
+## Mengabaikan nilai
+
+```rust run
+fn main() {
+    let angka = (2, 4, 8, 16, 32);
+    let (pertama, _, ketiga, ..) = angka;
+    let (.., terakhir) = angka;
+    println!("{pertama} {ketiga} {terakhir}");
+
+    let _belum_dipakai = 10;
+}
+```
+
+- `_` mengabaikan satu nilai tanpa mengikatnya ke variabel.
+- `..` mengabaikan sisa nilai yang tidak disebut.
+- Nama yang diawali garis bawah seperti `_belum_dipakai` tetap membuat variabel, tetapi kompilator tidak memperingatkan bahwa variabel itu tidak dipakai.
+
+## Binding dengan @ dan guard
+
+```rust run
+fn main() {
+    for umur in [5, 15, 30, 70] {
+        let kategori = match umur {
+            u @ 0..=12 => format!("anak-anak ({u} tahun)"),
+            u @ 13..=17 => format!("remaja ({u} tahun)"),
+            u @ 18..=59 => format!("dewasa ({u} tahun)"),
+            u => format!("lansia ({u} tahun)"),
+        };
+        println!("{kategori}");
+    }
+
+    let ukuran = 5;
+    let sedang_promo = false;
+    match ukuran {
+        4 | 5 | 6 if sedang_promo => println!("ukuran sedang, diskon"),
+        4 | 5 | 6 => println!("ukuran sedang, harga normal"),
+        _ => println!("ukuran lain"),
+    }
+}
+```
+
+`u @ 13..=17` memeriksa rentang sekaligus menyimpan nilainya. Perhatikan juga bahwa guard `if sedang_promo` berlaku untuk **seluruh** pola `4 | 5 | 6`, bukan hanya untuk `6`.
+
+## Pola yang bisa gagal
+
+Pola dibagi dua:
+
+- **Irrefutable**: selalu cocok, seperti `x` atau `(a, b)` untuk tuple dua elemen. `let`, parameter fungsi, dan `for` hanya menerima pola jenis ini.
+- **Refutable**: bisa tidak cocok, seperti `Some(x)`. Pola jenis ini dipakai di `if let`, `while let`, `let ... else`, dan cabang `match`.
+
+```rust run expect-error
+fn main() {
+    let opsi: Option<i32> = Some(5);
+    let Some(x) = opsi;
+    println!("{x}");
+}
+```
+
+Kompilator menolak karena `opsi` bisa saja `None`. Pakai `if let` atau `let Some(x) = opsi else { ... };`.

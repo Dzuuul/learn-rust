@@ -1,0 +1,76 @@
+---
+title: Panic atau Result?
+description: Panduan memilih, dan memakai tipe untuk menjamin validitas data.
+duration: 12
+---
+
+Jika ragu, kembalikan `Result`. Dengan begitu, pemanggil yang memutuskan: menangani error-nya, atau memilih panic dengan `unwrap`. Keputusan sebaliknya tidak bisa dibatalkan, karena panic tidak bisa "ditangkap" dengan rapi oleh pemanggil.
+
+## Kapan panic masuk akal
+
+- **Contoh kode, prototipe, dan test.** `unwrap` membuat contoh tetap ringkas. Di test, panic memang cara menandai test gagal.
+- **Kamu tahu lebih banyak daripada kompilator.** Misalnya mem-parse teks yang kamu tulis sendiri di kode:
+
+```rust run
+use std::net::IpAddr;
+
+fn main() {
+    let localhost: IpAddr = "127.0.0.1"
+        .parse()
+        .expect("alamat IP yang ditulis langsung di kode ini pasti valid");
+    println!("{localhost}");
+}
+```
+
+- **Program berada dalam keadaan yang seharusnya mustahil**, yang berarti ada bug dan melanjutkan program justru berbahaya. Misalnya fungsi menerima data yang melanggar kontraknya, yang tidak mungkin terjadi jika pemanggil memakai fungsi dengan benar.
+
+## Kapan Result lebih tepat
+
+Ketika kegagalan adalah kemungkinan yang **wajar**: input pengguna salah ketik, file tidak ada, server tidak merespons, kuota habis. Kejadian seperti ini bukan bug, dan program yang baik harus bisa menanganinya.
+
+## Validasi lewat tipe
+
+Misalkan sebuah permainan tebak angka hanya menerima angka 1 sampai 100. Kita bisa memeriksa rentang itu di setiap fungsi yang menerima tebakan, tetapi itu melelahkan dan mudah terlewat. Lebih baik buat tipe yang **hanya bisa berisi nilai valid**:
+
+```rust run
+#[derive(Debug)]
+pub struct Tebakan {
+    nilai: u8,
+}
+
+impl Tebakan {
+    pub fn new(nilai: i32) -> Result<Tebakan, String> {
+        if !(1..=100).contains(&nilai) {
+            return Err(format!("tebakan harus 1 sampai 100, bukan {nilai}"));
+        }
+        Ok(Tebakan { nilai: nilai as u8 })
+    }
+
+    pub fn nilai(&self) -> u8 {
+        self.nilai
+    }
+}
+
+fn periksa(tebakan: &Tebakan, rahasia: u8) -> &'static str {
+    match tebakan.nilai().cmp(&rahasia) {
+        std::cmp::Ordering::Less => "terlalu kecil",
+        std::cmp::Ordering::Greater => "terlalu besar",
+        std::cmp::Ordering::Equal => "tepat!",
+    }
+}
+
+fn main() {
+    for input in [50, 150, 73] {
+        match Tebakan::new(input) {
+            Ok(t) => println!("{input}: {}", periksa(&t, 73)),
+            Err(e) => println!("{input}: {e}"),
+        }
+    }
+}
+```
+
+Field `nilai` privat, jadi satu-satunya cara membuat `Tebakan` dari luar modul adalah lewat `Tebakan::new`, yang memvalidasi. Fungsi `periksa` tidak perlu memeriksa rentang lagi: jika ia menerima `Tebakan`, nilainya pasti valid. Tipenya sendiri menjadi bukti.
+
+Pola ini, sering disebut *parse, don't validate*, adalah salah satu kebiasaan terbaik di Rust. Periksa data sekali di batas program (saat membaca input), ubah menjadi tipe yang menjamin validitasnya, lalu bagian program lain bisa bekerja dengan tenang.
+
+Sebagai latihan bebas, coba gabungkan semua yang sudah kamu pelajari di [playground](/playground): misalnya program kasir kecil dengan struct, enum, HashMap, dan error handling.

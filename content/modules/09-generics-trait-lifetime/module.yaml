@@ -1,0 +1,8 @@
+title: "Generics, trait, dan lifetime"
+summary: "Menulis kode yang bekerja untuk banyak tipe, mendefinisikan perilaku bersama, dan memastikan referensi selalu valid."
+status: draft
+outline:
+  - "Tipe data generik"
+  - "Trait"
+  - "Trait bawaan yang sering dipakai"
+  - "Lifetime"

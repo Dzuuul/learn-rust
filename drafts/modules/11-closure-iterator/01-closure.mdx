@@ -1,0 +1,126 @@
+---
+title: Closure
+description: Fungsi tanpa nama yang bisa menangkap variabel di sekitarnya.
+duration: 18
+---
+
+**Closure** adalah fungsi tanpa nama yang bisa disimpan di variabel atau dikirim sebagai argumen. Bedanya dengan fungsi biasa: closure bisa memakai variabel dari tempat ia dibuat.
+
+```rust run
+fn main() {
+    let pajak = 11;
+    let dengan_pajak = |harga: u32| harga + harga * pajak / 100;
+
+    println!("{}", dengan_pajak(10_000));
+    println!("{}", dengan_pajak(250_000));
+}
+```
+
+Parameter ditulis di antara dua garis tegak `| |`. Closure di atas memakai `pajak` dari luar tanpa menerimanya sebagai parameter. Fungsi biasa tidak bisa melakukan itu.
+
+## Sintaks dan inferensi tipe
+
+Tipe parameter dan nilai kembalian closure biasanya bisa disimpulkan, dan kurung kurawal boleh dihilangkan jika isinya satu expression:
+
+```rust
+fn  tambah_satu_v1   (x: u32) -> u32 { x + 1 }
+let tambah_satu_v2 = |x: u32| -> u32 { x + 1 };
+let tambah_satu_v3 = |x|             { x + 1 };
+let tambah_satu_v4 = |x|               x + 1  ;
+```
+
+Setelah dipanggil pertama kali, tipenya terkunci. Memanggil closure yang sama dengan tipe lain akan ditolak.
+
+## Closure sebagai argumen
+
+Banyak method di standard library menerima closure. Contohnya `unwrap_or_else`, yang baru menghitung nilai cadangan jika benar-benar diperlukan, dan `sort_by_key`:
+
+```rust run
+#[derive(Debug)]
+struct Produk {
+    nama: String,
+    harga: u32,
+}
+
+fn main() {
+    let mut keranjang = vec![
+        Produk { nama: String::from("Kopi"), harga: 18_000 },
+        Produk { nama: String::from("Roti"), harga: 7_500 },
+        Produk { nama: String::from("Teh"), harga: 5_000 },
+    ];
+
+    keranjang.sort_by_key(|p| p.harga);
+    for p in &keranjang {
+        println!("{}: {}", p.nama, p.harga);
+    }
+
+    let favorit: Option<&str> = None;
+    let pilihan = favorit.unwrap_or_else(|| {
+        println!("(belum ada favorit, pakai yang termurah)");
+        keranjang[0].nama.as_str()
+    });
+    println!("Pilihan: {pilihan}");
+}
+```
+
+## Cara closure menangkap variabel
+
+Closure menangkap variabel dengan cara paling ringan yang cukup untuk isinya:
+
+```rust run
+fn main() {
+    let daftar = vec![1, 2, 3];
+    let cetak = || println!("hanya membaca: {daftar:?}");
+    cetak();
+    println!("masih bisa dipakai: {daftar:?}");
+
+    let mut hitungan = 0;
+    let mut tambah = || hitungan += 1;
+    tambah();
+    tambah();
+    println!("hitungan = {hitungan}");
+
+    let pesan = String::from("dipindahkan");
+    let ambil = move || pesan;
+    println!("{}", ambil());
+}
+```
+
+1. **Meminjam** (`&`) jika closure hanya membaca.
+2. **Meminjam untuk mengubah** (`&mut`) jika closure mengubah nilai. Selama closure itu masih dipakai, variabelnya tidak bisa dipinjam di tempat lain.
+3. **Mengambil kepemilikan** jika closure perlu memiliki nilainya, atau jika kamu menulis `move` di depan closure.
+
+`move` sering dipakai saat membuat thread di modul 13, karena thread baru bisa hidup lebih lama dari fungsi yang membuatnya.
+
+## Fn, FnMut, dan FnOnce
+
+Cara closure memakai variabel tangkapannya menentukan trait yang otomatis diimplementasikannya:
+
+| Trait | Closure yang... | Bisa dipanggil |
+| --- | --- | --- |
+| `FnOnce` | memindahkan nilai tangkapan keluar dari dirinya | sekali |
+| `FnMut` | mengubah nilai tangkapan | berkali-kali |
+| `Fn` | hanya membaca, atau tidak menangkap apa pun | berkali-kali, bahkan bersamaan |
+
+Saat menulis fungsi yang menerima closure, pilih trait yang paling longgar yang masih cukup untukmu:
+
+```rust run
+fn ulangi<F: FnMut()>(kali: usize, mut f: F) {
+    for _ in 0..kali {
+        f();
+    }
+}
+
+fn terapkan<F: Fn(i32) -> i32>(nilai: i32, f: F) -> i32 {
+    f(nilai)
+}
+
+fn main() {
+    let mut total = 0;
+    ulangi(3, || total += 10);
+    println!("total = {total}");
+
+    let faktor = 3;
+    println!("{}", terapkan(7, |x| x * faktor));
+}
+```

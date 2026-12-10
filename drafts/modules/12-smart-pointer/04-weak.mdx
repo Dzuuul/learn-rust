@@ -1,0 +1,81 @@
+---
+title: Siklus referensi dan Weak<T>
+description: Bagaimana Rc bisa membocorkan memori, dan cara mencegahnya.
+duration: 12
+---
+
+Rust menjamin keamanan memori, tetapi tidak menjamin bebas kebocoran memori. Dengan `Rc<T>` dan `RefCell<T>`, kita bisa tidak sengaja membuat dua nilai yang saling memiliki:
+
+```rust run
+use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Simpul {
+    nama: &'static str,
+    berikutnya: RefCell<Option<Rc<Simpul>>>,
+}
+
+impl Drop for Simpul {
+    fn drop(&mut self) {
+        println!("{} dibebaskan", self.nama);
+    }
+}
+
+fn main() {
+    let a = Rc::new(Simpul { nama: "a", berikutnya: RefCell::new(None) });
+    let b = Rc::new(Simpul { nama: "b", berikutnya: RefCell::new(Some(Rc::clone(&a))) });
+    *a.berikutnya.borrow_mut() = Some(Rc::clone(&b));
+
+    println!("a punya {} pemilik, b punya {} pemilik", Rc::strong_count(&a), Rc::strong_count(&b));
+    println!("akhir main");
+}
+```
+
+Pesan "dibebaskan" tidak pernah muncul. Di akhir `main`, variabel `a` dan `b` dibebaskan, tetapi `a` masih dimiliki oleh `b`, dan `b` masih dimiliki oleh `a`. Hitungan keduanya tidak pernah mencapai nol.
+
+## `Weak<T>`
+
+`Weak<T>` adalah referensi yang **tidak ikut memiliki**. Ia dibuat dengan `Rc::downgrade`, dan tidak mempertahankan data tetap hidup. Untuk memakainya, panggil `upgrade()`, yang mengembalikan `Option<Rc<T>>`. Hasilnya `None` jika datanya sudah dibebaskan.
+
+Contoh klasiknya adalah struktur pohon. Induk memiliki anak-anaknya, sedangkan anak hanya perlu tahu siapa induknya tanpa ikut memilikinya:
+
+```rust run
+use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+
+struct Simpul {
+    nilai: i32,
+    induk: RefCell<Weak<Simpul>>,
+    anak: RefCell<Vec<Rc<Simpul>>>,
+}
+
+fn main() {
+    let daun = Rc::new(Simpul {
+        nilai: 3,
+        induk: RefCell::new(Weak::new()),
+        anak: RefCell::new(vec![]),
+    });
+    println!("induk daun: {:?}", daun.induk.borrow().upgrade().map(|s| s.nilai));
+
+    {
+        let cabang = Rc::new(Simpul {
+            nilai: 5,
+            induk: RefCell::new(Weak::new()),
+            anak: RefCell::new(vec![Rc::clone(&daun)]),
+        });
+        *daun.induk.borrow_mut() = Rc::downgrade(&cabang);
+
+        println!("induk daun: {:?}", daun.induk.borrow().upgrade().map(|s| s.nilai));
+        println!("cabang punya {} anak", cabang.anak.borrow().len());
+        println!(
+            "cabang: strong = {}, weak = {}",
+            Rc::strong_count(&cabang),
+            Rc::weak_count(&cabang)
+        );
+    }
+
+    println!("induk daun setelah cabang hilang: {:?}", daun.induk.borrow().upgrade().map(|s| s.nilai));
+}
+```
+
+Aturan praktisnya: tentukan arah kepemilikan. Arah "memiliki" memakai `Rc`, dan arah sebaliknya memakai `Weak`.

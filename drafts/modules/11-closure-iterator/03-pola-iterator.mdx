@@ -1,0 +1,73 @@
+---
+title: Membuat iterator sendiri dan soal performa
+description: Mengimplementasikan Iterator untuk tipe sendiri, dan kenapa iterator tidak lebih lambat dari perulangan.
+duration: 12
+---
+
+## Iterator buatan sendiri
+
+Cukup implementasikan `next`, dan semua adaptor serta consumer langsung tersedia:
+
+```rust run
+struct Fibonacci {
+    sekarang: u64,
+    berikutnya: u64,
+}
+
+impl Fibonacci {
+    fn new() -> Self {
+        Fibonacci { sekarang: 0, berikutnya: 1 }
+    }
+}
+
+impl Iterator for Fibonacci {
+    type Item = u64;
+
+    fn next(&mut self) -> Option<u64> {
+        let hasil = self.sekarang;
+        self.sekarang = self.berikutnya;
+        self.berikutnya += hasil;
+        Some(hasil)
+    }
+}
+
+fn main() {
+    let sepuluh: Vec<u64> = Fibonacci::new().take(10).collect();
+    println!("{sepuluh:?}");
+
+    let jumlah_genap: u64 = Fibonacci::new()
+        .take_while(|&n| n < 4_000_000)
+        .filter(|n| n % 2 == 0)
+        .sum();
+    println!("jumlah suku genap di bawah 4 juta: {jumlah_genap}");
+}
+```
+
+`Fibonacci` tidak pernah mengembalikan `None`, jadi iterator ini tak terbatas. Itu aman karena iterator malas: `take` dan `take_while` menentukan kapan berhenti.
+
+## Perulangan atau iterator?
+
+Dua fungsi berikut melakukan hal yang sama:
+
+```rust run
+fn total_lulus_loop(nilai: &[u32]) -> u32 {
+    let mut total = 0;
+    for &n in nilai {
+        if n >= 75 {
+            total += n;
+        }
+    }
+    total
+}
+
+fn total_lulus_iter(nilai: &[u32]) -> u32 {
+    nilai.iter().filter(|&&n| n >= 75).sum()
+}
+
+fn main() {
+    let nilai = [80, 60, 95, 70, 88];
+    println!("{} {}", total_lulus_loop(&nilai), total_lulus_iter(&nilai));
+}
+```
+
+Iterator di Rust adalah **zero-cost abstraction**: setelah dioptimalkan, rantai `filter().sum()` menghasilkan kode mesin yang setara dengan perulangan manual, kadang lebih baik karena kompilator bisa menghapus pemeriksaan batas indeks. Jadi pilihlah berdasarkan keterbacaan. Rantai iterator cocok untuk transformasi data yang jelas tahapannya. Perulangan biasa lebih cocok jika ada banyak keadaan yang berubah atau perlu keluar di tengah dengan logika rumit.

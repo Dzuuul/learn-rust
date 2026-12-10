@@ -1,0 +1,65 @@
+title: Buka akses yang perlu saja
+lesson: modul-dan-visibilitas
+prompt: |
+  Program ini belum bisa dikompilasi karena `main` tidak boleh mengakses isi modul `perpustakaan`. Jalankan dulu dan baca pesan error-nya.
+
+  Tambahkan `pub` di tempat yang **diperlukan saja** agar `main` (dan test) bisa memanggil `perpustakaan::katalog::jumlah_buku` dan `perpustakaan::katalog::cari`. Fungsi `daftar_judul` cukup dipakai di dalam modul `katalog`, jadi biarkan tetap privat.
+starter: |
+  mod perpustakaan {
+      mod katalog {
+          fn daftar_judul() -> [&'static str; 3] {
+              ["Laskar Pelangi", "Bumi Manusia", "Ronggeng Dukuh Paruk"]
+          }
+
+          fn jumlah_buku() -> usize {
+              daftar_judul().len()
+          }
+
+          fn cari(kata: &str) -> bool {
+              daftar_judul().iter().any(|judul| judul.contains(kata))
+          }
+      }
+  }
+
+  fn main() {
+      println!("Ada {} buku", perpustakaan::katalog::jumlah_buku());
+      println!("Ada 'Bumi'? {}", perpustakaan::katalog::cari("Bumi"));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      #[test]
+      fn jumlah_buku_bisa_diakses() {
+          assert_eq!(crate::perpustakaan::katalog::jumlah_buku(), 3);
+      }
+
+      #[test]
+      fn pencarian_bisa_diakses() {
+          assert!(crate::perpustakaan::katalog::cari("Laskar"));
+          assert!(!crate::perpustakaan::katalog::cari("Harry"));
+      }
+  }
+solution: |
+  mod perpustakaan {
+      pub mod katalog {
+          fn daftar_judul() -> [&'static str; 3] {
+              ["Laskar Pelangi", "Bumi Manusia", "Ronggeng Dukuh Paruk"]
+          }
+
+          pub fn jumlah_buku() -> usize {
+              daftar_judul().len()
+          }
+
+          pub fn cari(kata: &str) -> bool {
+              daftar_judul().iter().any(|judul| judul.contains(kata))
+          }
+      }
+  }
+
+  fn main() {
+      println!("Ada {} buku", perpustakaan::katalog::jumlah_buku());
+      println!("Ada 'Bumi'? {}", perpustakaan::katalog::cari("Bumi"));
+  }
+hints:
+  - "Modul `perpustakaan` sudah bisa diakses karena berada di crate root yang sama dengan `main`. Yang tertutup adalah modul `katalog` dan fungsi-fungsinya."
+  - "Butuh tiga `pub`: pada `mod katalog`, `fn jumlah_buku`, dan `fn cari`."

@@ -1,0 +1,47 @@
+title: Ubah lewat referensi mutable
+lesson: referensi
+prompt: |
+  Lengkapi fungsi `tegaskan` yang menerima referensi mutable ke sebuah `String`, lalu menambahkan tanda seru di akhir teks itu. Fungsi ini tidak mengembalikan apa pun, karena perubahannya langsung terjadi pada `String` milik pemanggil.
+starter: |
+  fn tegaskan(teks: &mut String) {
+      todo!()
+  }
+
+  fn main() {
+      let mut seruan = String::from("Ayo belajar Rust");
+      tegaskan(&mut seruan);
+      println!("{seruan}");
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn menambah_tanda_seru() {
+          let mut s = String::from("Halo");
+          tegaskan(&mut s);
+          assert_eq!(s, "Halo!");
+      }
+
+      #[test]
+      fn bisa_dipanggil_dua_kali() {
+          let mut s = String::from("Wah");
+          tegaskan(&mut s);
+          tegaskan(&mut s);
+          assert_eq!(s, "Wah!!");
+      }
+  }
+solution: |
+  fn tegaskan(teks: &mut String) {
+      teks.push('!');
+  }
+
+  fn main() {
+      let mut seruan = String::from("Ayo belajar Rust");
+      tegaskan(&mut seruan);
+      println!("{seruan}");
+  }
+hints:
+  - "`String` punya method `push` untuk menambah satu karakter, dan `push_str` untuk menambah teks."
+  - "Karakter ditulis dengan kutip tunggal: `'!'`."

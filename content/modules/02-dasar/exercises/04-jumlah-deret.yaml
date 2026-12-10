@@ -1,0 +1,49 @@
+title: Jumlah deret
+lesson: kontrol-alur
+prompt: |
+  Fungsi `jumlah_sampai` menerima `n` dan mengembalikan 1 + 2 + ... + n. Jika `n` bernilai 0, hasilnya 0.
+
+  Gunakan perulangan `for` dengan range, jangan memakai rumus.
+starter: |
+  fn jumlah_sampai(n: u64) -> u64 {
+      todo!()
+  }
+
+  fn main() {
+      println!("{}", jumlah_sampai(100));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn seratus() {
+          assert_eq!(jumlah_sampai(100), 5050);
+      }
+
+      #[test]
+      fn satu() {
+          assert_eq!(jumlah_sampai(1), 1);
+      }
+
+      #[test]
+      fn nol() {
+          assert_eq!(jumlah_sampai(0), 0);
+      }
+  }
+solution: |
+  fn jumlah_sampai(n: u64) -> u64 {
+      let mut total = 0;
+      for i in 1..=n {
+          total += i;
+      }
+      total
+  }
+
+  fn main() {
+      println!("{}", jumlah_sampai(100));
+  }
+hints:
+  - "Siapkan variabel penampung `let mut total = 0;` sebelum perulangan."
+  - "`1..=n` mencakup `n`, sedangkan `1..n` tidak."

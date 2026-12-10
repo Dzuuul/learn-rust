@@ -1,0 +1,50 @@
+title: Huruf terakhir dengan let else
+lesson: if-let
+prompt: |
+  Lengkapi `deskripsi_huruf_terakhir` yang menerima sebuah kata dan mengembalikan teks `Huruf terakhir: <huruf>`. Jika katanya kosong, kembalikan teks `Kata kosong`.
+
+  Gunakan `let ... else`. Method `kata.chars().last()` menghasilkan `Option<char>` berisi huruf terakhir.
+starter: |
+  fn deskripsi_huruf_terakhir(kata: &str) -> String {
+      todo!()
+  }
+
+  fn main() {
+      println!("{}", deskripsi_huruf_terakhir("Rust"));
+      println!("{}", deskripsi_huruf_terakhir(""));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn kata_biasa() {
+          assert_eq!(deskripsi_huruf_terakhir("Rust"), "Huruf terakhir: t");
+      }
+
+      #[test]
+      fn huruf_non_ascii() {
+          assert_eq!(deskripsi_huruf_terakhir("café"), "Huruf terakhir: é");
+      }
+
+      #[test]
+      fn kata_kosong() {
+          assert_eq!(deskripsi_huruf_terakhir(""), "Kata kosong");
+      }
+  }
+solution: |
+  fn deskripsi_huruf_terakhir(kata: &str) -> String {
+      let Some(huruf) = kata.chars().last() else {
+          return String::from("Kata kosong");
+      };
+      format!("Huruf terakhir: {huruf}")
+  }
+
+  fn main() {
+      println!("{}", deskripsi_huruf_terakhir("Rust"));
+      println!("{}", deskripsi_huruf_terakhir(""));
+  }
+hints:
+  - "Bentuknya: `let Some(huruf) = kata.chars().last() else { return ...; };`"
+  - "Setelah baris itu, `huruf` bertipe `char` dan bisa langsung dipakai di `format!`."

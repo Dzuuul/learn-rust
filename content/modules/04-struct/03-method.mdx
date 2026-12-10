@@ -1,0 +1,110 @@
+---
+title: Method
+description: impl, &self, &mut self, dan associated function.
+duration: 15
+---
+
+**Method** adalah fungsi yang didefinisikan di dalam konteks sebuah tipe. Parameter pertamanya selalu `self`, yaitu instance yang memanggil method itu.
+
+```rust run
+#[derive(Debug)]
+struct PersegiPanjang {
+    lebar: u32,
+    tinggi: u32,
+}
+
+impl PersegiPanjang {
+    fn luas(&self) -> u32 {
+        self.lebar * self.tinggi
+    }
+
+    fn bisa_memuat(&self, lain: &PersegiPanjang) -> bool {
+        self.lebar > lain.lebar && self.tinggi > lain.tinggi
+    }
+}
+
+fn main() {
+    let besar = PersegiPanjang { lebar: 30, tinggi: 50 };
+    let kecil = PersegiPanjang { lebar: 10, tinggi: 40 };
+
+    println!("Luas: {}", besar.luas());
+    println!("Besar memuat kecil? {}", besar.bisa_memuat(&kecil));
+    println!("Kecil memuat besar? {}", kecil.bisa_memuat(&besar));
+}
+```
+
+Semua yang berkaitan dengan `PersegiPanjang` sekarang berkumpul di satu blok `impl`. Siapa pun yang mencari kemampuan tipe ini tahu harus melihat ke mana.
+
+## Bentuk parameter self
+
+| Parameter | Arti | Dipakai saat |
+| --- | --- | --- |
+| `&self` | meminjam instance | hanya membaca data |
+| `&mut self` | meminjam untuk mengubah | mengubah field |
+| `self` | mengambil kepemilikan | mengubah instance menjadi sesuatu yang lain |
+
+```rust run
+#[derive(Debug)]
+struct Penghitung {
+    nilai: u32,
+}
+
+impl Penghitung {
+    fn tambah(&mut self) {
+        self.nilai += 1;
+    }
+
+    fn selesai(self) -> String {
+        format!("Total hitungan: {}", self.nilai)
+    }
+}
+
+fn main() {
+    let mut p = Penghitung { nilai: 0 };
+    p.tambah();
+    p.tambah();
+    println!("{p:?}");
+    let laporan = p.selesai();
+    println!("{laporan}");
+}
+```
+
+Setelah `p.selesai()`, `p` sudah dipindahkan ke dalam method dan tidak bisa dipakai lagi. Pola ini berguna untuk mencegah objek dipakai setelah "ditutup".
+
+Saat memanggil method, Rust otomatis menambahkan `&`, `&mut`, atau `*` sesuai tanda tangan method (automatic referencing). Itu sebabnya kamu cukup menulis `p.tambah()`, bukan `(&mut p).tambah()`.
+
+## Associated function
+
+Fungsi di dalam `impl` yang **tidak** punya parameter `self` disebut associated function. Ia dipanggil dengan `NamaTipe::nama_fungsi`. Kamu sudah memakainya: `String::from`.
+
+Associated function sering dipakai sebagai konstruktor. Rust tidak punya kata kunci khusus untuk konstruktor, tetapi konvensinya adalah fungsi bernama `new`:
+
+```rust run
+#[derive(Debug)]
+struct PersegiPanjang {
+    lebar: u32,
+    tinggi: u32,
+}
+
+impl PersegiPanjang {
+    fn new(lebar: u32, tinggi: u32) -> Self {
+        Self { lebar, tinggi }
+    }
+
+    fn persegi(sisi: u32) -> Self {
+        Self { lebar: sisi, tinggi: sisi }
+    }
+}
+
+fn main() {
+    let pp = PersegiPanjang::new(4, 7);
+    let p = PersegiPanjang::persegi(5);
+    println!("{pp:?}\n{p:?}");
+}
+```
+
+`Self` (huruf S besar) adalah alias untuk tipe yang sedang diimplementasikan, dalam hal ini `PersegiPanjang`.
+
+<Callout type="note">
+Satu tipe boleh punya beberapa blok `impl`. Biasanya tidak perlu, tetapi akan berguna ketika mengimplementasikan trait di modul 9.
+</Callout>

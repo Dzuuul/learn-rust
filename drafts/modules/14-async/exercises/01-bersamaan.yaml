@@ -1,0 +1,79 @@
+title: Ambil data bersamaan
+lesson: bersamaan
+prompt: |
+  `ringkasan` mengambil profil dan jumlah pesanan pelanggan, masing-masing butuh 300 ms. Hasilnya sudah benar, tetapi lambat karena keduanya diambil satu per satu.
+
+  Ubah `ringkasan` agar kedua data diambil **bersamaan**, sehingga totalnya di bawah 500 ms. Jangan ubah `ambil_profil` dan `ambil_jumlah_pesanan`.
+starter: |
+  use std::time::Duration;
+  use tokio::time::sleep;
+
+  async fn ambil_profil() -> String {
+      sleep(Duration::from_millis(300)).await;
+      String::from("Sari")
+  }
+
+  async fn ambil_jumlah_pesanan() -> u32 {
+      sleep(Duration::from_millis(300)).await;
+      3
+  }
+
+  async fn ringkasan() -> String {
+      let profil = ambil_profil().await;
+      let pesanan = ambil_jumlah_pesanan().await;
+      format!("{profil} punya {pesanan} pesanan")
+  }
+
+  #[tokio::main]
+  async fn main() {
+      println!("{}", ringkasan().await);
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+      use std::time::{Duration, Instant};
+
+      #[tokio::test]
+      async fn hasilnya_benar() {
+          assert_eq!(ringkasan().await, "Sari punya 3 pesanan");
+      }
+
+      #[tokio::test]
+      async fn diambil_bersamaan() {
+          let mulai = Instant::now();
+          ringkasan().await;
+          let lama = mulai.elapsed();
+          assert!(
+              lama < Duration::from_millis(500),
+              "butuh {} ms, seharusnya sekitar 300 ms",
+              lama.as_millis()
+          );
+      }
+  }
+solution: |
+  use std::time::Duration;
+  use tokio::time::sleep;
+
+  async fn ambil_profil() -> String {
+      sleep(Duration::from_millis(300)).await;
+      String::from("Sari")
+  }
+
+  async fn ambil_jumlah_pesanan() -> u32 {
+      sleep(Duration::from_millis(300)).await;
+      3
+  }
+
+  async fn ringkasan() -> String {
+      let (profil, pesanan) = tokio::join!(ambil_profil(), ambil_jumlah_pesanan());
+      format!("{profil} punya {pesanan} pesanan")
+  }
+
+  #[tokio::main]
+  async fn main() {
+      println!("{}", ringkasan().await);
+  }
+hints:
+  - "`tokio::join!(a, b)` menjalankan dua future bersamaan dan mengembalikan tuple berisi kedua hasilnya."
+  - "Jangan `.await` future-nya sebelum dimasukkan ke `join!`. Tulis `tokio::join!(ambil_profil(), ambil_jumlah_pesanan())`."

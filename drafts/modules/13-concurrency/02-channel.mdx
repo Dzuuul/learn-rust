@@ -1,0 +1,86 @@
+---
+title: Mengirim pesan lewat channel
+description: Komunikasi antar thread dengan mpsc::channel.
+duration: 15
+---
+
+Salah satu cara aman agar thread bisa bekerja sama adalah **message passing**: thread saling mengirim data, bukan berbagi memori. Semboyannya dari bahasa Go: *jangan berkomunikasi dengan berbagi memori, tetapi berbagilah memori dengan berkomunikasi*.
+
+Rust menyediakan **channel** di `std::sync::mpsc`. Kepanjangannya *multiple producer, single consumer*: boleh banyak pengirim, tetapi hanya satu penerima.
+
+```rust run
+use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        let pesan = String::from("halo dari thread lain");
+        tx.send(pesan).unwrap();
+    });
+
+    let diterima = rx.recv().unwrap();
+    println!("Diterima: {diterima}");
+}
+```
+
+- `tx` (*transmitter*) adalah sisi pengirim, dipindahkan ke thread baru.
+- `rx` (*receiver*) adalah sisi penerima. `recv()` menunggu sampai ada pesan. Ada juga `try_recv()` yang tidak menunggu.
+
+## Kepemilikan ikut terkirim
+
+```rust run expect-error
+use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        let pesan = String::from("halo");
+        tx.send(pesan).unwrap();
+        println!("terkirim: {pesan}");
+    });
+
+    println!("{}", rx.recv().unwrap());
+}
+```
+
+Setelah dikirim, `pesan` milik penerima. Jika pengirim masih boleh memakainya, keduanya bisa mengakses data yang sama secara bersamaan. Kompilator mencegahnya.
+
+## Banyak pengirim
+
+Clone sisi pengirim untuk setiap thread produsen. `rx` bisa dipakai sebagai iterator yang berhenti saat **semua** pengirim sudah di-drop:
+
+```rust run
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+    let tx_kedua = tx.clone();
+
+    thread::spawn(move || {
+        for kata in ["halo", "dari", "thread", "pertama"] {
+            tx.send(format!("A: {kata}")).unwrap();
+            thread::sleep(Duration::from_millis(5));
+        }
+    });
+
+    thread::spawn(move || {
+        for kata in ["salam", "dari", "kedua"] {
+            tx_kedua.send(format!("B: {kata}")).unwrap();
+            thread::sleep(Duration::from_millis(5));
+        }
+    });
+
+    for pesan in rx {
+        println!("{pesan}");
+    }
+    println!("semua pengirim selesai");
+}
+```
+
+Pola ini cocok untuk pembagian kerja: beberapa thread pekerja mengolah data, lalu mengirim hasilnya ke satu thread yang menggabungkan.

@@ -1,0 +1,137 @@
+---
+title: Tipe data
+description: Bilangan bulat, desimal, boolean, karakter, tuple, dan array.
+duration: 15
+---
+
+Rust adalah bahasa dengan **tipe statis**: tipe setiap variabel harus diketahui saat kompilasi. Biasanya kompilator bisa menebak tipe dari nilainya (type inference), tetapi kadang kamu perlu menuliskannya.
+
+```rust run
+fn main() {
+    let tebakan: u32 = "42".parse().expect("bukan angka");
+    println!("{tebakan}");
+}
+```
+
+Tanpa `: u32`, kompilator tidak tahu `parse` harus menghasilkan tipe apa, dan kompilasi gagal dengan `type annotations needed`.
+
+## Tipe skalar
+
+Tipe skalar mewakili satu nilai. Rust punya empat: bilangan bulat, bilangan desimal, boolean, dan karakter.
+
+### Bilangan bulat
+
+| Ukuran | Bertanda | Tak bertanda |
+| --- | --- | --- |
+| 8 bit | `i8` | `u8` |
+| 16 bit | `i16` | `u16` |
+| 32 bit | `i32` | `u32` |
+| 64 bit | `i64` | `u64` |
+| 128 bit | `i128` | `u128` |
+| ukuran arsitektur | `isize` | `usize` |
+
+`i` berarti bisa negatif, `u` berarti hanya nol dan positif. Jika ragu, pakai `i32`, yang juga merupakan tipe default. `usize` dipakai untuk indeks dan ukuran koleksi.
+
+Literal angka boleh memakai garis bawah agar mudah dibaca, misalnya `1_000_000`.
+
+```rust run
+fn main() {
+    let penduduk: u64 = 278_696_200;
+    let suhu: i8 = -5;
+    let indeks: usize = 3;
+    let heksa = 0xff;
+    let biner = 0b1010;
+    println!("{penduduk} {suhu} {indeks} {heksa} {biner}");
+}
+```
+
+<Callout type="warning" title="Integer overflow">
+Nilai `u8` hanya muat 0 sampai 255. Jika hasil perhitungan melewati batas itu, program mode debug akan **panic**. Pada mode release, nilainya berputar kembali dari nol. Jika perilaku itu memang diinginkan, pakai method seperti `wrapping_add`, `checked_add`, atau `saturating_add`.
+</Callout>
+
+```rust run
+fn main() {
+    let a: u8 = 250;
+    println!("{:?}", a.checked_add(10));
+    println!("{}", a.saturating_add(10));
+    println!("{}", a.wrapping_add(10));
+}
+```
+
+### Bilangan desimal
+
+Ada `f32` dan `f64`. Defaultnya `f64`, yang lebih presisi dan di CPU modern hampir sama cepatnya.
+
+```rust run
+fn main() {
+    let harga = 12_500.0;
+    let diskon: f32 = 0.15;
+    let bayar = harga * (1.0 - diskon as f64);
+    println!("Bayar: {bayar:.2}");
+    println!("7 / 2 = {}", 7 / 2);
+    println!("7.0 / 2.0 = {}", 7.0 / 2.0);
+}
+```
+
+Pembagian dua bilangan bulat membuang sisa (`7 / 2` hasilnya `3`). Operator `as` mengubah tipe angka secara eksplisit, karena Rust tidak pernah mengubah tipe angka secara otomatis.
+
+### Boolean dan karakter
+
+`bool` bernilai `true` atau `false`. `char` ditulis dengan tanda kutip tunggal dan berukuran 4 byte, sehingga bisa menyimpan karakter Unicode apa pun, termasuk emoji.
+
+```rust run
+fn main() {
+    let aktif = true;
+    let huruf = 'R';
+    let aksara = 'ꦲ';
+    let kepiting = '🦀';
+    println!("{aktif} {huruf} {aksara} {kepiting}");
+}
+```
+
+## Tipe gabungan
+
+### Tuple
+
+Tuple mengelompokkan beberapa nilai dengan tipe yang boleh berbeda. Panjangnya tetap.
+
+```rust run
+fn main() {
+    let siswa: (&str, u8, f64) = ("Dewi", 17, 88.5);
+
+    let (nama, umur, nilai) = siswa;
+    println!("{nama} berumur {umur}");
+    println!("Nilai: {}", siswa.2);
+}
+```
+
+Nilai di dalam tuple bisa diambil dengan **destructuring** seperti baris `let (nama, umur, nilai)`, atau dengan titik dan indeks seperti `siswa.2`. Tuple kosong `()` disebut **unit** dan mewakili "tidak ada nilai".
+
+### Array
+
+Array berisi beberapa nilai dengan tipe yang **sama** dan panjang yang **tetap**. Tipenya ditulis `[tipe; panjang]`.
+
+```rust run
+fn main() {
+    let hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+    let nol: [i32; 4] = [0; 4];
+
+    println!("Hari pertama: {}", hari[0]);
+    println!("Jumlah hari kerja: {}", hari.len());
+    println!("{nol:?}");
+}
+```
+
+`[0; 4]` artinya array berisi empat angka nol. `{:?}` adalah format **Debug**, yang bisa mencetak array dan banyak tipe lain.
+
+Mengakses indeks di luar batas array tidak akan membaca memori sembarangan seperti di C. Rust memeriksa indeks dan menghentikan program dengan panic:
+
+```rust run expect-error
+fn main() {
+    let angka = [10, 20, 30];
+    let i = angka.len() + 2;
+    println!("{}", angka[i]);
+}
+```
+
+Jika butuh daftar yang panjangnya bisa bertambah, pakai `Vec`, yang dibahas di modul 7.

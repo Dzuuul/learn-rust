@@ -1,0 +1,111 @@
+---
+title: Lifetime
+description: Bagaimana Rust memastikan referensi tidak pernah menunjuk ke data yang sudah hilang.
+duration: 20
+---
+
+Setiap referensi di Rust punya **lifetime**, yaitu rentang kode tempat referensi itu valid. Biasanya kompilator menyimpulkannya sendiri. Pelajaran ini membahas kapan kamu perlu menuliskannya.
+
+## Mencegah referensi menggantung
+
+```rust run expect-error
+fn main() {
+    let r;
+    {
+        let x = 5;
+        r = &x;
+    }
+    println!("r: {r}");
+}
+```
+
+`x` dibebaskan di akhir blok dalam, tetapi `r` masih dipakai setelahnya. Bagian kompilator yang disebut *borrow checker* membandingkan lifetime keduanya dan menolak kode ini: `x` tidak hidup cukup lama.
+
+## Lifetime di fungsi
+
+Fungsi berikut mengembalikan string yang lebih panjang:
+
+```rust run expect-error
+fn terpanjang(x: &str, y: &str) -> &str {
+    if x.len() > y.len() { x } else { y }
+}
+
+fn main() {
+    println!("{}", terpanjang("rust", "go"));
+}
+```
+
+Kompilator tidak tahu apakah hasilnya meminjam dari `x` atau `y`, jadi tidak bisa memeriksa apakah hasil itu dipakai terlalu lama. Kita perlu menjelaskan hubungannya dengan **anotasi lifetime**:
+
+```rust run
+fn terpanjang<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() { x } else { y }
+}
+
+fn main() {
+    let a = String::from("pemrograman sistem");
+    let hasil;
+    {
+        let b = String::from("rust");
+        hasil = terpanjang(a.as_str(), b.as_str());
+        println!("Terpanjang: {hasil}");
+    }
+}
+```
+
+Artinya: untuk suatu lifetime `'a`, kedua parameter hidup setidaknya selama `'a`, dan hasilnya juga valid selama `'a`. Dalam praktiknya, `'a` adalah lifetime yang **lebih pendek** di antara keduanya. Anotasi tidak mengubah berapa lama nilai hidup. Ia hanya menjelaskan hubungan agar kompilator bisa memeriksa.
+
+Jika hasilnya dipakai setelah `b` dibebaskan, kompilator menolak, meskipun kebetulan yang dikembalikan adalah `a`:
+
+```rust run expect-error
+fn terpanjang<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() { x } else { y }
+}
+
+fn main() {
+    let a = String::from("pemrograman sistem");
+    let hasil;
+    {
+        let b = String::from("rust");
+        hasil = terpanjang(a.as_str(), b.as_str());
+    }
+    println!("Terpanjang: {hasil}");
+}
+```
+
+## Lifetime di struct
+
+Struct yang menyimpan referensi juga butuh anotasi, sebagai janji bahwa struct itu tidak hidup lebih lama dari data yang dipinjamnya:
+
+```rust run
+struct Kutipan<'a> {
+    bagian: &'a str,
+}
+
+impl<'a> Kutipan<'a> {
+    fn panjang(&self) -> usize {
+        self.bagian.len()
+    }
+}
+
+fn main() {
+    let novel = String::from("Aku ingin hidup seribu tahun lagi. Begitu tulis sang penyair.");
+    let kalimat_pertama = novel.split('.').next().unwrap_or("");
+    let kutipan = Kutipan { bagian: kalimat_pertama };
+    println!("\"{}\" ({} byte)", kutipan.bagian, kutipan.panjang());
+}
+```
+
+## Aturan elision
+
+Kenapa `fn kata_pertama(s: &str) -> &str` di modul 3 tidak butuh anotasi? Karena kompilator menerapkan tiga aturan otomatis (*lifetime elision*):
+
+1. Setiap parameter referensi mendapat lifetime masing-masing.
+2. Jika hanya ada **satu** parameter referensi, lifetime-nya dipakai untuk semua referensi di hasil.
+3. Jika salah satu parameternya `&self` atau `&mut self`, lifetime `self` dipakai untuk hasil.
+
+Anotasi baru diperlukan jika ketiga aturan itu belum cukup, seperti pada `terpanjang` yang punya dua parameter referensi.
+
+## 'static
+
+Lifetime khusus `'static` berarti referensi valid selama program berjalan. Semua string literal bertipe `&'static str` karena teksnya tersimpan langsung di dalam binary. Jika kompilator menyarankan `'static` untuk memperbaiki error, periksa dulu: biasanya masalah sebenarnya adalah referensi yang dipakai terlalu lama.

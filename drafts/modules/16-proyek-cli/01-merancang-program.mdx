@@ -1,0 +1,81 @@
+---
+title: Merancang program dan membaca argumen
+description: Membuat proyek baru dan membaca argumen command line.
+duration: 12
+---
+
+Di modul ini kita membuat versi sederhana dari `grep`: program yang mencari baris berisi kata tertentu di dalam sebuah file. Namanya `cari`, dan cara memakainya seperti ini:
+
+```bash
+cargo run -- tak puisi.txt
+```
+
+Kita akan memakai banyak hal yang sudah dipelajari: modul dan crate, `String` dan `Vec`, error handling, trait, lifetime, test, closure, dan iterator.
+
+## Proyek baru
+
+```bash
+cargo new cari
+cd cari
+```
+
+Siapkan juga file contoh `puisi.txt` di folder proyek, berisi penggalan puisi "Aku" karya Chairil Anwar:
+
+```text title="puisi.txt"
+Kalau sampai waktuku
+'Ku mau tak seorang 'kan merayu
+Tidak juga kau
+Tak perlu sedu sedan itu
+Aku ini binatang jalang
+Dari kumpulannya terbuang
+```
+
+## Membaca argumen
+
+Argumen command line dibaca dengan `std::env::args()`, yang mengembalikan iterator berisi `String`:
+
+```rust title="src/main.rs"
+use std::env;
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    dbg!(&args);
+}
+```
+
+```bash
+$ cargo run -- tak puisi.txt
+[src/main.rs:5:5] &args = [
+    "target/debug/cari",
+    "tak",
+    "puisi.txt",
+]
+```
+
+Elemen pertama selalu nama program itu sendiri, jadi argumen dari pengguna dimulai dari indeks 1. Tanda `--` memisahkan argumen untuk `cargo` dari argumen untuk program kita.
+
+<Callout type="note">
+`env::args()` panic jika ada argumen yang bukan Unicode valid. Untuk program yang harus menerima nama file apa pun, gunakan `env::args_os()`, yang menghasilkan `OsString`.
+</Callout>
+
+## Menyimpan argumen ke variabel
+
+Kita belum bisa menjalankan `env::args()` dengan argumen di halaman ini, jadi contoh berikut memakai vector buatan sebagai pengganti:
+
+```rust run
+fn main() {
+    let args = vec![
+        String::from("cari"),
+        String::from("tak"),
+        String::from("puisi.txt"),
+    ];
+
+    let kueri = &args[1];
+    let nama_berkas = &args[2];
+
+    println!("Mencari {kueri}");
+    println!("Di dalam berkas {nama_berkas}");
+}
+```
+
+Program ini sudah berjalan, tetapi rapuh: jika pengguna lupa memberi argumen, `args[1]` membuat program panic. Kita perbaiki di pelajaran berikutnya.

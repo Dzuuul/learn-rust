@@ -1,0 +1,62 @@
+---
+title: Scoped thread
+description: Meminjam data lokal dari banyak thread dengan thread::scope.
+duration: 12
+---
+
+`thread::spawn` mengharuskan `move` karena thread bisa hidup lebih lama dari datanya. Padahal sering kali kita tahu semua thread selesai sebelum fungsi berakhir. Untuk situasi itu ada `thread::scope`: semua thread yang dibuat di dalamnya **dijamin** selesai sebelum `scope` berakhir, sehingga mereka boleh meminjam variabel lokal.
+
+```rust run
+use std::thread;
+
+fn main() {
+    let mut nilai = vec![1, 2, 3];
+    let nama = String::from("data sensor");
+
+    thread::scope(|s| {
+        s.spawn(|| println!("thread 1 membaca {nama}: {nilai:?}"));
+        s.spawn(|| println!("thread 2 menghitung panjang: {}", nilai.len()));
+    });
+
+    nilai.push(4);
+    println!("setelah scope: {nilai:?}");
+}
+```
+
+Tidak ada `move`, tidak ada `Arc`, dan tidak perlu `join()` manual. Aturan borrowing tetap berlaku: kedua thread hanya membaca `nilai`, dan `nilai` baru diubah setelah scope selesai.
+
+## Contoh: menjumlahkan secara paralel
+
+```rust run
+use std::thread;
+
+fn main() {
+    let data: Vec<u64> = (1..=100_000).collect();
+    let jumlah_thread = 4;
+    let ukuran_bagian = data.len().div_ceil(jumlah_thread);
+
+    let total: u64 = thread::scope(|s| {
+        let handles: Vec<_> = data
+            .chunks(ukuran_bagian)
+            .map(|bagian| s.spawn(move || bagian.iter().sum::<u64>()))
+            .collect();
+
+        handles.into_iter().map(|h| h.join().unwrap()).sum()
+    });
+
+    println!("total: {total}");
+}
+```
+
+`chunks(n)` memecah slice menjadi potongan-potongan berukuran `n`. Setiap thread menjumlahkan satu potongan, lalu hasilnya digabung. `move` di sini hanya memindahkan `bagian`, yaitu sebuah slice `&[u64]` yang murah untuk disalin.
+
+## Memilih alat
+
+| Kebutuhan | Pakai |
+| --- | --- |
+| Pekerjaan paralel yang memakai data lokal dan selesai sebelum fungsi berakhir | `thread::scope` |
+| Thread yang hidup lama, independen dari pembuatnya | `thread::spawn` dengan `move` |
+| Mengalirkan hasil dari banyak pekerja ke satu tempat | channel `mpsc` |
+| Keadaan bersama yang diubah banyak thread | `Arc<Mutex<T>>` |
+
+Untuk pemrosesan data paralel yang serius, crate `rayon` menyediakan `par_iter()`. Cukup ganti `iter()` dengan `par_iter()`, dan pekerjaan dibagi ke semua inti prosesor secara otomatis.

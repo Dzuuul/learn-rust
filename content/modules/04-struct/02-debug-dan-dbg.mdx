@@ -1,0 +1,100 @@
+---
+title: Mencetak struct dengan Debug
+description: derive(Debug), format {:?} dan {:#?}, serta macro dbg!.
+duration: 10
+---
+
+Mari tulis program kecil yang menghitung luas persegi panjang, lalu perbaiki sedikit demi sedikit.
+
+```rust run
+fn luas(lebar: u32, tinggi: u32) -> u32 {
+    lebar * tinggi
+}
+
+fn main() {
+    println!("Luas: {}", luas(30, 50));
+}
+```
+
+Kodenya benar, tetapi tanda tangan `luas(lebar, tinggi)` tidak menunjukkan bahwa kedua angka itu saling terkait. Dengan struct, hubungannya jadi jelas:
+
+```rust run
+struct PersegiPanjang {
+    lebar: u32,
+    tinggi: u32,
+}
+
+fn luas(pp: &PersegiPanjang) -> u32 {
+    pp.lebar * pp.tinggi
+}
+
+fn main() {
+    let pp = PersegiPanjang { lebar: 30, tinggi: 50 };
+    println!("Luas: {}", luas(&pp));
+}
+```
+
+`luas` hanya meminjam struct-nya, sehingga `main` tetap memiliki `pp` dan bisa memakainya lagi.
+
+## Mencetak isi struct
+
+Bagaimana jika kita ingin melihat isi `pp` saat debugging? Coba jalankan:
+
+```rust run expect-error
+struct PersegiPanjang {
+    lebar: u32,
+    tinggi: u32,
+}
+
+fn main() {
+    let pp = PersegiPanjang { lebar: 30, tinggi: 50 };
+    println!("{:?}", pp);
+}
+```
+
+Kompilator menjawab bahwa `PersegiPanjang` tidak mengimplementasikan `Debug`, lalu menyarankan untuk menambahkan `#[derive(Debug)]`. Rust tidak menebak cara mencetak tipe buatanmu, tetapi menyediakan cara cepat untuk membuatnya otomatis:
+
+```rust run
+#[derive(Debug)]
+struct PersegiPanjang {
+    lebar: u32,
+    tinggi: u32,
+}
+
+fn main() {
+    let pp = PersegiPanjang { lebar: 30, tinggi: 50 };
+    println!("{pp:?}");
+    println!("{pp:#?}");
+}
+```
+
+`{:?}` mencetak dalam satu baris, `{:#?}` mencetak dengan rapi per baris. Yang kedua lebih nyaman untuk struct besar.
+
+## Macro dbg!
+
+`dbg!` mencetak nama file, nomor baris, ekspresi yang diperiksa, dan nilainya, lalu **mengembalikan** nilai itu. Jadi kamu bisa menyisipkannya di tengah perhitungan:
+
+```rust run
+#[derive(Debug)]
+struct PersegiPanjang {
+    lebar: u32,
+    tinggi: u32,
+}
+
+fn main() {
+    let skala = 2;
+    let pp = PersegiPanjang {
+        lebar: dbg!(30 * skala),
+        tinggi: 50,
+    };
+    dbg!(&pp);
+}
+```
+
+`dbg!` mencetak ke *standard error*, bukan *standard output*, sehingga tidak tercampur dengan output program yang sebenarnya. Perhatikan juga `dbg!(&pp)` memakai referensi, karena `dbg!` mengambil kepemilikan nilai yang diberikan kepadanya.
+
+<Callout type="tip">
+`derive` bisa membuatkan banyak trait lain secara otomatis, misalnya `Clone`, `Copy`, `PartialEq` (untuk `==`), dan `Default`. Kamu akan sering melihat baris seperti `#[derive(Debug, Clone, PartialEq)]`.
+</Callout>
+
+Fungsi `luas` di atas masih berdiri sendiri, padahal ia hanya masuk akal untuk persegi panjang. Pelajaran berikutnya memindahkannya menjadi **method**.

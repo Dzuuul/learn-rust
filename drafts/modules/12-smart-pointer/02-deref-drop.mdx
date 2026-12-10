@@ -1,0 +1,89 @@
+---
+title: Trait Deref dan Drop
+description: Dua trait yang membuat sebuah tipe bertingkah seperti smart pointer.
+duration: 15
+---
+
+Yang membuat `Box<T>` terasa seperti pointer adalah dua trait: `Deref`, yang memungkinkan `*` dipakai, dan `Drop`, yang menjalankan kode saat nilai dibebaskan.
+
+## Deref
+
+Mari buat smart pointer sendiri:
+
+```rust run
+use std::ops::Deref;
+
+struct KotakKu<T>(T);
+
+impl<T> KotakKu<T> {
+    fn new(x: T) -> KotakKu<T> {
+        KotakKu(x)
+    }
+}
+
+impl<T> Deref for KotakKu<T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+fn sapa(nama: &str) {
+    println!("Halo, {nama}!");
+}
+
+fn main() {
+    let y = KotakKu::new(5);
+    println!("{}", *y + 1);
+
+    let nama = KotakKu::new(String::from("Ferris"));
+    sapa(&nama);
+}
+```
+
+Saat kamu menulis `*y`, Rust sebenarnya menjalankan `*(y.deref())`.
+
+Baris `sapa(&nama)` lebih menarik. `sapa` meminta `&str`, tetapi yang diberikan `&KotakKu<String>`. Rust melihat bahwa `KotakKu<String>` mengimplementasikan `Deref` ke `String`, dan `String` mengimplementasikan `Deref` ke `str`. Rust lalu memanggil `deref` sebanyak yang diperlukan. Proses ini disebut **deref coercion**, dan terjadi saat kompilasi tanpa biaya saat berjalan. Karena itulah `&String` selalu bisa dipakai di tempat yang meminta `&str`.
+
+## Drop
+
+`Drop` menentukan apa yang terjadi saat nilai keluar dari scope. Biasanya dipakai untuk melepas sumber daya seperti file, koneksi jaringan, atau lock:
+
+```rust run
+struct Koneksi {
+    nama: String,
+}
+
+impl Drop for Koneksi {
+    fn drop(&mut self) {
+        println!("Menutup koneksi {}", self.nama);
+    }
+}
+
+fn main() {
+    let _db = Koneksi { nama: String::from("database") };
+    let cache = Koneksi { nama: String::from("cache") };
+    println!("Dua koneksi dibuat");
+
+    drop(cache);
+    println!("Cache sudah ditutup lebih awal");
+}
+```
+
+Nilai dibebaskan dalam urutan terbalik dari pembuatannya. `drop(cache)` memakai fungsi `std::mem::drop` untuk membebaskan nilai sebelum akhir scope. Method `drop` milik trait tidak boleh dipanggil langsung, karena Rust akan tetap memanggilnya lagi di akhir scope:
+
+```rust run expect-error
+struct Koneksi;
+
+impl Drop for Koneksi {
+    fn drop(&mut self) {
+        println!("ditutup");
+    }
+}
+
+fn main() {
+    let k = Koneksi;
+    k.drop();
+}
+```

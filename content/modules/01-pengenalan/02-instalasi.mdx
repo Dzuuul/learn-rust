@@ -1,0 +1,56 @@
+---
+title: Memasang Rust
+description: Memasang toolchain Rust dengan rustup dan menyiapkan editor.
+duration: 10
+---
+
+Rust dipasang lewat **rustup**, alat resmi yang mengelola versi kompilator dan perlengkapan lainnya. Satu perintah sudah cukup untuk mendapatkan semuanya.
+
+## Linux dan macOS
+
+Buka terminal lalu jalankan:
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Pilih opsi instalasi default. Setelah selesai, tutup lalu buka lagi terminal (atau jalankan `source "$HOME/.cargo/env"`) supaya perintah `cargo` dan `rustc` dikenali.
+
+Di Linux, kamu juga butuh linker C. Pada Ubuntu atau Debian, pasang dengan `sudo apt install build-essential`.
+
+## Windows
+
+Unduh `rustup-init.exe` dari [rustup.rs](https://rustup.rs) lalu jalankan. Installer akan meminta Visual Studio Build Tools (bagian "Desktop development with C++") jika belum terpasang. Ikuti petunjuknya, karena Rust membutuhkan linker dari paket itu.
+
+## Memastikan instalasi berhasil
+
+```bash
+rustc --version
+cargo --version
+```
+
+Keduanya harus mencetak nomor versi, misalnya `rustc 1.94.1`. Jika muncul `command not found`, folder `~/.cargo/bin` belum masuk ke `PATH`. Buka ulang terminal, atau tambahkan folder itu ke `PATH` secara manual.
+
+## Komponen yang terpasang
+
+| Alat | Fungsinya |
+| --- | --- |
+| `rustc` | Kompilator Rust. Jarang dipanggil langsung. |
+| `cargo` | Build tool dan package manager. Kamu akan memakainya setiap hari. |
+| `rustup` | Mengelola versi toolchain dan komponen tambahan. |
+| `rustfmt` | Merapikan format kode (`cargo fmt`). |
+| `clippy` | Linter yang memberi saran kode lebih idiomatis (`cargo clippy`). |
+
+Untuk memperbarui Rust ke versi stable terbaru, cukup jalankan `rustup update`. Rust merilis versi baru setiap enam minggu, dan kode lama tetap bisa dikompilasi berkat sistem **edition**.
+
+## Editor
+
+Editor apa pun bisa dipakai, tetapi pastikan memasang **rust-analyzer**. Ini language server resmi yang memberi autocomplete, menampilkan tipe variabel, dan menunjukkan error kompilator langsung di editor.
+
+- **VS Code**: pasang ekstensi *rust-analyzer*.
+- **JetBrains**: gunakan RustRover.
+- **Neovim, Helix, Zed**: rust-analyzer didukung lewat LSP bawaan.
+
+<Callout type="note">
+Dokumentasi lengkap Rust juga ikut terpasang dan bisa dibuka tanpa internet dengan `rustup doc`. Di dalamnya ada buku resmi, dokumentasi standard library, dan Rust by Example.
+</Callout>

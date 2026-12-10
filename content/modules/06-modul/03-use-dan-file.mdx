@@ -1,0 +1,117 @@
+---
+title: use dan memecah file
+description: Memendekkan path dengan use, alias, pub use, dan memindahkan modul ke file terpisah.
+duration: 12
+---
+
+Menulis path lengkap berulang-ulang melelahkan. `use` membuat jalan pintas:
+
+```rust run
+use std::collections::HashMap;
+use std::fmt::Write;
+
+fn main() {
+    let mut stok = HashMap::new();
+    stok.insert("pensil", 12);
+    stok.insert("buku", 5);
+
+    let mut laporan = String::new();
+    writeln!(laporan, "Stok pensil: {}", stok["pensil"]).unwrap();
+    print!("{laporan}");
+}
+```
+
+`use` hanya berlaku di scope tempat ia ditulis. Jika ditulis di dalam sebuah modul, ia tidak berlaku di modul lain.
+
+## Konvensi idiomatis
+
+- Untuk **fungsi**, `use` sampai modul induknya, lalu panggil dengan `modul::fungsi()`. Dengan begitu jelas bahwa fungsinya bukan buatan lokal.
+- Untuk **struct, enum, dan trait**, `use` sampai nama tipenya, seperti `use std::collections::HashMap;`.
+
+## Alias dan grup
+
+Jika dua item bernama sama, beri alias dengan `as`. Beberapa item dari path yang sama bisa digabung dengan kurung kurawal:
+
+```rust run
+use std::fmt::Result as FmtResult;
+use std::io::{self, Result as IoResult, Write};
+
+fn tulis_salam() -> IoResult<()> {
+    let mut keluaran = io::stdout();
+    writeln!(keluaran, "Halo dari io::stdout")?;
+    Ok(())
+}
+
+fn cek_format() -> FmtResult {
+    Ok(())
+}
+
+fn main() {
+    tulis_salam().unwrap();
+    cek_format().unwrap();
+}
+```
+
+`io::{self, ...}` meng-import modul `io` itu sendiri sekaligus item di dalamnya.
+
+## pub use
+
+`pub use` meng-import sebuah item **dan** mengekspornya ulang dari modul saat ini. Library sering memakainya agar pengguna cukup menulis path pendek, meskipun struktur internalnya dalam:
+
+```rust run
+mod toko {
+    mod internal {
+        pub mod gudang {
+            pub fn cek_stok() -> u32 {
+                42
+            }
+        }
+    }
+
+    pub use internal::gudang::cek_stok;
+}
+
+fn main() {
+    println!("Stok: {}", toko::cek_stok());
+}
+```
+
+## Memecah modul ke file
+
+Di proyek sungguhan, modul biasanya ditaruh di file terpisah. Deklarasikan modul tanpa isi, lalu kompilator mencari isinya di file dengan nama yang sama:
+
+```rust title="src/main.rs"
+mod restoran;
+
+fn main() {
+    restoran::depan::terima_pesanan("nasi goreng");
+}
+```
+
+```rust title="src/restoran.rs"
+pub mod depan;
+mod dapur;
+```
+
+```rust title="src/restoran/depan.rs"
+pub fn terima_pesanan(menu: &str) {
+    println!("Pesanan diterima: {menu}");
+}
+```
+
+Struktur foldernya mengikuti pohon modul:
+
+```text
+src/
+├── main.rs
+├── restoran.rs
+└── restoran/
+    ├── depan.rs
+    └── dapur.rs
+```
+
+`mod` cukup dideklarasikan **sekali** di pohon modul. File lain memakai `use` untuk merujuknya. `mod` bukan perintah "include" seperti di C.
+
+## Crate eksternal
+
+Setelah `cargo add rand`, crate `rand` bisa langsung dipakai dengan `use rand::...`. Standard library (`std`) juga crate eksternal, hanya saja sudah otomatis tersedia sehingga tidak perlu ditambahkan ke `Cargo.toml`.

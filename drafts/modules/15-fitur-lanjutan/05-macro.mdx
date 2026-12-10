@@ -1,0 +1,123 @@
+---
+title: Macro
+description: Macro deklaratif dengan macro_rules!, dan pengenalan macro prosedural.
+duration: 18
+---
+
+Sejak pelajaran pertama kamu sudah memakai macro: `println!`, `vec!`, `format!`, dan `#[derive(Debug)]`. Macro adalah kode yang **menulis kode**. Ia dijalankan saat kompilasi, dan hasilnya dikompilasi seperti kode biasa.
+
+Macro bisa melakukan hal yang tidak bisa dilakukan fungsi:
+
+- Menerima jumlah argumen yang bervariasi, seperti `println!("{} {}", a, b)`.
+- Menghasilkan item seperti struct, fungsi, atau implementasi trait.
+
+Kekurangannya: macro lebih sulit ditulis, dibaca, dan di-debug. Pakai fungsi jika fungsi sudah cukup.
+
+## macro_rules!
+
+Macro deklaratif bekerja seperti `match` untuk kode: masukannya dicocokkan dengan pola, lalu diganti dengan kode yang sesuai.
+
+```rust run
+macro_rules! kuadrat {
+    ($x:expr) => {
+        $x * $x
+    };
+}
+
+macro_rules! maksimum {
+    ($x:expr) => { $x };
+    ($x:expr, $($sisa:expr),+) => {
+        {
+            let a = $x;
+            let b = maksimum!($($sisa),+);
+            if a > b { a } else { b }
+        }
+    };
+}
+
+fn main() {
+    println!("{}", kuadrat!(7));
+    println!("{}", kuadrat!(2 + 3));
+    println!("{}", maksimum!(3, 9, 4, 7));
+}
+```
+
+- `$x:expr` menangkap sebuah expression dan menamainya `$x`. Penanda seperti `expr` disebut *fragment specifier*.
+- `$( ... ),+` artinya "ulangi pola di dalam kurung satu kali atau lebih, dipisahkan koma". Gunakan `*` untuk nol kali atau lebih.
+- Macro boleh memanggil dirinya sendiri, seperti `maksimum!`.
+
+`kuadrat!(2 + 3)` menghasilkan 25, bukan `2 + 3 * 2 + 3 = 11`. Expression yang ditangkap macro tetap utuh sebagai satu kesatuan.
+
+Begini kira-kira cara kerja `vec!`:
+
+```rust run
+macro_rules! daftar {
+    ( $( $elemen:expr ),* $(,)? ) => {
+        {
+            let mut v = Vec::new();
+            $( v.push($elemen); )*
+            v
+        }
+    };
+}
+
+fn main() {
+    let buah = daftar!["apel", "jeruk", "mangga",];
+    println!("{buah:?}");
+}
+```
+
+`$(,)?` mengizinkan koma terakhir yang opsional. Bagian `$( v.push($elemen); )*` diulang sekali untuk setiap elemen yang ditangkap.
+
+| Fragment | Menangkap |
+| --- | --- |
+| `expr` | expression, seperti `1 + 2` atau `foo()` |
+| `ident` | nama, seperti `x` atau `Titik` |
+| `ty` | tipe, seperti `Vec<i32>` |
+| `pat` | pattern |
+| `literal` | literal, seperti `42` atau `"teks"` |
+| `block` | blok `{ ... }` |
+| `tt` | satu token apa pun |
+
+## Macro prosedural
+
+Macro prosedural adalah fungsi Rust yang menerima token kode dan mengembalikan token kode baru. Macro ini harus ditulis di crate tersendiri bertipe `proc-macro`. Ada tiga jenis:
+
+```rust
+// 1. Derive: menambahkan implementasi trait
+#[derive(Debug, serde::Serialize)]
+struct Pengguna {
+    nama: String,
+}
+
+// 2. Attribute: mengubah item yang ditempelinya
+#[tokio::main]
+async fn main() {}
+
+// 3. Function-like: terlihat seperti macro biasa, tetapi diproses oleh kode Rust
+let kueri = sqlx::query!("SELECT nama FROM pengguna WHERE id = $1", id);
+```
+
+Kerangka sebuah derive macro:
+
+```rust title="halo_macro/src/lib.rs"
+use proc_macro::TokenStream;
+use quote::quote;
+use syn::{parse_macro_input, DeriveInput};
+
+#[proc_macro_derive(Halo)]
+pub fn derive_halo(input: TokenStream) -> TokenStream {
+    let ast = parse_macro_input!(input as DeriveInput);
+    let nama = &ast.ident;
+    quote! {
+        impl Halo for #nama {
+            fn halo() {
+                println!("Halo! Nama saya {}", stringify!(#nama));
+            }
+        }
+    }
+    .into()
+}
+```
+
+Crate `syn` mengubah token menjadi struktur data yang mudah diperiksa, dan `quote` mengubah template kembali menjadi token. Kamu jarang perlu menulis macro prosedural sendiri, tetapi memahami cara kerjanya membuat pesan error dari `#[derive]` atau `#[tokio::main]` lebih mudah dibaca.

@@ -1,0 +1,59 @@
+title: Bilangan Fibonacci
+lesson: kontrol-alur
+prompt: |
+  Deret Fibonacci dimulai dari 0 dan 1, lalu setiap angka adalah jumlah dua angka sebelumnya: 0, 1, 1, 2, 3, 5, 8, 13, ...
+
+  Lengkapi `fibonacci(n)` agar mengembalikan angka ke-`n` dari deret itu (dimulai dari indeks 0), sehingga `fibonacci(0)` = 0, `fibonacci(1)` = 1, dan `fibonacci(7)` = 13. Gunakan perulangan, bukan rekursi.
+starter: |
+  fn fibonacci(n: u32) -> u64 {
+      todo!()
+  }
+
+  fn main() {
+      for i in 0..10 {
+          print!("{} ", fibonacci(i));
+      }
+      println!();
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn dua_angka_pertama() {
+          assert_eq!(fibonacci(0), 0);
+          assert_eq!(fibonacci(1), 1);
+      }
+
+      #[test]
+      fn angka_ketujuh() {
+          assert_eq!(fibonacci(7), 13);
+      }
+
+      #[test]
+      fn angka_besar() {
+          assert_eq!(fibonacci(90), 2_880_067_194_370_816_120);
+      }
+  }
+solution: |
+  fn fibonacci(n: u32) -> u64 {
+      let (mut a, mut b) = (0u64, 1u64);
+      for _ in 0..n {
+          let berikutnya = a + b;
+          a = b;
+          b = berikutnya;
+      }
+      a
+  }
+
+  fn main() {
+      for i in 0..10 {
+          print!("{} ", fibonacci(i));
+      }
+      println!();
+  }
+hints:
+  - Simpan dua angka terakhir dalam dua variabel `mut`, misalnya `a` dan `b`.
+  - "Di setiap putaran, hitung angka berikutnya `a + b`, lalu geser: `a` menjadi `b`, `b` menjadi angka berikutnya."
+  - "Nama variabel `_` di `for _ in 0..n` berarti nilai putarannya tidak dipakai."

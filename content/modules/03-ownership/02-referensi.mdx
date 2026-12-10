@@ -1,0 +1,100 @@
+---
+title: Referensi dan borrowing
+description: Meminjam nilai dengan & dan &mut, serta aturan yang mencegah data race.
+duration: 18
+---
+
+Referensi memungkinkan kamu memakai sebuah nilai tanpa menjadi owner-nya. Membuat referensi disebut **borrowing** (meminjam).
+
+```rust run
+fn panjang(s: &String) -> usize {
+    s.len()
+}
+
+fn main() {
+    let kalimat = String::from("Rust itu aman");
+    let n = panjang(&kalimat);
+    println!("'{kalimat}' panjangnya {n} byte");
+}
+```
+
+`&kalimat` membuat referensi ke `kalimat`. Fungsi `panjang` menerima `&String`, jadi ia hanya meminjam. Saat fungsi selesai, yang hilang hanya referensinya. `kalimat` masih milik `main` dan tetap bisa dipakai.
+
+## Referensi mutable
+
+Referensi biasa tidak bisa dipakai untuk mengubah nilai. Untuk itu ada `&mut`:
+
+```rust run
+fn tambah_tahun(teks: &mut String) {
+    teks.push_str(" 2015");
+}
+
+fn main() {
+    let mut rilis = String::from("Rust 1.0 dirilis");
+    tambah_tahun(&mut rilis);
+    println!("{rilis}");
+}
+```
+
+Tiga tempat harus ditandai: variabelnya `let mut`, referensinya `&mut rilis`, dan tipe parameternya `&mut String`. Dengan begitu, siapa pun yang membaca kode langsung tahu fungsi mana yang bisa mengubah data.
+
+## Aturan borrowing
+
+Pada satu waktu, kamu boleh punya **salah satu** dari dua hal ini:
+
+- Satu referensi mutable (`&mut T`), **atau**
+- Sebanyak apa pun referensi biasa (`&T`).
+
+```rust run expect-error
+fn main() {
+    let mut daftar = String::from("apel");
+
+    let r1 = &mut daftar;
+    let r2 = &mut daftar;
+
+    r1.push_str(", jeruk");
+    r2.push_str(", salak");
+    println!("{daftar}");
+}
+```
+
+Aturan ini mencegah **data race**: dua bagian program mengakses data yang sama, setidaknya satu menulis, dan tidak ada sinkronisasi. Data race menghasilkan bug yang muncul secara acak dan sangat sulit dilacak. Rust menolaknya saat kompilasi.
+
+Batas "pada satu waktu" dihitung dari kapan referensi terakhir kali **dipakai**, bukan sampai akhir blok. Kode ini diterima:
+
+```rust run
+fn main() {
+    let mut s = String::from("halo");
+
+    let r1 = &s;
+    let r2 = &s;
+    println!("{r1} dan {r2}");
+    // r1 dan r2 tidak dipakai lagi setelah baris di atas
+
+    let r3 = &mut s;
+    r3.push_str(", dunia");
+    println!("{r3}");
+}
+```
+
+## Dangling reference
+
+Di bahasa lain, mudah membuat pointer yang menunjuk memori yang sudah dibebaskan. Rust menjamin hal itu tidak terjadi:
+
+```rust run expect-error
+fn buat_teks() -> &String {
+    let s = String::from("halo");
+    &s
+}
+
+fn main() {
+    let r = buat_teks();
+    println!("{r}");
+}
+```
+
+`s` di-drop ketika `buat_teks` selesai, sehingga referensi ke `s` akan menunjuk memori yang sudah tidak ada. Kompilator menolaknya dengan pesan tentang **lifetime** (dibahas di modul 9). Solusinya sederhana: kembalikan `String` itu sendiri, bukan referensinya.
+
+<Callout type="tip">
+Untuk parameter teks, lebih fleksibel memakai `&str` daripada `&String`. Fungsi yang menerima `&str` bisa dipanggil dengan `&String` maupun string literal seperti `"halo"`. Alasannya dijelaskan di pelajaran berikutnya.
+</Callout>

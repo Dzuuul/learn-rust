@@ -1,0 +1,90 @@
+---
+title: if let dan let else
+description: Cara ringkas mencocokkan satu pola saja.
+duration: 10
+---
+
+Kadang kamu hanya peduli pada satu pola dan ingin mengabaikan sisanya. Dengan `match`, kodenya terasa bertele-tele:
+
+```rust
+let batas = Some(3u8);
+match batas {
+    Some(maks) => println!("Batas maksimal {maks}"),
+    _ => (),
+}
+```
+
+## if let
+
+`if let` menulis hal yang sama dengan lebih ringkas:
+
+```rust run
+fn main() {
+    let batas = Some(3u8);
+    if let Some(maks) = batas {
+        println!("Batas maksimal {maks}");
+    }
+
+    let kosong: Option<u8> = None;
+    if let Some(maks) = kosong {
+        println!("Batas maksimal {maks}");
+    } else {
+        println!("Tanpa batas");
+    }
+}
+```
+
+Bacanya: "jika `batas` cocok dengan pola `Some(maks)`, jalankan blok ini dengan `maks` terikat ke isinya". `else` bersifat opsional.
+
+Kekurangannya, `if let` tidak memeriksa apakah semua kemungkinan sudah ditangani. Gunakan `match` ketika setiap kasus penting, dan `if let` ketika hanya satu kasus yang menarik.
+
+## let else
+
+Pola yang sangat umum: ambil nilai dari `Option`, dan jika kosong, keluar dari fungsi. Dengan `if let`, sisa fungsi jadi menjorok ke dalam. `let ... else` menyelesaikan masalah itu:
+
+```rust run
+fn inisial(nama_depan: &str, nama_belakang: &str) -> String {
+    let Some(depan) = nama_depan.chars().next() else {
+        return String::from("?");
+    };
+    let Some(belakang) = nama_belakang.chars().next() else {
+        return depan.to_string();
+    };
+    format!("{depan}{belakang}")
+}
+
+fn main() {
+    println!("{}", inisial("Ahmad", "Fauzi"));
+    println!("{}", inisial("Ferris", ""));
+    println!("{}", inisial("", ""));
+}
+```
+
+`let Some(depan) = ... else { ... };` membuat `depan` tersedia di seluruh sisa fungsi. Blok `else` **wajib** keluar dari alur, misalnya dengan `return`, `break`, `continue`, atau `panic!`. Kompilator akan menolak jika blok itu bisa "jatuh" ke kode berikutnya.
+
+## Match guard
+
+Kadang sebuah pola perlu syarat tambahan. Tulis `if` setelah pola:
+
+```rust run
+fn kategori_suhu(bacaan: Option<i32>) -> &'static str {
+    match bacaan {
+        Some(s) if s >= 30 => "panas",
+        Some(s) if s < 18 => "dingin",
+        Some(_) => "nyaman",
+        None => "sensor tidak terbaca",
+    }
+}
+
+fn main() {
+    for b in [Some(33), Some(25), Some(12), None] {
+        println!("{b:?}: {}", kategori_suhu(b));
+    }
+}
+```
+
+Pola dengan guard hanya cocok jika kondisinya terpenuhi. Jika tidak, `match` lanjut mencoba pola berikutnya.
+
+<Callout type="tip">
+Untuk `Option`, kamu akan sering memakai method bawaan alih-alih `match`, seperti `unwrap_or(nilai_default)`, `map(...)`, dan `is_some()`. Semuanya dibangun di atas `match` yang sama. Coba ganti badan fungsi `tambah_satu` di pelajaran sebelumnya dengan `x.map(|n| n + 1)`.
+</Callout>

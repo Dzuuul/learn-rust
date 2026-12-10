@@ -1,0 +1,89 @@
+---
+title: Variabel dan mutabilitas
+description: let, mut, konstanta, dan shadowing.
+duration: 12
+---
+
+Variabel dibuat dengan kata kunci `let`. Yang mengejutkan banyak pemula: secara default, variabel di Rust **tidak bisa diubah** (immutable).
+
+```rust run expect-error
+fn main() {
+    let skor = 10;
+    println!("Skor awal: {skor}");
+    skor = 20;
+    println!("Skor baru: {skor}");
+}
+```
+
+Kompilator menolak dengan `cannot assign twice to immutable variable`. Ini disengaja. Jika sebuah nilai tidak dimaksudkan berubah, kompilator menjamin tidak ada bagian kode yang diam-diam mengubahnya. Kode jadi lebih mudah dipahami.
+
+## Membuat variabel yang bisa diubah
+
+Tambahkan `mut` jika nilainya memang perlu berubah:
+
+```rust run
+fn main() {
+    let mut skor = 10;
+    println!("Skor awal: {skor}");
+    skor = 20;
+    println!("Skor baru: {skor}");
+}
+```
+
+`mut` juga berfungsi sebagai dokumentasi. Pembaca kode langsung tahu bahwa variabel ini akan berubah di bawahnya.
+
+## Konstanta
+
+Konstanta dibuat dengan `const`. Bedanya dengan variabel immutable:
+
+- Tipe konstanta **wajib** ditulis.
+- Nilainya harus bisa dihitung saat kompilasi, bukan hasil dari sesuatu yang baru diketahui saat program berjalan.
+- Konstanta boleh dideklarasikan di luar fungsi, sehingga bisa dipakai di seluruh file.
+- Namanya ditulis dengan huruf besar dan garis bawah.
+
+```rust run
+const DETIK_PER_JAM: u32 = 60 * 60;
+const BATAS_PERCOBAAN: u8 = 3;
+
+fn main() {
+    println!("Satu jam = {DETIK_PER_JAM} detik");
+    println!("Kamu punya {BATAS_PERCOBAAN} kesempatan");
+}
+```
+
+## Shadowing
+
+Kamu boleh mendeklarasikan variabel baru dengan nama yang sama. Variabel baru ini "menutupi" (shadow) variabel lama:
+
+```rust run
+fn main() {
+    let x = 5;
+    let x = x + 1;
+
+    {
+        let x = x * 2;
+        println!("Di dalam blok: {x}");
+    }
+
+    println!("Di luar blok: {x}");
+}
+```
+
+Hasilnya 12 di dalam blok dan 6 di luar. Shadowing di dalam blok hanya berlaku sampai blok itu berakhir.
+
+Shadowing berbeda dengan `mut` karena setiap `let` membuat variabel **baru**. Artinya tipenya boleh berubah:
+
+```rust run
+fn main() {
+    let input = "   rust   ";
+    let input = input.trim();
+    let input = input.len();
+    println!("Panjang setelah dirapikan: {input}");
+}
+```
+
+Dengan `mut`, mengganti `&str` menjadi angka akan ditolak karena tipe variabel tidak boleh berubah. Shadowing berguna saat kamu mengubah bentuk data tetapi maknanya tetap sama, sehingga tidak perlu membuat nama seperti `input_str` dan `input_len`.
+
+<Callout type="tip">
+Pilih `let` tanpa `mut` sebagai kebiasaan. Tambahkan `mut` hanya ketika kompilator memberitahu bahwa kamu memang perlu mengubah nilainya. Kompilator juga akan memberi peringatan jika ada `mut` yang tidak diperlukan.
+</Callout>

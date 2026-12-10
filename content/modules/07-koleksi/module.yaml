@@ -1,0 +1,48 @@
+title: Koleksi umum
+summary: Vec untuk daftar, String untuk teks UTF-8, dan HashMap untuk pasangan kunci dan nilai.
+quiz:
+  - question: Apa beda `v[10]` dan `v.get(10)` jika vector hanya berisi 3 elemen?
+    options:
+      - Keduanya mengembalikan `None`
+      - "`v[10]` membuat program panic, `v.get(10)` mengembalikan `None`"
+      - "`v[10]` mengembalikan `None`, `v.get(10)` panic"
+      - Keduanya gagal dikompilasi
+    answer: 1
+    explanation: "Pakai indeks `[]` jika indeks di luar batas berarti ada bug. Pakai `get` jika indeks itu memang mungkin tidak ada, misalnya berasal dari input pengguna."
+  - question: Kenapa kode ini ditolak kompilator?
+    code: |
+      let mut v = vec![1, 2, 3];
+      let pertama = &v[0];
+      v.push(4);
+      println!("{pertama}");
+    options:
+      - Karena `push` hanya untuk `String`
+      - Karena `push` bisa memindahkan seluruh isi vector ke lokasi memori baru, sehingga referensi `pertama` bisa menggantung
+      - Karena vector tidak boleh berisi angka
+      - Karena `pertama` harus `mut`
+    answer: 1
+    explanation: "Saat kapasitas penuh, `push` mengalokasikan memori baru dan menyalin elemen ke sana. Aturan borrowing mencegah referensi lama tetap dipakai: tidak boleh ada `&v` dan `&mut v` yang hidup bersamaan."
+  - question: Kenapa `teks[0]` tidak diizinkan untuk `String`?
+    options:
+      - Karena `String` selalu kosong
+      - Karena string disimpan sebagai byte UTF-8, dan satu karakter bisa memakai lebih dari satu byte
+      - Karena indeks harus dimulai dari 1
+      - "Karena harus memakai `teks.at(0)`"
+    answer: 1
+    explanation: "Tidak jelas apakah `teks[0]` harus menghasilkan byte, karakter, atau grapheme. Rust memintamu memilih secara eksplisit: `bytes()`, `chars()`, atau slice range byte."
+  - question: Apa yang dilakukan `*peta.entry(kata).or_insert(0) += 1;`?
+    options:
+      - Selalu menimpa nilai menjadi 1
+      - Jika kunci belum ada, sisipkan 0, lalu tambah nilainya dengan 1
+      - Menghapus kunci jika nilainya 0
+      - Gagal dikompilasi karena `*` tidak boleh dipakai di sini
+    answer: 1
+    explanation: "`or_insert` mengembalikan `&mut V` ke nilai yang ada atau yang baru disisipkan. Tanda `*` dipakai untuk mengubah nilai di balik referensi itu. Ini pola standar untuk menghitung kemunculan."
+  - question: Setelah `peta.insert(nama, 10)` dengan `nama` bertipe `String`, apa yang terjadi pada `nama`?
+    options:
+      - "`nama` masih bisa dipakai seperti biasa"
+      - "`nama` dipindahkan ke dalam HashMap dan tidak bisa dipakai lagi"
+      - "`nama` disalin otomatis"
+      - "`nama` dikosongkan"
+    answer: 1
+    explanation: "`HashMap` mengambil kepemilikan kunci dan nilai yang bukan tipe `Copy`. Jika masih butuh `nama`, sisipkan `nama.clone()`."

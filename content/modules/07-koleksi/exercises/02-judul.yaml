@@ -1,0 +1,57 @@
+title: Huruf kapital setiap kata
+lesson: string
+prompt: |
+  Lengkapi `jadikan_judul` yang mengubah huruf pertama setiap kata menjadi huruf besar dan sisanya huruf kecil. Kata-kata di hasil akhirnya dipisahkan satu spasi, meskipun di input ada spasi berlebih.
+
+  Contoh: `"  belajar   RUST hari ini "` menjadi `"Belajar Rust Hari Ini"`.
+starter: |
+  fn jadikan_judul(kalimat: &str) -> String {
+      todo!()
+  }
+
+  fn main() {
+      println!("{}", jadikan_judul("  belajar   RUST hari ini "));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn kalimat_biasa() {
+          assert_eq!(jadikan_judul("laskar pelangi"), "Laskar Pelangi");
+      }
+
+      #[test]
+      fn spasi_dan_huruf_besar_berantakan() {
+          assert_eq!(jadikan_judul("  belajar   RUST hari ini "), "Belajar Rust Hari Ini");
+      }
+
+      #[test]
+      fn teks_kosong() {
+          assert_eq!(jadikan_judul("   "), "");
+      }
+  }
+solution: |
+  fn jadikan_judul(kalimat: &str) -> String {
+      let mut hasil = String::new();
+      for kata in kalimat.split_whitespace() {
+          if !hasil.is_empty() {
+              hasil.push(' ');
+          }
+          let mut huruf = kata.chars();
+          if let Some(pertama) = huruf.next() {
+              hasil.push_str(&pertama.to_uppercase().to_string());
+              hasil.push_str(&huruf.as_str().to_lowercase());
+          }
+      }
+      hasil
+  }
+
+  fn main() {
+      println!("{}", jadikan_judul("  belajar   RUST hari ini "));
+  }
+hints:
+  - "`split_whitespace()` memecah kalimat dan sekaligus membuang spasi berlebih."
+  - "Ambil huruf pertama dengan `let mut huruf = kata.chars();` lalu `huruf.next()`. Sisanya bisa diambil dengan `huruf.as_str()`."
+  - "`char` punya method `to_uppercase()`, tetapi hasilnya berupa iterator karena satu huruf kecil bisa menjadi lebih dari satu huruf besar. Ubah dengan `.to_string()`."

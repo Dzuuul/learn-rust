@@ -1,0 +1,93 @@
+---
+title: Berbagi data dengan Mutex dan Arc
+description: Mutex<T>, Arc<T>, serta trait Send dan Sync.
+duration: 18
+---
+
+Cara kedua adalah berbagi memori, dengan pengaman agar hanya satu thread yang mengubah data pada satu waktu.
+
+## `Mutex<T>`
+
+**Mutex** (*mutual exclusion*) hanya mengizinkan satu thread mengakses datanya pada satu waktu. Untuk mengakses data, thread harus mengambil **kunci** lewat `lock()`:
+
+```rust run
+use std::sync::Mutex;
+
+fn main() {
+    let m = Mutex::new(5);
+
+    {
+        let mut angka = m.lock().unwrap();
+        *angka += 1;
+    }
+
+    println!("{m:?}");
+}
+```
+
+`lock()` menunggu sampai kunci tersedia, lalu mengembalikan `MutexGuard` yang bisa dipakai seperti `&mut T`. Kunci dilepas otomatis saat guard keluar dari scope, jadi tidak mungkin lupa melepasnya. `lock()` mengembalikan `Result`, karena bisa gagal jika thread lain panic saat memegang kunci.
+
+## `Arc<T>`: Rc untuk banyak thread
+
+Agar beberapa thread bisa memakai mutex yang sama, mutex itu butuh banyak pemilik. `Rc<T>` tidak bisa dipakai:
+
+```rust run expect-error
+use std::rc::Rc;
+use std::sync::Mutex;
+use std::thread;
+
+fn main() {
+    let penghitung = Rc::new(Mutex::new(0));
+    let salinan = Rc::clone(&penghitung);
+
+    let h = thread::spawn(move || {
+        *salinan.lock().unwrap() += 1;
+    });
+    h.join().unwrap();
+}
+```
+
+Pesan error-nya menyebut bahwa `Rc<Mutex<i32>>` tidak bisa dikirim antar thread dengan aman (*cannot be sent between threads safely*). Hitungan pemilik `Rc` diubah tanpa sinkronisasi, sehingga dua thread yang melakukan clone bersamaan bisa merusaknya. Penggantinya adalah `Arc<T>` (*atomically reference counted*):
+
+```rust run
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let penghitung = Arc::new(Mutex::new(0));
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let penghitung = Arc::clone(&penghitung);
+        handles.push(thread::spawn(move || {
+            for _ in 0..1000 {
+                *penghitung.lock().unwrap() += 1;
+            }
+        }));
+    }
+
+    for h in handles {
+        h.join().unwrap();
+    }
+    println!("hasil: {}", *penghitung.lock().unwrap());
+}
+```
+
+Hasilnya selalu 10000. Tanpa mutex, banyak bahasa akan menghasilkan angka acak yang lebih kecil karena *data race*. Di Rust, versi tanpa mutex bahkan tidak bisa dikompilasi.
+
+Perhatikan kemiripannya dengan modul 12: `Rc<RefCell<T>>` untuk satu thread, `Arc<Mutex<T>>` untuk banyak thread.
+
+## Send dan Sync
+
+Bagaimana kompilator tahu `Rc` tidak boleh dikirim ke thread lain? Lewat dua trait penanda:
+
+- **`Send`**: kepemilikan tipe ini boleh dipindahkan ke thread lain. Hampir semua tipe adalah `Send`, kecuali `Rc<T>` dan raw pointer.
+- **`Sync`**: tipe ini boleh diakses dari banyak thread lewat referensi. `T` adalah `Sync` jika `&T` adalah `Send`. `RefCell<T>` tidak `Sync`, sedangkan `Mutex<T>` adalah `Sync`.
+
+Tipe yang semua field-nya `Send` otomatis menjadi `Send`. Hal yang sama berlaku untuk `Sync`. Jadi kamu hampir tidak pernah mengimplementasikannya sendiri.
+
+<Callout type="warning">
+Rust mencegah data race, tetapi tidak mencegah **deadlock**. Deadlock terjadi misalnya jika thread A memegang kunci 1 dan menunggu kunci 2, sementara thread B memegang kunci 2 dan menunggu kunci 1. Biasakan mengambil beberapa kunci selalu dalam urutan yang sama, dan pegang kunci sesingkat mungkin.
+</Callout>
+
+Untuk kebutuhan sederhana seperti penghitung, `std::sync::atomic` (misalnya `AtomicUsize`) lebih ringan daripada `Mutex`. Untuk data yang jauh lebih sering dibaca daripada ditulis, ada `RwLock<T>`.

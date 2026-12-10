@@ -1,0 +1,50 @@
+title: Enum dan pattern matching
+summary: Tipe yang nilainya salah satu dari beberapa kemungkinan, Option sebagai pengganti null, serta match dan if let.
+quiz:
+  - question: Apa kelebihan enum Rust dibandingkan enum di banyak bahasa lain?
+    options:
+      - Setiap varian bisa menyimpan data dengan bentuk yang berbeda-beda
+      - Enum Rust bisa diubah saat program berjalan
+      - Enum Rust otomatis menjadi string
+      - Tidak ada kelebihan, hanya beda sintaks
+    answer: 0
+    explanation: "Contohnya `enum Pesan { Keluar, Pindah { x: i32, y: i32 }, Tulis(String) }`: ada varian tanpa data, varian seperti struct, dan varian seperti tuple."
+  - question: Kenapa Rust tidak punya `null`?
+    options:
+      - Karena semua variabel wajib bernilai angka
+      - "Karena ketiadaan nilai diwakili oleh `Option<T>`, sehingga kompilator memaksa kamu menangani kasus kosong"
+      - Karena `null` diganti dengan angka 0
+      - Rust punya `null`, hanya namanya `nil`
+    answer: 1
+    explanation: "`Option<T>` dan `T` adalah tipe yang berbeda. Kamu tidak bisa memakai `Option<i32>` seolah-olah `i32`, jadi lupa memeriksa nilai kosong menjadi error kompilasi, bukan crash saat berjalan."
+  - question: Apa yang terjadi jika sebuah `match` tidak menangani semua varian enum?
+    options:
+      - Varian yang terlewat diabaikan
+      - Program panic saat varian itu muncul
+      - Kompilasi gagal karena match harus exhaustive
+      - Rust otomatis menambahkan cabang `_`
+    answer: 2
+    explanation: "Match di Rust harus **exhaustive**. Kompilator menyebutkan pola mana yang belum ditangani (error E0004). Gunakan `_` jika memang ingin menangkap sisanya."
+  - question: Apa hasil kode ini?
+    code: |
+      let angka = Some(7);
+      if let Some(n) = angka {
+          println!("{}", n * 2);
+      } else {
+          println!("kosong");
+      }
+    options:
+      - "`Some(14)`"
+      - "`14`"
+      - "`kosong`"
+      - Kompilasi gagal
+    answer: 1
+    explanation: "`if let` mencocokkan satu pola. Karena `angka` adalah `Some(7)`, `n` terikat ke 7 dan program mencetak 14."
+  - question: Kapan `let ... else` paling berguna?
+    options:
+      - Saat ingin mencocokkan banyak pola sekaligus
+      - Saat ingin mengambil nilai dari sebuah pola, dan keluar lebih awal jika polanya tidak cocok
+      - Saat ingin membuat variabel mutable
+      - Saat ingin mengulang perulangan
+    answer: 1
+    explanation: "`let Some(x) = nilai else { return ...; };` membuat `x` tersedia di sisa fungsi tanpa menambah tingkat indentasi. Blok `else` wajib keluar, misalnya dengan `return`, `break`, atau panic."

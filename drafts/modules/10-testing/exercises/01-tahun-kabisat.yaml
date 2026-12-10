@@ -1,0 +1,56 @@
+title: Bug yang ditemukan test
+lesson: anatomi-test
+prompt: |
+  Fungsi `kabisat` sudah ditulis, dan kelihatannya benar. Tekan **Periksa jawaban** untuk menjalankan test, lalu baca test mana yang gagal.
+
+  Perbaiki fungsinya sesuai aturan kalender Masehi: tahun kabisat habis dibagi 4, **kecuali** tahun yang habis dibagi 100. Pengecualian itu tidak berlaku untuk tahun yang habis dibagi 400.
+starter: |
+  fn kabisat(tahun: u32) -> bool {
+      tahun % 4 == 0
+  }
+
+  fn main() {
+      for tahun in [2024, 2023, 1900, 2000] {
+          println!("{tahun}: {}", kabisat(tahun));
+      }
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn tahun_kabisat_biasa() {
+          assert!(kabisat(2024));
+          assert!(kabisat(1996));
+      }
+
+      #[test]
+      fn bukan_kabisat() {
+          assert!(!kabisat(2023));
+      }
+
+      #[test]
+      fn abad_bukan_kabisat() {
+          assert!(!kabisat(1900), "1900 habis dibagi 100, jadi bukan tahun kabisat");
+          assert!(!kabisat(2100));
+      }
+
+      #[test]
+      fn kelipatan_empat_ratus_tetap_kabisat() {
+          assert!(kabisat(2000), "2000 habis dibagi 400, jadi tetap tahun kabisat");
+      }
+  }
+solution: |
+  fn kabisat(tahun: u32) -> bool {
+      (tahun % 4 == 0 && tahun % 100 != 0) || tahun % 400 == 0
+  }
+
+  fn main() {
+      for tahun in [2024, 2023, 1900, 2000] {
+          println!("{tahun}: {}", kabisat(tahun));
+      }
+  }
+hints:
+  - "Test `abad_bukan_kabisat` gagal karena 1900 habis dibagi 4 tetapi juga habis dibagi 100."
+  - "Susun kondisinya: (habis dibagi 4 dan tidak habis dibagi 100) atau habis dibagi 400."

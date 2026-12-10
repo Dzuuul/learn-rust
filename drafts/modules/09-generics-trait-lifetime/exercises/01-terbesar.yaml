@@ -1,0 +1,59 @@
+title: Nilai terbesar untuk semua tipe
+lesson: generics
+prompt: |
+  Lengkapi fungsi generic `terbesar` yang mengembalikan salinan elemen terbesar dari sebuah slice, atau `None` jika slice-nya kosong.
+
+  Fungsi ini harus bisa dipakai untuk angka bulat, desimal, maupun huruf.
+starter: |
+  fn terbesar<T: PartialOrd + Copy>(daftar: &[T]) -> Option<T> {
+      todo!()
+  }
+
+  fn main() {
+      println!("{:?}", terbesar(&[3, 9, 2]));
+      println!("{:?}", terbesar(&['r', 'u', 's', 't']));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn angka_bulat() {
+          assert_eq!(terbesar(&[34, 50, 25, 100, 65]), Some(100));
+      }
+
+      #[test]
+      fn angka_desimal() {
+          assert_eq!(terbesar(&[1.5, -2.0, 0.25]), Some(1.5));
+      }
+
+      #[test]
+      fn huruf() {
+          assert_eq!(terbesar(&['r', 'u', 's', 't']), Some('u'));
+      }
+
+      #[test]
+      fn slice_kosong() {
+          let kosong: [i32; 0] = [];
+          assert_eq!(terbesar(&kosong), None);
+      }
+  }
+solution: |
+  fn terbesar<T: PartialOrd + Copy>(daftar: &[T]) -> Option<T> {
+      let mut hasil = *daftar.first()?;
+      for &item in daftar {
+          if item > hasil {
+              hasil = item;
+          }
+      }
+      Some(hasil)
+  }
+
+  fn main() {
+      println!("{:?}", terbesar(&[3, 9, 2]));
+      println!("{:?}", terbesar(&['r', 'u', 's', 't']));
+  }
+hints:
+  - "`daftar.first()` mengembalikan `Option<&T>`. Dengan `?`, fungsi langsung mengembalikan `None` jika slice kosong."
+  - "Karena `T: Copy`, kamu bisa menyalin nilainya dengan `*` atau dengan pola `for &item in daftar`."

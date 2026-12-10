@@ -1,0 +1,137 @@
+---
+title: Anatomi sebuah test
+description: "#[test], assert!, assert_eq!, should_panic, dan test yang mengembalikan Result."
+duration: 18
+---
+
+Sistem tipe Rust mencegah banyak bug, tetapi tidak bisa memastikan logika programmu benar. Kompilator tidak tahu bahwa `tambah_dua(3)` seharusnya menghasilkan 5. Untuk itu ada **test**.
+
+Test adalah fungsi biasa yang diberi atribut `#[test]`. `cargo test` menjalankan semua fungsi seperti itu dan melaporkan mana yang lulus dan mana yang gagal. Sebuah test dianggap gagal jika ia panic.
+
+```rust test
+pub fn tambah_dua(x: i32) -> i32 {
+    x + 2
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tambah_dua_ke_tiga() {
+        assert_eq!(tambah_dua(3), 5);
+    }
+
+    #[test]
+    fn tambah_dua_ke_negatif() {
+        assert_eq!(tambah_dua(-2), 0);
+    }
+}
+```
+
+- `#[cfg(test)]` membuat modul `tests` hanya dikompilasi saat menjalankan test, jadi tidak ikut ke program akhir.
+- `use super::*;` mengimpor semua item dari modul induk, termasuk fungsi privat. Unit test di Rust boleh menguji fungsi privat.
+
+Saat dijalankan, `cargo test` mencetak laporan seperti ini:
+
+```text
+running 2 tests
+test tests::tambah_dua_ke_negatif ... ok
+test tests::tambah_dua_ke_tiga ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+## Macro assert
+
+| Macro | Lulus jika |
+| --- | --- |
+| `assert!(kondisi)` | kondisi bernilai `true` |
+| `assert_eq!(kiri, kanan)` | kedua nilai sama |
+| `assert_ne!(kiri, kanan)` | kedua nilai berbeda |
+
+`assert_eq!` dan `assert_ne!` mencetak kedua nilai saat gagal, jadi tipenya harus mengimplementasikan `PartialEq` dan `Debug`. Semua macro ini menerima pesan tambahan dengan format seperti `format!`:
+
+```rust test expect-error
+fn sapa(nama: &str) -> String {
+    String::from("Halo!")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sapaan_berisi_nama() {
+        let hasil = sapa("Sari");
+        assert!(hasil.contains("Sari"), "sapaan tidak berisi nama, isinya `{hasil}`");
+    }
+}
+```
+
+Test di atas sengaja gagal. Pesan tambahannya membuat penyebab kegagalan langsung terlihat, tanpa perlu membuka kodenya.
+
+## Memastikan kode panic
+
+Kadang yang ingin diuji justru bahwa kode **menolak** input yang salah. Tambahkan `#[should_panic]`:
+
+```rust test
+pub struct Tebakan {
+    nilai: i32,
+}
+
+impl Tebakan {
+    pub fn new(nilai: i32) -> Tebakan {
+        if !(1..=100).contains(&nilai) {
+            panic!("tebakan harus 1 sampai 100, bukan {nilai}");
+        }
+        Tebakan { nilai }
+    }
+
+    pub fn nilai(&self) -> i32 {
+        self.nilai
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic(expected = "harus 1 sampai 100")]
+    fn lebih_dari_seratus() {
+        Tebakan::new(200);
+    }
+
+    #[test]
+    fn nilai_valid() {
+        assert_eq!(Tebakan::new(42).nilai(), 42);
+    }
+}
+```
+
+Selalu sertakan `expected`. Tanpanya, test tetap lulus walaupun kode panic karena alasan lain, misalnya bug overflow.
+
+## Test yang mengembalikan Result
+
+Test juga boleh mengembalikan `Result<(), E>`. Dengan begitu, operator `?` bisa dipakai di dalam test:
+
+```rust test
+fn baca_harga(teks: &str) -> Result<u32, std::num::ParseIntError> {
+    teks.trim().parse()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn harga_valid() -> Result<(), std::num::ParseIntError> {
+        let harga = baca_harga(" 15000 ")?;
+        assert_eq!(harga, 15_000);
+        Ok(())
+    }
+}
+```
+
+Test seperti ini gagal jika mengembalikan `Err`. Untuk memastikan sebuah operasi gagal, gunakan `assert!(hasil.is_err())`, bukan `?`.

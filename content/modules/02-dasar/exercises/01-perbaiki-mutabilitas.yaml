@@ -1,0 +1,46 @@
+title: Perbaiki error mutabilitas
+lesson: variabel
+prompt: |
+  Kode di bawah belum bisa dikompilasi. Jalankan dulu untuk melihat pesan error-nya, lalu perbaiki dengan perubahan sekecil mungkin.
+
+  Fungsi `sisa_saldo` harus mengembalikan saldo awal dikurangi semua pengeluaran.
+starter: |
+  fn sisa_saldo(awal: i32, belanja: i32, ongkir: i32) -> i32 {
+      let saldo = awal;
+      saldo -= belanja;
+      saldo -= ongkir;
+      saldo
+  }
+
+  fn main() {
+      println!("{}", sisa_saldo(100_000, 45_000, 9_000));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn menghitung_sisa_saldo() {
+          assert_eq!(sisa_saldo(100_000, 45_000, 9_000), 46_000);
+      }
+
+      #[test]
+      fn tanpa_ongkir() {
+          assert_eq!(sisa_saldo(50, 20, 0), 30);
+      }
+  }
+solution: |
+  fn sisa_saldo(awal: i32, belanja: i32, ongkir: i32) -> i32 {
+      let mut saldo = awal;
+      saldo -= belanja;
+      saldo -= ongkir;
+      saldo
+  }
+
+  fn main() {
+      println!("{}", sisa_saldo(100_000, 45_000, 9_000));
+  }
+hints:
+  - Baca baris `help:` di pesan error. Kompilator sudah menyarankan perbaikannya.
+  - "Variabel yang nilainya diubah harus dideklarasikan dengan `let mut`."

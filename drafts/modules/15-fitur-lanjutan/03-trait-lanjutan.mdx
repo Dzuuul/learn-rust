@@ -1,0 +1,187 @@
+---
+title: Trait dan tipe lanjutan
+description: Associated type, operator overloading, supertrait, newtype pattern, dan type alias.
+duration: 20
+---
+
+## Associated type
+
+`type Item` di trait `Iterator` adalah **associated type**: tipe yang ditentukan oleh setiap implementasi.
+
+```rust run
+struct Hitung {
+    sekarang: u32,
+}
+
+impl Iterator for Hitung {
+    type Item = u32;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.sekarang < 3 {
+            self.sekarang += 1;
+            Some(self.sekarang)
+        } else {
+            None
+        }
+    }
+}
+
+fn main() {
+    let hasil: Vec<u32> = Hitung { sekarang: 0 }.collect();
+    println!("{hasil:?}");
+}
+```
+
+Kenapa tidak `trait Iterator<T>`? Dengan parameter generic, satu tipe bisa mengimplementasikan `Iterator<u32>` sekaligus `Iterator<String>`, sehingga setiap pemanggilan `next()` harus menyebut versi mana yang dimaksud. Dengan associated type, setiap tipe hanya punya satu implementasi.
+
+## Operator overloading
+
+Operator seperti `+` adalah trait di `std::ops`. Mengimplementasikan `Add` membuat `+` bisa dipakai untuk tipe sendiri:
+
+```rust run
+use std::ops::Add;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Titik {
+    x: i32,
+    y: i32,
+}
+
+impl Add for Titik {
+    type Output = Titik;
+
+    fn add(self, lain: Titik) -> Titik {
+        Titik { x: self.x + lain.x, y: self.y + lain.y }
+    }
+}
+
+#[derive(Debug)]
+struct Milimeter(u32);
+struct Meter(u32);
+
+impl Add<Meter> for Milimeter {
+    type Output = Milimeter;
+
+    fn add(self, lain: Meter) -> Milimeter {
+        Milimeter(self.0 + lain.0 * 1000)
+    }
+}
+
+fn main() {
+    println!("{:?}", Titik { x: 1, y: 0 } + Titik { x: 2, y: 3 });
+    println!("{:?}", Milimeter(500) + Meter(2));
+}
+```
+
+Definisi trait-nya adalah `trait Add<Rhs = Self>`. `Rhs = Self` adalah **parameter tipe default**: jika tidak disebut, sisi kanan dianggap bertipe sama dengan sisi kiri. Karena itu `impl Add for Titik` cukup, sedangkan untuk menjumlahkan milimeter dengan meter kita menulis `impl Add<Meter> for Milimeter`.
+
+## Nama method yang sama
+
+Dua trait boleh punya method bernama sama. Jika ambigu, sebutkan trait-nya:
+
+```rust run
+trait Pilot {
+    fn terbang(&self);
+}
+
+trait Penyihir {
+    fn terbang(&self);
+}
+
+struct Manusia;
+
+impl Pilot for Manusia {
+    fn terbang(&self) {
+        println!("Selamat datang, ini kapten Anda berbicara.");
+    }
+}
+
+impl Penyihir for Manusia {
+    fn terbang(&self) {
+        println!("Naik!");
+    }
+}
+
+impl Manusia {
+    fn terbang(&self) {
+        println!("*mengepakkan tangan*");
+    }
+}
+
+fn main() {
+    let orang = Manusia;
+    orang.terbang();
+    Pilot::terbang(&orang);
+    Penyihir::terbang(&orang);
+}
+```
+
+Untuk fungsi tanpa `self`, bentuk lengkapnya `<Tipe as Trait>::fungsi()`.
+
+## Supertrait
+
+Trait boleh mensyaratkan trait lain. Di sini, hanya tipe yang punya `Display` yang boleh mengimplementasikan `CetakBingkai`:
+
+```rust run
+use std::fmt;
+
+trait CetakBingkai: fmt::Display {
+    fn cetak_bingkai(&self) {
+        let isi = self.to_string();
+        let garis = "*".repeat(isi.chars().count() + 4);
+        println!("{garis}\n* {isi} *\n{garis}");
+    }
+}
+
+struct Judul(String);
+
+impl fmt::Display for Judul {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+impl CetakBingkai for Judul {}
+
+fn main() {
+    Judul(String::from("Belajar Rust")).cetak_bingkai();
+}
+```
+
+## Newtype pattern
+
+Membungkus tipe dalam tuple struct satu field punya dua kegunaan. Pertama, ia menghindari *orphan rule*: kita tidak boleh mengimplementasikan `Display` untuk `Vec<String>`, tetapi boleh untuk pembungkusnya. Kedua, ia membuat tipe yang lebih aman, sehingga `Meter` dan `Milimeter` tidak bisa tertukar meski isinya sama-sama angka.
+
+```rust run
+use std::fmt;
+
+struct Daftar(Vec<String>);
+
+impl fmt::Display for Daftar {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "[{}]", self.0.join(" | "))
+    }
+}
+
+fn main() {
+    let d = Daftar(vec![String::from("kopi"), String::from("teh")]);
+    println!("{d}");
+}
+```
+
+Pembungkus ini hilang saat kompilasi, jadi tidak ada biaya saat berjalan.
+
+## Type alias
+
+`type` memberi nama lain untuk tipe yang panjang. Berbeda dengan newtype, alias tidak membuat tipe baru:
+
+```rust
+type Hasil<T> = Result<T, std::io::Error>;
+type Callback = Box<dyn Fn(&str) -> bool + Send + 'static>;
+
+fn baca_konfigurasi() -> Hasil<String> {
+    std::fs::read_to_string("konfigurasi.toml")
+}
+```
+
+Standard library memakai pola ini, misalnya `std::io::Result<T>`.

@@ -1,0 +1,103 @@
+title: Kalkulator pohon ekspresi
+lesson: box
+prompt: |
+  Ekspresi matematika seperti `(2 + 3) * 4` bisa disimpan sebagai pohon. Setiap simpul berupa angka, atau operasi yang punya sub-ekspresi.
+
+  Lengkapi dua method. `hitung` menghitung nilai ekspresi. `tampil` menampilkannya sebagai teks dengan setiap operasi diberi kurung, misalnya `((2 + 3) * 4)`, sedangkan `Negatif` ditampilkan sebagai `-x`.
+starter: |
+  enum Ekspresi {
+      Angka(f64),
+      Tambah(Box<Ekspresi>, Box<Ekspresi>),
+      Kali(Box<Ekspresi>, Box<Ekspresi>),
+      Negatif(Box<Ekspresi>),
+  }
+
+  use Ekspresi::*;
+
+  impl Ekspresi {
+      fn hitung(&self) -> f64 {
+          todo!()
+      }
+
+      fn tampil(&self) -> String {
+          todo!()
+      }
+  }
+
+  fn main() {
+      let e = Kali(
+          Box::new(Tambah(Box::new(Angka(2.0)), Box::new(Angka(3.0)))),
+          Box::new(Angka(4.0)),
+      );
+      println!("{} = {}", e.tampil(), e.hitung());
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      fn angka(n: f64) -> Box<Ekspresi> {
+          Box::new(Angka(n))
+      }
+
+      #[test]
+      fn angka_tunggal() {
+          assert_eq!(Angka(7.5).hitung(), 7.5);
+          assert_eq!(Angka(7.5).tampil(), "7.5");
+      }
+
+      #[test]
+      fn operasi_bersarang() {
+          let e = Kali(Box::new(Tambah(angka(2.0), angka(3.0))), angka(4.0));
+          assert_eq!(e.hitung(), 20.0);
+          assert_eq!(e.tampil(), "((2 + 3) * 4)");
+      }
+
+      #[test]
+      fn negatif() {
+          let e = Tambah(angka(10.0), Box::new(Negatif(angka(2.5))));
+          assert_eq!(e.hitung(), 7.5);
+          assert_eq!(e.tampil(), "(10 + -2.5)");
+      }
+  }
+solution: |
+  enum Ekspresi {
+      Angka(f64),
+      Tambah(Box<Ekspresi>, Box<Ekspresi>),
+      Kali(Box<Ekspresi>, Box<Ekspresi>),
+      Negatif(Box<Ekspresi>),
+  }
+
+  use Ekspresi::*;
+
+  impl Ekspresi {
+      fn hitung(&self) -> f64 {
+          match self {
+              Angka(n) => *n,
+              Tambah(a, b) => a.hitung() + b.hitung(),
+              Kali(a, b) => a.hitung() * b.hitung(),
+              Negatif(e) => -e.hitung(),
+          }
+      }
+
+      fn tampil(&self) -> String {
+          match self {
+              Angka(n) => n.to_string(),
+              Tambah(a, b) => format!("({} + {})", a.tampil(), b.tampil()),
+              Kali(a, b) => format!("({} * {})", a.tampil(), b.tampil()),
+              Negatif(e) => format!("-{}", e.tampil()),
+          }
+      }
+  }
+
+  fn main() {
+      let e = Kali(
+          Box::new(Tambah(Box::new(Angka(2.0)), Box::new(Angka(3.0)))),
+          Box::new(Angka(4.0)),
+      );
+      println!("{} = {}", e.tampil(), e.hitung());
+  }
+hints:
+  - "Gunakan `match self` dengan satu cabang untuk setiap varian."
+  - "Method bisa dipanggil langsung pada `Box<Ekspresi>`, berkat deref coercion: `a.hitung() + b.hitung()`."
+  - "`n.to_string()` untuk `f64` mencetak `2` untuk 2.0 dan `7.5` untuk 7.5."

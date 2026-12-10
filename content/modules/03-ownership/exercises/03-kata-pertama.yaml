@@ -1,0 +1,53 @@
+title: Kata pertama
+lesson: slice
+prompt: |
+  Lengkapi fungsi `kata_pertama` yang mengembalikan slice berisi kata pertama dari sebuah kalimat. Kata dipisahkan oleh spasi. Jika tidak ada spasi, seluruh kalimat adalah kata pertama.
+
+  Fungsi harus mengembalikan `&str` yang menunjuk ke dalam kalimat aslinya, bukan `String` baru.
+starter: |
+  fn kata_pertama(kalimat: &str) -> &str {
+      todo!()
+  }
+
+  fn main() {
+      let kalimat = String::from("selamat pagi Jakarta");
+      println!("{}", kata_pertama(&kalimat));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn kalimat_biasa() {
+          assert_eq!(kata_pertama("halo dunia"), "halo");
+      }
+
+      #[test]
+      fn satu_kata() {
+          assert_eq!(kata_pertama("rust"), "rust");
+      }
+
+      #[test]
+      fn kalimat_kosong() {
+          assert_eq!(kata_pertama(""), "");
+      }
+  }
+solution: |
+  fn kata_pertama(kalimat: &str) -> &str {
+      for (i, huruf) in kalimat.char_indices() {
+          if huruf == ' ' {
+              return &kalimat[..i];
+          }
+      }
+      kalimat
+  }
+
+  fn main() {
+      let kalimat = String::from("selamat pagi Jakarta");
+      println!("{}", kata_pertama(&kalimat));
+  }
+hints:
+  - "`char_indices()` memberikan pasangan (indeks byte, karakter) untuk setiap karakter."
+  - "Saat menemukan spasi di indeks `i`, kembalikan `&kalimat[..i]`."
+  - Jika perulangan selesai tanpa menemukan spasi, kembalikan seluruh `kalimat`.

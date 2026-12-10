@@ -1,0 +1,60 @@
+title: Membaca umur
+lesson: result
+prompt: |
+  Lengkapi `baca_umur` yang mengubah teks menjadi umur bertipe `u8`. Spasi di awal dan akhir boleh ada.
+
+  Kembalikan `Err` dengan pesan yang tepat: `"umur harus berupa angka"` jika teks tidak bisa dibaca sebagai angka `u8`, dan `"umur maksimal 150"` jika angkanya lebih dari 150.
+starter: |
+  fn baca_umur(teks: &str) -> Result<u8, String> {
+      todo!()
+  }
+
+  fn main() {
+      for input in ["17", " 42 ", "tujuh", "200"] {
+          println!("{input:?} -> {:?}", baca_umur(input));
+      }
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn angka_valid() {
+          assert_eq!(baca_umur("17"), Ok(17));
+          assert_eq!(baca_umur("  42 "), Ok(42));
+      }
+
+      #[test]
+      fn bukan_angka() {
+          assert_eq!(baca_umur("tujuh"), Err(String::from("umur harus berupa angka")));
+          assert_eq!(baca_umur("-3"), Err(String::from("umur harus berupa angka")));
+      }
+
+      #[test]
+      fn terlalu_tua() {
+          assert_eq!(baca_umur("151"), Err(String::from("umur maksimal 150")));
+          assert_eq!(baca_umur("150"), Ok(150));
+      }
+  }
+solution: |
+  fn baca_umur(teks: &str) -> Result<u8, String> {
+      let umur: u8 = teks
+          .trim()
+          .parse()
+          .map_err(|_| String::from("umur harus berupa angka"))?;
+      if umur > 150 {
+          return Err(String::from("umur maksimal 150"));
+      }
+      Ok(umur)
+  }
+
+  fn main() {
+      for input in ["17", " 42 ", "tujuh", "200"] {
+          println!("{input:?} -> {:?}", baca_umur(input));
+      }
+  }
+hints:
+  - "`teks.trim().parse::<u8>()` menghasilkan `Result<u8, ParseIntError>`. Tangani `Err`-nya dengan `match`, lalu kembalikan pesan milikmu."
+  - "Angka seperti 200 masih muat di `u8` (maksimal 255), jadi tetap periksa `umur > 150` setelah parse berhasil."
+  - "Versi ringkas: `.map_err(|_| String::from(\"...\"))?` mengubah error lalu langsung meneruskannya."

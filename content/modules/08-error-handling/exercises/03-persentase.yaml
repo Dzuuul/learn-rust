@@ -1,0 +1,84 @@
+title: Tipe yang selalu valid
+lesson: kapan-panic
+prompt: |
+  Buat tipe `Persentase` yang hanya bisa berisi angka 0 sampai 100.
+
+  Lengkapi `Persentase::new(nilai)` yang mengembalikan `Err("persentase harus 0 sampai 100")` jika nilainya di luar rentang. Lalu lengkapi method `dari(&self, jumlah)` yang menghitung persentase dari sebuah jumlah, dibulatkan ke bawah. Contoh: 25 persen dari 80 adalah 20.
+starter: |
+  #[derive(Debug, PartialEq)]
+  struct Persentase {
+      nilai: u8,
+  }
+
+  impl Persentase {
+      fn new(nilai: i32) -> Result<Persentase, String> {
+          todo!()
+      }
+
+      fn dari(&self, jumlah: u32) -> u32 {
+          todo!()
+      }
+  }
+
+  fn main() {
+      match Persentase::new(25) {
+          Ok(p) => println!("25% dari 80 = {}", p.dari(80)),
+          Err(e) => println!("{e}"),
+      }
+      println!("{:?}", Persentase::new(120));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn rentang_valid() {
+          assert_eq!(Persentase::new(0), Ok(Persentase { nilai: 0 }));
+          assert_eq!(Persentase::new(100), Ok(Persentase { nilai: 100 }));
+      }
+
+      #[test]
+      fn di_luar_rentang() {
+          let pesan = String::from("persentase harus 0 sampai 100");
+          assert_eq!(Persentase::new(101), Err(pesan.clone()));
+          assert_eq!(Persentase::new(-1), Err(pesan));
+      }
+
+      #[test]
+      fn menghitung_persentase() {
+          assert_eq!(Persentase::new(25).unwrap().dari(80), 20);
+          assert_eq!(Persentase::new(33).unwrap().dari(10), 3);
+          assert_eq!(Persentase::new(100).unwrap().dari(7), 7);
+      }
+  }
+solution: |
+  #[derive(Debug, PartialEq)]
+  struct Persentase {
+      nilai: u8,
+  }
+
+  impl Persentase {
+      fn new(nilai: i32) -> Result<Persentase, String> {
+          if !(0..=100).contains(&nilai) {
+              return Err(String::from("persentase harus 0 sampai 100"));
+          }
+          Ok(Persentase { nilai: nilai as u8 })
+      }
+
+      fn dari(&self, jumlah: u32) -> u32 {
+          jumlah * self.nilai as u32 / 100
+      }
+  }
+
+  fn main() {
+      match Persentase::new(25) {
+          Ok(p) => println!("25% dari 80 = {}", p.dari(80)),
+          Err(e) => println!("{e}"),
+      }
+      println!("{:?}", Persentase::new(120));
+  }
+hints:
+  - "`(0..=100).contains(&nilai)` bernilai `true` jika `nilai` ada di rentang itu."
+  - "Setelah lolos pemeriksaan, aman mengubah dengan `nilai as u8`."
+  - "Di `dari`, kalikan dulu baru bagi: `jumlah * self.nilai as u32 / 100`."

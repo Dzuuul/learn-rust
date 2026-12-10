@@ -1,0 +1,89 @@
+title: Perintah robot
+lesson: match
+prompt: |
+  Sebuah robot berada di posisi `(x, y)`. Enum `Perintah` punya varian yang membawa jarak langkah, serta varian `Pulang` yang mengembalikan robot ke titik (0, 0).
+
+  Lengkapi fungsi `jalankan` yang menerima posisi sekarang dan sebuah perintah, lalu mengembalikan posisi baru. `Atas` menambah `y`, `Bawah` mengurangi `y`, `Kanan` menambah `x`, dan `Kiri` mengurangi `x`.
+starter: |
+  #[derive(Debug, PartialEq)]
+  struct Posisi {
+      x: i32,
+      y: i32,
+  }
+
+  enum Perintah {
+      Atas(i32),
+      Bawah(i32),
+      Kiri(i32),
+      Kanan(i32),
+      Pulang,
+  }
+
+  fn jalankan(posisi: Posisi, perintah: Perintah) -> Posisi {
+      todo!()
+  }
+
+  fn main() {
+      let mut pos = Posisi { x: 0, y: 0 };
+      for p in [Perintah::Atas(3), Perintah::Kanan(2), Perintah::Bawah(1)] {
+          pos = jalankan(pos, p);
+      }
+      println!("{pos:?}");
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn bergerak_ke_empat_arah() {
+          let p = Posisi { x: 0, y: 0 };
+          let p = jalankan(p, Perintah::Atas(5));
+          let p = jalankan(p, Perintah::Kanan(2));
+          let p = jalankan(p, Perintah::Bawah(1));
+          let p = jalankan(p, Perintah::Kiri(7));
+          assert_eq!(p, Posisi { x: -5, y: 4 });
+      }
+
+      #[test]
+      fn pulang_ke_titik_asal() {
+          let p = Posisi { x: 12, y: -8 };
+          assert_eq!(jalankan(p, Perintah::Pulang), Posisi { x: 0, y: 0 });
+      }
+  }
+solution: |
+  #[derive(Debug, PartialEq)]
+  struct Posisi {
+      x: i32,
+      y: i32,
+  }
+
+  enum Perintah {
+      Atas(i32),
+      Bawah(i32),
+      Kiri(i32),
+      Kanan(i32),
+      Pulang,
+  }
+
+  fn jalankan(posisi: Posisi, perintah: Perintah) -> Posisi {
+      let Posisi { x, y } = posisi;
+      match perintah {
+          Perintah::Atas(n) => Posisi { x, y: y + n },
+          Perintah::Bawah(n) => Posisi { x, y: y - n },
+          Perintah::Kiri(n) => Posisi { x: x - n, y },
+          Perintah::Kanan(n) => Posisi { x: x + n, y },
+          Perintah::Pulang => Posisi { x: 0, y: 0 },
+      }
+  }
+
+  fn main() {
+      let mut pos = Posisi { x: 0, y: 0 };
+      for p in [Perintah::Atas(3), Perintah::Kanan(2), Perintah::Bawah(1)] {
+          pos = jalankan(pos, p);
+      }
+      println!("{pos:?}");
+  }
+hints:
+  - "Ikat jarak langkah dengan pola, misalnya `Perintah::Atas(n) => ...`."
+  - "Kembalikan `Posisi` baru di setiap cabang, misalnya `Posisi { x: posisi.x, y: posisi.y + n }`."

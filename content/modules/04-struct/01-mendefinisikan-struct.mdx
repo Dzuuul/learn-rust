@@ -1,0 +1,102 @@
+---
+title: Mendefinisikan struct
+description: Field, instance, field init shorthand, update syntax, dan tuple struct.
+duration: 15
+---
+
+**Struct** mengelompokkan beberapa nilai yang saling berkaitan menjadi satu tipe baru. Mirip tuple, tetapi setiap bagiannya diberi nama, sehingga kamu tidak perlu mengingat urutannya.
+
+```rust run
+struct Pengguna {
+    aktif: bool,
+    nama_pengguna: String,
+    email: String,
+    jumlah_login: u64,
+}
+
+fn main() {
+    let mut pengguna = Pengguna {
+        aktif: true,
+        nama_pengguna: String::from("ferris"),
+        email: String::from("ferris@contoh.id"),
+        jumlah_login: 1,
+    };
+
+    pengguna.email = String::from("ferris@rust.id");
+    println!("{} <{}>", pengguna.nama_pengguna, pengguna.email);
+    println!("Login {} kali, aktif: {}", pengguna.jumlah_login, pengguna.aktif);
+}
+```
+
+Nama struct memakai gaya **PascalCase**. Urutan field saat membuat instance boleh berbeda dari urutan di definisi. Field diakses dengan titik, dan untuk mengubahnya, seluruh instance harus `mut`.
+
+## Field init shorthand
+
+Jika nama variabel sama dengan nama field, cukup tulis sekali:
+
+```rust
+fn buat_pengguna(email: String, nama_pengguna: String) -> Pengguna {
+    Pengguna {
+        aktif: true,
+        nama_pengguna,
+        email,
+        jumlah_login: 1,
+    }
+}
+```
+
+## Struct update syntax
+
+Untuk membuat instance baru yang sebagian besar isinya sama dengan instance lain:
+
+```rust run
+struct Pengaturan {
+    tema: String,
+    ukuran_huruf: u8,
+    notifikasi: bool,
+}
+
+fn main() {
+    let bawaan = Pengaturan {
+        tema: String::from("terang"),
+        ukuran_huruf: 16,
+        notifikasi: true,
+    };
+
+    let milik_sari = Pengaturan {
+        ukuran_huruf: 18,
+        ..bawaan
+    };
+
+    println!("{} {} {}", milik_sari.tema, milik_sari.ukuran_huruf, milik_sari.notifikasi);
+    println!("{}", bawaan.ukuran_huruf);
+}
+```
+
+`..bawaan` harus ditulis paling akhir. Perhatikan bahwa `tema` bertipe `String` ikut **dipindahkan** ke `milik_sari`. Setelah itu, `bawaan.tema` tidak bisa dipakai lagi, tetapi `bawaan.ukuran_huruf` masih bisa karena `u8` adalah tipe `Copy`.
+
+## Tuple struct
+
+Tuple struct adalah tuple yang diberi nama tipe. Berguna saat field tidak butuh nama, tetapi kamu ingin tipe yang berbeda:
+
+```rust run
+struct Warna(u8, u8, u8);
+struct Titik(i32, i32);
+
+fn main() {
+    let oranye = Warna(206, 66, 43);
+    let asal = Titik(0, 0);
+    println!("rgb({}, {}, {})", oranye.0, oranye.1, oranye.2);
+    println!("({}, {})", asal.0, asal.1);
+}
+```
+
+`Warna` dan `Titik` adalah tipe yang berbeda. Fungsi yang menerima `Warna` tidak bisa diberi `Titik`, meskipun isinya sama-sama angka. Pola ini sering dipakai untuk membuat tipe yang lebih bermakna, misalnya `struct Rupiah(u64);`.
+
+## Unit-like struct
+
+Struct juga boleh tanpa field sama sekali: `struct SelaluSama;`. Kelihatannya aneh, tetapi berguna saat kamu perlu tipe untuk mengimplementasikan trait tanpa menyimpan data. Topik ini muncul lagi di modul 9.
+
+<Callout type="note" title="Kenapa String, bukan &str?">
+Field `nama_pengguna` bertipe `String`, bukan `&str`, karena kita ingin setiap instance **memiliki** datanya sendiri. Menyimpan referensi di dalam struct bisa saja, tetapi butuh anotasi lifetime agar kompilator yakin datanya hidup cukup lama. Itu dibahas di modul 9.
+</Callout>

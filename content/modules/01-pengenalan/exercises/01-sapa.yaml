@@ -1,0 +1,40 @@
+title: Sapa pengguna
+lesson: halo-dunia
+prompt: |
+  Lengkapi fungsi `sapa` agar mengembalikan teks `Halo, <nama>!`. Contoh: `sapa("Budi")` menghasilkan `"Halo, Budi!"`.
+
+  Gunakan macro `format!`, bukan `println!`, karena fungsi ini harus mengembalikan nilai.
+starter: |
+  fn sapa(nama: &str) -> String {
+      todo!()
+  }
+
+  fn main() {
+      println!("{}", sapa("Ferris"));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn menyapa_ferris() {
+          assert_eq!(sapa("Ferris"), "Halo, Ferris!");
+      }
+
+      #[test]
+      fn menyapa_nama_lain() {
+          assert_eq!(sapa("Sari"), "Halo, Sari!");
+      }
+  }
+solution: |
+  fn sapa(nama: &str) -> String {
+      format!("Halo, {nama}!")
+  }
+
+  fn main() {
+      println!("{}", sapa("Ferris"));
+  }
+hints:
+  - "`format!` dipakai persis seperti `println!`, tetapi hasilnya bisa langsung menjadi nilai kembalian."
+  - "Baris terakhir fungsi tanpa titik koma akan menjadi nilai yang dikembalikan: `format!(\"Halo, {nama}!\")`."

@@ -1,0 +1,84 @@
+title: Menghitung kata
+lesson: hashmap
+prompt: |
+  Lengkapi `hitung_kata` yang mengembalikan `HashMap` berisi berapa kali setiap kata muncul. Kata dianggap sama tanpa memedulikan huruf besar atau kecil, jadi simpan kuncinya dalam huruf kecil.
+
+  Lalu lengkapi `kata_terbanyak`, yang mengembalikan kata dengan hitungan tertinggi beserta jumlahnya. Jika ada beberapa kata dengan jumlah yang sama, pilih yang urutan abjadnya paling awal. Jika teksnya kosong, kembalikan `None`.
+starter: |
+  use std::collections::HashMap;
+
+  fn hitung_kata(teks: &str) -> HashMap<String, usize> {
+      todo!()
+  }
+
+  fn kata_terbanyak(teks: &str) -> Option<(String, usize)> {
+      todo!()
+  }
+
+  fn main() {
+      let teks = "Rust itu cepat dan rust itu aman";
+      println!("{:?}", hitung_kata(teks));
+      println!("{:?}", kata_terbanyak(teks));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn menghitung_tanpa_peduli_huruf_besar() {
+          let h = hitung_kata("Rust itu cepat dan rust itu aman");
+          assert_eq!(h.get("rust"), Some(&2));
+          assert_eq!(h.get("itu"), Some(&2));
+          assert_eq!(h.get("aman"), Some(&1));
+          assert_eq!(h.len(), 5);
+      }
+
+      #[test]
+      fn kata_terbanyak_dengan_seri() {
+          assert_eq!(
+              kata_terbanyak("Rust itu cepat dan rust itu aman"),
+              Some((String::from("itu"), 2))
+          );
+      }
+
+      #[test]
+      fn teks_kosong() {
+          assert!(hitung_kata("").is_empty());
+          assert_eq!(kata_terbanyak("  "), None);
+      }
+  }
+solution: |
+  use std::collections::HashMap;
+
+  fn hitung_kata(teks: &str) -> HashMap<String, usize> {
+      let mut hitungan = HashMap::new();
+      for kata in teks.split_whitespace() {
+          *hitungan.entry(kata.to_lowercase()).or_insert(0) += 1;
+      }
+      hitungan
+  }
+
+  fn kata_terbanyak(teks: &str) -> Option<(String, usize)> {
+      let mut terbaik: Option<(String, usize)> = None;
+      for (kata, jumlah) in hitung_kata(teks) {
+          let lebih_baik = match &terbaik {
+              None => true,
+              Some((k, j)) => jumlah > *j || (jumlah == *j && kata < *k),
+          };
+          if lebih_baik {
+              terbaik = Some((kata, jumlah));
+          }
+      }
+      terbaik
+  }
+
+  fn main() {
+      let teks = "Rust itu cepat dan rust itu aman";
+      println!("{:?}", hitung_kata(teks));
+      println!("{:?}", kata_terbanyak(teks));
+  }
+hints:
+  - "Untuk menghitung: `*hitungan.entry(kata.to_lowercase()).or_insert(0) += 1;`"
+  - "Untuk mencari yang terbanyak, simpan kandidat terbaik di `let mut terbaik: Option<(String, usize)> = None;` lalu bandingkan setiap pasangan."
+  - "Ingat, urutan mengulang HashMap tidak tetap. Karena itu aturan seri (pilih abjad paling awal) harus dicek secara eksplisit."

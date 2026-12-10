@@ -1,0 +1,92 @@
+title: Panic dengan pesan yang tepat
+lesson: anatomi-test
+prompt: |
+  Lengkapi dua method di `Rekening`. Keduanya mengurangi saldo jika saldonya cukup, dan mengembalikan sisa saldo.
+
+  `tarik` dipakai jika pemanggil sudah yakin saldonya cukup, jadi saldo yang kurang dianggap bug. Method ini harus panic dengan pesan yang mengandung `saldo tidak cukup`. `coba_tarik` dipakai untuk permintaan dari pengguna, jadi saldo yang kurang mengembalikan `Err` berisi pesan yang diawali `saldo tidak cukup`.
+
+  Test tersembunyi memakai `#[should_panic(expected = "saldo tidak cukup")]`, sehingga panic karena overflow saat pengurangan tidak dihitung lulus.
+starter: |
+  struct Rekening {
+      saldo: u64,
+  }
+
+  impl Rekening {
+      fn tarik(&mut self, jumlah: u64) -> u64 {
+          self.saldo -= jumlah;
+          self.saldo
+      }
+
+      fn coba_tarik(&mut self, jumlah: u64) -> Result<u64, String> {
+          todo!()
+      }
+  }
+
+  fn main() {
+      let mut r = Rekening { saldo: 100_000 };
+      println!("{}", r.tarik(30_000));
+      println!("{:?}", r.coba_tarik(500_000));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn tarik_mengurangi_saldo() {
+          let mut r = Rekening { saldo: 100_000 };
+          assert_eq!(r.tarik(30_000), 70_000);
+      }
+
+      #[test]
+      #[should_panic(expected = "saldo tidak cukup")]
+      fn tarik_melebihi_saldo_panic() {
+          let mut r = Rekening { saldo: 10_000 };
+          r.tarik(50_000);
+      }
+
+      #[test]
+      fn coba_tarik_berhasil() {
+          let mut r = Rekening { saldo: 50_000 };
+          assert_eq!(r.coba_tarik(50_000), Ok(0));
+      }
+
+      #[test]
+      fn coba_tarik_gagal_tanpa_mengubah_saldo() {
+          let mut r = Rekening { saldo: 10_000 };
+          let hasil = r.coba_tarik(20_000);
+          assert!(hasil.unwrap_err().starts_with("saldo tidak cukup"));
+          assert_eq!(r.saldo, 10_000);
+      }
+  }
+solution: |
+  struct Rekening {
+      saldo: u64,
+  }
+
+  impl Rekening {
+      fn tarik(&mut self, jumlah: u64) -> u64 {
+          if jumlah > self.saldo {
+              panic!("saldo tidak cukup: diminta {jumlah}, tersedia {}", self.saldo);
+          }
+          self.saldo -= jumlah;
+          self.saldo
+      }
+
+      fn coba_tarik(&mut self, jumlah: u64) -> Result<u64, String> {
+          if jumlah > self.saldo {
+              return Err(format!("saldo tidak cukup: tersedia {}", self.saldo));
+          }
+          self.saldo -= jumlah;
+          Ok(self.saldo)
+      }
+  }
+
+  fn main() {
+      let mut r = Rekening { saldo: 100_000 };
+      println!("{}", r.tarik(30_000));
+      println!("{:?}", r.coba_tarik(500_000));
+  }
+hints:
+  - "Pada starter, `self.saldo -= jumlah` sudah panic jika saldo kurang, tetapi pesannya `attempt to subtract with overflow`. Periksa saldonya lebih dulu."
+  - "`panic!(\"saldo tidak cukup: ...\")` dan `Err(format!(\"saldo tidak cukup: ...\"))`."

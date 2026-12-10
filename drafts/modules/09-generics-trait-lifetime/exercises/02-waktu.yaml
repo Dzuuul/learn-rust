@@ -1,0 +1,92 @@
+title: Menampilkan dan mengonversi waktu
+lesson: trait-bawaan
+prompt: |
+  Struct `Waktu` menyimpan jam dan menit. Implementasikan dua trait untuknya.
+
+  `Display` menampilkan waktu dalam format `JJ:MM` dengan nol di depan, misalnya `08:05`. `From<u32>` membuat `Waktu` dari jumlah menit sejak tengah malam. Jumlah menit yang melewati satu hari berputar kembali ke awal, jadi 1500 menit menjadi `01:00`.
+starter: |
+  use std::fmt;
+
+  #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+  struct Waktu {
+      jam: u32,
+      menit: u32,
+  }
+
+  impl fmt::Display for Waktu {
+      fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+          todo!()
+      }
+  }
+
+  impl From<u32> for Waktu {
+      fn from(menit_sejak_tengah_malam: u32) -> Self {
+          todo!()
+      }
+  }
+
+  fn main() {
+      let buka = Waktu::from(8 * 60 + 5);
+      println!("Toko buka pukul {buka}");
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn tampilan_dengan_nol_di_depan() {
+          assert_eq!(Waktu { jam: 8, menit: 5 }.to_string(), "08:05");
+          assert_eq!(Waktu { jam: 23, menit: 59 }.to_string(), "23:59");
+      }
+
+      #[test]
+      fn dari_menit() {
+          assert_eq!(Waktu::from(125), Waktu { jam: 2, menit: 5 });
+          assert_eq!(Waktu::from(0), Waktu { jam: 0, menit: 0 });
+      }
+
+      #[test]
+      fn melewati_tengah_malam() {
+          let w: Waktu = 1500.into();
+          assert_eq!(w, Waktu { jam: 1, menit: 0 });
+      }
+
+      #[test]
+      fn bisa_dibandingkan() {
+          assert!(Waktu::from(450) < Waktu::from(480));
+      }
+  }
+solution: |
+  use std::fmt;
+
+  #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+  struct Waktu {
+      jam: u32,
+      menit: u32,
+  }
+
+  impl fmt::Display for Waktu {
+      fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+          write!(f, "{:02}:{:02}", self.jam, self.menit)
+      }
+  }
+
+  impl From<u32> for Waktu {
+      fn from(menit_sejak_tengah_malam: u32) -> Self {
+          let total = menit_sejak_tengah_malam % (24 * 60);
+          Waktu {
+              jam: total / 60,
+              menit: total % 60,
+          }
+      }
+  }
+
+  fn main() {
+      let buka = Waktu::from(8 * 60 + 5);
+      println!("Toko buka pukul {buka}");
+  }
+hints:
+  - "Format `{:02}` mencetak angka minimal dua digit, diisi nol di depan."
+  - "Satu hari ada `24 * 60` menit. Sisa bagi (`%`) membuat angka berputar kembali ke awal."
+  - "Setelah `From<u32>` ada, `let w: Waktu = 1500.into();` otomatis bisa dipakai."

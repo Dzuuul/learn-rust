@@ -1,0 +1,96 @@
+---
+title: Rc<T> dan RefCell<T>
+description: Kepemilikan bersama dan interior mutability.
+duration: 20
+---
+
+Aturan ownership mengatakan setiap nilai punya tepat satu pemilik. Tetapi ada data yang secara alami dimiliki banyak pihak. Contohnya sebuah lagu yang ada di beberapa playlist: lagu itu baru boleh dihapus jika tidak ada playlist yang memuatnya lagi.
+
+## `Rc<T>`: banyak pemilik
+
+`Rc<T>` (*reference counted*) menghitung jumlah pemilik sebuah nilai. Nilai baru dibebaskan saat hitungannya mencapai nol:
+
+```rust run
+use std::rc::Rc;
+
+struct Lagu {
+    judul: String,
+}
+
+fn main() {
+    let lagu = Rc::new(Lagu { judul: String::from("Bengawan Solo") });
+    let playlist_pagi = vec![Rc::clone(&lagu)];
+    println!("pemilik: {}", Rc::strong_count(&lagu));
+
+    {
+        let playlist_malam = vec![Rc::clone(&lagu)];
+        println!("pemilik: {}", Rc::strong_count(&lagu));
+        println!("diputar malam ini: {}", playlist_malam[0].judul);
+    }
+
+    println!("pemilik: {}", Rc::strong_count(&lagu));
+    println!("diputar pagi ini: {}", playlist_pagi[0].judul);
+}
+```
+
+`Rc::clone` tidak menyalin datanya, hanya menambah hitungan. Konvensinya ditulis `Rc::clone(&x)`, bukan `x.clone()`, agar mudah dibedakan dari salinan penuh yang mahal.
+
+`Rc<T>` hanya memberi akses **baca**. Jika banyak pemilik bisa mengubah data yang sama, aturan borrowing akan dilanggar. `Rc<T>` juga hanya untuk satu thread. Versi untuk banyak thread dibahas di modul 13.
+
+## `RefCell<T>`: interior mutability
+
+Kadang kita butuh mengubah data, padahal yang kita pegang hanya referensi `&`. Contohnya objek pencatat log yang dipakai bersama. `RefCell<T>` mengizinkannya dengan cara memeriksa aturan borrowing **saat program berjalan**, bukan saat kompilasi:
+
+- `borrow()` memberi pinjaman baca.
+- `borrow_mut()` memberi pinjaman tulis.
+
+Aturannya tetap sama: boleh banyak pinjaman baca, **atau** satu pinjaman tulis. Bedanya, pelanggaran tidak lagi ditolak kompilator, tetapi membuat program panic:
+
+```rust run expect-error
+use std::cell::RefCell;
+
+fn main() {
+    let data = RefCell::new(vec![1, 2, 3]);
+    let baca = data.borrow();
+    let mut tulis = data.borrow_mut();
+    tulis.push(4);
+    println!("{baca:?}");
+}
+```
+
+## `Rc<RefCell<T>>`: banyak pemilik yang bisa mengubah
+
+Gabungan keduanya sangat umum:
+
+```rust run
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug)]
+struct Dompet {
+    saldo: i64,
+}
+
+fn main() {
+    let dompet = Rc::new(RefCell::new(Dompet { saldo: 100_000 }));
+
+    let ayah = Rc::clone(&dompet);
+    let ibu = Rc::clone(&dompet);
+
+    ayah.borrow_mut().saldo -= 30_000;
+    ibu.borrow_mut().saldo += 50_000;
+
+    println!("{:?}", dompet.borrow());
+}
+```
+
+## Memilih smart pointer
+
+| Tipe | Pemilik | Bisa diubah lewat | Diperiksa saat |
+| --- | --- | --- | --- |
+| `Box<T>` | satu | `&mut` | kompilasi |
+| `Rc<T>` | banyak | tidak bisa | kompilasi |
+| `RefCell<T>` | satu | `&` maupun `&mut` | berjalan |
+| `Rc<RefCell<T>>` | banyak | `&` | berjalan |
+
+Pilih yang paling sederhana. `RefCell` memindahkan sebagian keamanan dari kompilator ke waktu berjalan, jadi pakai hanya jika memang dibutuhkan.

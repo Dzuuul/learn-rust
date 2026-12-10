@@ -1,0 +1,203 @@
+---
+title: Cheatsheet Rust
+description: Ringkasan sintaks Rust yang paling sering dipakai, dikelompokkan per topik.
+---
+
+## Variabel dan tipe
+
+```rust
+let x = 5;                 // immutable, tipe i32 disimpulkan
+let mut y: u64 = 10;       // mutable dengan tipe eksplisit
+const BATAS: u32 = 100;    // konstanta, tipe wajib ditulis
+let x = x * 2;             // shadowing: variabel baru bernama sama
+
+let t: (i32, f64, char) = (1, 2.5, 'a');
+let (a, b, c) = t;         // destructuring tuple
+let arr = [0; 5];          // array berisi lima angka 0
+let angka = 3.9_f64 as i32; // konversi tipe eksplisit: 3
+```
+
+| Kelompok | Tipe |
+| --- | --- |
+| Bilangan bulat | `i8` `i16` `i32` `i64` `i128` `isize`, versi tak bertanda `u8` ... `usize` |
+| Desimal | `f32` `f64` |
+| Lainnya | `bool` `char` `&str` `String` `()` |
+
+## Fungsi
+
+```rust
+fn tambah(a: i32, b: i32) -> i32 {
+    a + b                  // tanpa titik koma: menjadi nilai kembalian
+}
+
+fn cek(n: i32) -> &'static str {
+    if n < 0 {
+        return "negatif";  // keluar lebih awal
+    }
+    "nol atau positif"
+}
+```
+
+## Kontrol alur
+
+```rust
+let kategori = if umur >= 17 { "dewasa" } else { "anak" };
+
+let hasil = loop {
+    hitung += 1;
+    if hitung == 10 { break hitung * 2; }
+};
+
+while n > 0 { n -= 1; }
+
+for i in 0..5 { }          // 0 sampai 4
+for i in 0..=5 { }         // 0 sampai 5
+for (i, x) in v.iter().enumerate() { }
+```
+
+## Ownership dan borrowing
+
+```rust
+let s1 = String::from("halo");
+let s2 = s1;               // move: s1 tidak bisa dipakai lagi
+let s3 = s2.clone();       // salinan penuh
+
+fn baca(s: &str) { }       // meminjam
+fn ubah(s: &mut String) { s.push('!'); }
+
+baca(&s3);
+let mut s4 = String::new();
+ubah(&mut s4);
+```
+
+Aturan: banyak `&T` **atau** satu `&mut T` pada satu waktu, dan referensi tidak boleh hidup lebih lama dari datanya.
+
+## Struct dan method
+
+```rust
+#[derive(Debug, Clone, PartialEq)]
+struct Titik { x: f64, y: f64 }
+
+impl Titik {
+    fn new(x: f64, y: f64) -> Self { Self { x, y } }
+    fn geser(&mut self, dx: f64) { self.x += dx; }
+    fn jarak_ke_asal(&self) -> f64 { self.x.hypot(self.y) }
+}
+
+struct Rupiah(u64);         // tuple struct
+let p2 = Titik { x: 1.0, ..p1 }; // struct update syntax
+```
+
+## Enum dan pattern matching
+
+```rust
+enum Bentuk {
+    Lingkaran(f64),
+    Persegi { sisi: f64 },
+    Titik,
+}
+
+let luas = match bentuk {
+    Bentuk::Lingkaran(r) => 3.14 * r * r,
+    Bentuk::Persegi { sisi } => sisi * sisi,
+    Bentuk::Titik => 0.0,
+};
+
+match n {
+    0 => "nol",
+    1 | 2 => "kecil",
+    3..=9 => "sedang",
+    x if x < 0 => "negatif",
+    _ => "besar",
+};
+
+if let Some(x) = opsi { }
+let Some(x) = opsi else { return; };
+```
+
+## Option dan Result
+
+```rust
+let a: Option<i32> = Some(3);
+a.unwrap_or(0);            // 3, atau 0 jika None
+a.map(|n| n * 2);          // Some(6)
+a.is_some();
+
+fn baca_angka(s: &str) -> Result<i32, std::num::ParseIntError> {
+    let n: i32 = s.trim().parse()?;   // ? meneruskan Err ke pemanggil
+    Ok(n * 2)
+}
+
+let n = baca_angka("21").expect("seharusnya angka");
+let m = baca_angka("x").unwrap_or_default();
+```
+
+## Koleksi
+
+```rust
+let mut v = vec![3, 1, 2];
+v.push(4);
+v.sort();
+let pertama = v.get(0);    // Option<&i32>
+let total: i32 = v.iter().sum();
+
+use std::collections::HashMap;
+let mut skor = HashMap::new();
+skor.insert("Ani", 90);
+*skor.entry("Budi").or_insert(0) += 5;
+if let Some(s) = skor.get("Ani") { }
+```
+
+## String
+
+```rust
+let mut s = String::from("halo");
+s.push_str(" dunia");
+let gabung = format!("{s}, apa kabar?");
+let bagian = &s[0..4];     // indeks dalam byte
+s.len();                   // jumlah byte
+s.chars().count();         // jumlah karakter
+s.trim(); s.to_uppercase(); s.contains("lo"); s.replace("a", "o");
+for kata in s.split_whitespace() { }
+let angka: u32 = "42".parse().unwrap();
+```
+
+## Modul
+
+```rust
+mod toko {
+    pub struct Produk { pub nama: String, harga: u32 }
+    pub mod kasir {
+        pub fn bayar() { super::catat(); }
+    }
+    fn catat() { }
+}
+
+use toko::kasir;
+use std::collections::{HashMap, HashSet};
+use std::fmt::Result as FmtResult;
+pub use toko::Produk;      // ekspor ulang
+```
+
+## Format cetak
+
+| Penulisan | Hasil |
+| --- | --- |
+| `{}` | tampilan biasa (trait `Display`) |
+| `{:?}` / `{:#?}` | tampilan debug / debug rapi |
+| `{nama}` | variabel langsung di dalam kurung kurawal |
+| `{:.2}` | dua angka di belakang koma |
+| `{:>8}` / `{:<8}` | rata kanan / kiri selebar 8 |
+| `{:08.3}` | lebar 8, diisi nol, tiga desimal |
+
+## Cargo
+
+```bash
+cargo new nama_proyek       # proyek baru
+cargo run                   # kompilasi dan jalankan
+cargo check                 # periksa tanpa membuat binary
+cargo test                  # jalankan test
+cargo build --release       # build teroptimasi
+cargo add serde             # tambah dependency
+cargo fmt && cargo clippy   # rapikan kode dan cek saran
+```

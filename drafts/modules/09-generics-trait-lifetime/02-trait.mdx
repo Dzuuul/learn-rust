@@ -1,0 +1,180 @@
+---
+title: Trait
+description: Mendefinisikan perilaku bersama, implementasi default, trait bound, dan trait object.
+duration: 20
+---
+
+**Trait** mendefinisikan perilaku yang bisa dimiliki banyak tipe. Konsepnya mirip *interface* di bahasa lain.
+
+## Mendefinisikan dan mengimplementasikan trait
+
+Misalkan aplikasi berita kita menampilkan ringkasan dari artikel berita dan dari status media sosial:
+
+```rust run
+trait Ringkasan {
+    fn ringkas(&self) -> String;
+}
+
+struct Berita {
+    judul: String,
+    lokasi: String,
+}
+
+struct Status {
+    pengguna: String,
+    isi: String,
+}
+
+impl Ringkasan for Berita {
+    fn ringkas(&self) -> String {
+        format!("{} ({})", self.judul, self.lokasi)
+    }
+}
+
+impl Ringkasan for Status {
+    fn ringkas(&self) -> String {
+        format!("@{}: {}", self.pengguna, self.isi)
+    }
+}
+
+fn main() {
+    let berita = Berita {
+        judul: String::from("Rust masuk kurikulum kampus"),
+        lokasi: String::from("Bandung"),
+    };
+    let status = Status {
+        pengguna: String::from("ferris"),
+        isi: String::from("Akhirnya lolos borrow checker!"),
+    };
+
+    println!("{}", berita.ringkas());
+    println!("{}", status.ringkas());
+}
+```
+
+Trait hanya berisi tanda tangan method. Setiap tipe yang mengimplementasikannya wajib menyediakan isinya.
+
+## Implementasi default
+
+Method di trait boleh punya isi bawaan. Tipe yang mengimplementasikannya boleh memakainya apa adanya atau menimpanya:
+
+```rust run
+trait Ringkasan {
+    fn penulis(&self) -> String;
+
+    fn ringkas(&self) -> String {
+        format!("(Baca selengkapnya dari {}...)", self.penulis())
+    }
+}
+
+struct Status {
+    pengguna: String,
+}
+
+impl Ringkasan for Status {
+    fn penulis(&self) -> String {
+        format!("@{}", self.pengguna)
+    }
+}
+
+fn main() {
+    let status = Status { pengguna: String::from("ferris") };
+    println!("{}", status.ringkas());
+}
+```
+
+Implementasi default boleh memanggil method lain di trait yang sama, bahkan yang belum punya isi seperti `penulis`.
+
+## Trait sebagai parameter
+
+```rust run
+trait Ringkasan {
+    fn ringkas(&self) -> String;
+}
+
+struct Status {
+    isi: String,
+}
+
+impl Ringkasan for Status {
+    fn ringkas(&self) -> String {
+        self.isi.clone()
+    }
+}
+
+fn umumkan(item: &impl Ringkasan) {
+    println!("Kabar terbaru! {}", item.ringkas());
+}
+
+fn main() {
+    umumkan(&Status { isi: String::from("Rust 2024 sudah rilis") });
+}
+```
+
+`&impl Ringkasan` artinya "referensi ke tipe apa pun yang mengimplementasikan `Ringkasan`". Itu adalah singkatan dari bentuk trait bound yang lebih panjang:
+
+```rust
+fn umumkan<T: Ringkasan>(item: &T) { /* ... */ }
+
+// Beberapa trait sekaligus
+fn umumkan_dan_cetak<T: Ringkasan + std::fmt::Display>(item: &T) { /* ... */ }
+
+// Dengan where agar tanda tangan fungsi tetap mudah dibaca
+fn bandingkan<T, U>(a: &T, b: &U) -> bool
+where
+    T: Ringkasan + Clone,
+    U: Ringkasan,
+{
+    a.ringkas() == b.ringkas()
+}
+```
+
+Bentuk panjang diperlukan jika dua parameter harus bertipe **sama**: `fn sama<T: Ringkasan>(a: &T, b: &T)`.
+
+Trait juga bisa dipakai di posisi nilai kembalian: `fn buat() -> impl Ringkasan`. Pemanggil hanya tahu bahwa hasilnya mengimplementasikan `Ringkasan`, tanpa tahu tipe aslinya.
+
+## Trait object: banyak tipe dalam satu koleksi
+
+`impl Trait` dan trait bound ditentukan saat kompilasi, jadi satu `Vec<T>` tetap hanya bisa berisi satu tipe. Untuk menampung beberapa tipe berbeda, pakai **trait object** dengan kata kunci `dyn`:
+
+```rust run
+trait Ringkasan {
+    fn ringkas(&self) -> String;
+}
+
+struct Berita {
+    judul: String,
+}
+
+struct Status {
+    isi: String,
+}
+
+impl Ringkasan for Berita {
+    fn ringkas(&self) -> String {
+        format!("BERITA: {}", self.judul)
+    }
+}
+
+impl Ringkasan for Status {
+    fn ringkas(&self) -> String {
+        format!("status: {}", self.isi)
+    }
+}
+
+fn main() {
+    let berita = Berita { judul: String::from("Harga cabai turun") };
+    let status = Status { isi: String::from("Hari ini belajar trait") };
+
+    let linimasa: Vec<&dyn Ringkasan> = vec![&berita, &status];
+    for item in linimasa {
+        println!("{}", item.ringkas());
+    }
+}
+```
+
+Dengan `dyn`, method yang dipanggil baru ditentukan saat program berjalan (*dynamic dispatch*). Ada sedikit biaya tambahan dibanding generics, sebagai imbalan fleksibilitasnya.
+
+<Callout type="note">
+Kamu boleh mengimplementasikan trait milikmu untuk tipe milik orang lain (misalnya `Ringkasan` untuk `Vec<String>`), dan trait milik orang lain untuk tipe milikmu (misalnya `Display` untuk `Berita`). Yang tidak boleh adalah trait luar untuk tipe luar, seperti `Display` untuk `Vec<T>`. Aturan ini (*orphan rule*) mencegah dua crate memberi implementasi yang bentrok.
+</Callout>

@@ -1,0 +1,82 @@
+title: Arah mata angin
+lesson: match
+prompt: |
+  Lengkapi dua fungsi untuk enum `Arah`:
+
+  `kebalikan(arah)` mengembalikan arah yang berlawanan (Utara ↔ Selatan, Timur ↔ Barat). `derajat(arah)` mengembalikan sudut kompas: Utara 0, Timur 90, Selatan 180, Barat 270.
+starter: |
+  #[derive(Debug, PartialEq, Clone, Copy)]
+  enum Arah {
+      Utara,
+      Timur,
+      Selatan,
+      Barat,
+  }
+
+  fn kebalikan(arah: Arah) -> Arah {
+      todo!()
+  }
+
+  fn derajat(arah: Arah) -> u16 {
+      todo!()
+  }
+
+  fn main() {
+      let a = Arah::Timur;
+      println!("{a:?} ({}°) berlawanan dengan {:?}", derajat(a), kebalikan(a));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn kebalikan_semua_arah() {
+          assert_eq!(kebalikan(Arah::Utara), Arah::Selatan);
+          assert_eq!(kebalikan(Arah::Selatan), Arah::Utara);
+          assert_eq!(kebalikan(Arah::Timur), Arah::Barat);
+          assert_eq!(kebalikan(Arah::Barat), Arah::Timur);
+      }
+
+      #[test]
+      fn sudut_kompas() {
+          assert_eq!(derajat(Arah::Utara), 0);
+          assert_eq!(derajat(Arah::Timur), 90);
+          assert_eq!(derajat(Arah::Selatan), 180);
+          assert_eq!(derajat(Arah::Barat), 270);
+      }
+  }
+solution: |
+  #[derive(Debug, PartialEq, Clone, Copy)]
+  enum Arah {
+      Utara,
+      Timur,
+      Selatan,
+      Barat,
+  }
+
+  fn kebalikan(arah: Arah) -> Arah {
+      match arah {
+          Arah::Utara => Arah::Selatan,
+          Arah::Selatan => Arah::Utara,
+          Arah::Timur => Arah::Barat,
+          Arah::Barat => Arah::Timur,
+      }
+  }
+
+  fn derajat(arah: Arah) -> u16 {
+      match arah {
+          Arah::Utara => 0,
+          Arah::Timur => 90,
+          Arah::Selatan => 180,
+          Arah::Barat => 270,
+      }
+  }
+
+  fn main() {
+      let a = Arah::Timur;
+      println!("{a:?} ({}°) berlawanan dengan {:?}", derajat(a), kebalikan(a));
+  }
+hints:
+  - "Setiap fungsi cukup berisi satu `match arah { ... }` dengan empat cabang."
+  - "Jangan pakai `_`. Jika nanti ada arah baru, kompilator akan mengingatkanmu untuk menanganinya."

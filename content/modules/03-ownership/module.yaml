@@ -1,0 +1,55 @@
+title: Ownership
+summary: Konsep yang membuat Rust aman tanpa garbage collector. Kepemilikan, peminjaman lewat referensi, dan slice.
+quiz:
+  - question: Apa yang terjadi pada `s1` setelah baris kedua?
+    code: |
+      let s1 = String::from("halo");
+      let s2 = s1;
+    options:
+      - "`s1` dan `s2` menunjuk data yang sama dan keduanya bisa dipakai"
+      - "`s1` disalin ke `s2` secara utuh"
+      - "Kepemilikan pindah ke `s2`, dan `s1` tidak bisa dipakai lagi"
+      - "`s1` langsung dibebaskan dari memori"
+    answer: 2
+    explanation: "`String` tidak mengimplementasikan `Copy`, sehingga assignment **memindahkan** (move) kepemilikan. Memakai `s1` setelahnya adalah error kompilasi E0382."
+  - question: Kenapa kode ini boleh dikompilasi?
+    code: |
+      let a = 5;
+      let b = a;
+      println!("{a} {b}");
+    options:
+      - Karena `i32` mengimplementasikan `Copy`, sehingga nilainya disalin
+      - Karena `a` dan `b` sama-sama immutable
+      - Karena Rust otomatis memanggil `clone()` untuk semua tipe
+      - Karena angka disimpan di heap
+    answer: 0
+    explanation: Tipe sederhana yang ukurannya tetap dan seluruhnya ada di stack (angka, `bool`, `char`, tuple dari tipe-tipe itu) mengimplementasikan `Copy`. Menyalinnya murah, jadi tidak ada move.
+  - question: Aturan borrowing mana yang benar?
+    options:
+      - Boleh ada banyak `&mut` sekaligus asal tidak dipakai bersamaan di thread berbeda
+      - Boleh ada banyak `&T`, atau tepat satu `&mut T`, tetapi tidak keduanya sekaligus
+      - Hanya boleh ada satu referensi untuk setiap nilai
+      - Referensi `&mut` boleh dibuat dari variabel yang tidak `mut`
+    answer: 1
+    explanation: Banyak pembaca atau satu penulis. Aturan ini mencegah data race saat kompilasi.
+  - question: Kenapa fungsi ini ditolak kompilator?
+    code: |
+      fn buat() -> &String {
+          let s = String::from("halo");
+          &s
+      }
+    options:
+      - Karena `String::from` tidak boleh dipanggil di dalam fungsi
+      - Karena `s` dibebaskan saat fungsi selesai, sehingga referensinya akan menggantung (dangling)
+      - Karena referensi tidak boleh dikembalikan dari fungsi mana pun
+      - Karena tipe kembaliannya harus `&str`
+    answer: 1
+    explanation: "Referensi tidak boleh hidup lebih lama dari data yang dirujuknya. Solusinya: kembalikan `String` itu sendiri (pindahkan kepemilikannya ke pemanggil)."
+  - question: Apa tipe dari `&teks[0..4]` jika `teks` bertipe `String`?
+    options:
+      - "`String`"
+      - "`&String`"
+      - "`&str`"
+      - "`[char; 4]`"
+    answer: 2
+    explanation: "Mengambil sebagian string menghasilkan **string slice** bertipe `&str`, yaitu referensi ke sebagian byte di dalam `String`."

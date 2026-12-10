@@ -1,0 +1,9 @@
+title: "Fitur lanjutan"
+summary: "Pola lanjutan, unsafe Rust, trait dan tipe lanjutan, serta macro."
+status: draft
+outline:
+  - "Pattern lanjutan"
+  - "Unsafe Rust"
+  - "Trait dan tipe lanjutan"
+  - "Function pointer dan mengembalikan closure"
+  - "Macro"

@@ -1,0 +1,51 @@
+---
+title: Apa itu Rust?
+description: Bahasa sistem yang cepat dan aman memori, dan kenapa banyak orang beralih ke sana.
+duration: 8
+---
+
+Rust adalah bahasa pemrograman sistem yang dirancang untuk tiga hal sekaligus: **performa**, **keamanan memori**, dan **concurrency yang aman**. Programnya dikompilasi langsung menjadi kode mesin seperti C dan C++, tetapi kompilatornya menolak banyak jenis bug sebelum program sempat dijalankan.
+
+## Masalah yang ingin dipecahkan
+
+Di bahasa seperti C dan C++, programmer mengelola memori sendiri. Kesalahan kecil, seperti memakai memori yang sudah dibebaskan atau dua thread mengubah data yang sama, bisa menghasilkan bug yang sulit dilacak dan celah keamanan. Microsoft dan Google pernah melaporkan bahwa sekitar 70% celah keamanan serius di produk mereka berasal dari bug memori seperti ini.
+
+Bahasa dengan garbage collector (Java, Go, Python, JavaScript) menghindari masalah itu, tetapi dengan harga: ada proses tambahan yang berjalan di latar belakang untuk membersihkan memori, dan programmer tidak punya kendali penuh atas kapan itu terjadi.
+
+Rust mengambil jalan ketiga. Setiap nilai punya satu **owner**, dan kompilator memeriksa aturan kepemilikan ini saat kompilasi. Hasilnya: tidak ada garbage collector, tetapi juga tidak ada bug memori. Konsep ini akan kamu pelajari mendalam di modul 3.
+
+## Kompilator yang cerewet
+
+Hal pertama yang akan kamu rasakan saat belajar Rust adalah kompilatornya sering menolak kode. Ini disengaja. Pesan error Rust dirancang untuk mengajari: ia menunjuk baris yang bermasalah, menjelaskan penyebabnya, dan sering menyarankan perbaikan.
+
+Coba jalankan contoh di bawah. Kodenya sengaja salah.
+
+```rust run expect-error
+fn main() {
+    let pesan = "Halo";
+    pesan = "Selamat datang";
+    println!("{pesan}");
+}
+```
+
+Kompilator akan menjawab dengan `error[E0384]: cannot assign twice to immutable variable`. Di Rust, variabel tidak bisa diubah kecuali kamu memintanya secara eksplisit. Klik **Ubah kode**, ganti `let pesan` menjadi `let mut pesan`, lalu jalankan lagi.
+
+<Callout type="tip">
+Biasakan membaca pesan error dari atas ke bawah. Baris yang diawali `-->` menunjukkan file dan nomor baris, dan tanda `^` menunjuk bagian kode yang bermasalah. Kalimat `help:` di bagian bawah sering langsung berisi solusinya.
+</Callout>
+
+## Dipakai untuk apa?
+
+Rust dipakai di tempat yang membutuhkan kecepatan dan keandalan:
+
+- **Infrastruktur dan sistem operasi**: kernel Linux menerima kode Rust sejak versi 6.1, dan Android serta Windows juga memakainya untuk komponen baru.
+- **Web dan jaringan**: server berkinerja tinggi, proxy, dan layanan backend (misalnya dengan framework Axum atau Actix).
+- **Tooling developer**: banyak alat modern ditulis dengan Rust, seperti `ripgrep`, formatter dan linter JavaScript, serta bundler.
+- **WebAssembly**: kode Rust bisa dikompilasi menjadi WebAssembly dan dijalankan di browser.
+- **Embedded**: mikrokontroler dan perangkat dengan sumber daya terbatas.
+
+## Apa yang akan kamu pelajari
+
+Kursus ini mengikuti urutan *The Rust Programming Language*, buku resmi Rust. Kamu akan mulai dari sintaks dasar, lalu masuk ke ownership (inti dari Rust), struct dan enum, error handling, sampai concurrency. Setiap pelajaran punya contoh yang bisa dijalankan, dan sebagian besar punya latihan yang dinilai otomatis.
+
+Kamu tidak perlu memasang apa pun untuk mengikuti kursus ini, karena semua kode dijalankan di server. Tetapi untuk proyek sungguhan kamu akan butuh Rust di komputer sendiri, dan itulah topik pelajaran berikutnya.

@@ -1,0 +1,118 @@
+---
+title: Mengembangkan fitur dengan test
+description: Menulis fungsi cari dengan pendekatan test-driven development.
+duration: 18
+---
+
+Logika program sudah berada di `lib.rs`, jadi kita bisa menulisnya dengan **test-driven development** (TDD):
+
+1. Tulis test yang gagal, dan pastikan memang gagal karena alasan yang kita duga.
+2. Tulis kode secukupnya agar test itu lulus.
+3. Rapikan kode, dan pastikan test tetap lulus.
+4. Ulangi untuk fitur berikutnya.
+
+## Langkah 1: test yang gagal
+
+```rust test expect-error
+pub fn cari<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+    vec![]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn satu_hasil() {
+        let kueri = "binatang";
+        let isi = "\
+Tak perlu sedu sedan itu
+Aku ini binatang jalang
+Dari kumpulannya terbuang";
+
+        assert_eq!(vec!["Aku ini binatang jalang"], cari(kueri, isi));
+    }
+}
+```
+
+Garis miring terbalik setelah tanda kutip pembuka memberi tahu Rust agar tidak menyisipkan baris baru di awal teks.
+
+Anotasi lifetime `'a` diperlukan karena hasilnya adalah potongan dari `isi`. Hasil itu hanya valid selama `isi` masih ada, dan tidak ada hubungannya dengan `kueri`.
+
+## Langkah 2: kode secukupnya
+
+Rencananya: ulangi setiap baris, periksa apakah baris itu mengandung kueri, dan kumpulkan yang cocok.
+
+```rust test
+pub fn cari<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+    let mut hasil = Vec::new();
+    for baris in isi.lines() {
+        if baris.contains(kueri) {
+            hasil.push(baris);
+        }
+    }
+    hasil
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn satu_hasil() {
+        let kueri = "binatang";
+        let isi = "\
+Tak perlu sedu sedan itu
+Aku ini binatang jalang
+Dari kumpulannya terbuang";
+
+        assert_eq!(vec!["Aku ini binatang jalang"], cari(kueri, isi));
+    }
+}
+```
+
+`lines()` mengembalikan iterator yang memecah teks per baris.
+
+## Fitur kedua: tanpa membedakan huruf besar
+
+Sekarang kita ingin `cari tak` juga menemukan "Tak perlu sedu sedan itu". Mulai lagi dari test:
+
+```rust test
+pub fn cari<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+    isi.lines().filter(|baris| baris.contains(kueri)).collect()
+}
+
+pub fn cari_tanpa_huruf_besar<'a>(kueri: &str, isi: &'a str) -> Vec<&'a str> {
+    let kueri = kueri.to_lowercase();
+    isi.lines()
+        .filter(|baris| baris.to_lowercase().contains(&kueri))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PUISI: &str = "\
+'Ku mau tak seorang 'kan merayu
+Tidak juga kau
+Tak perlu sedu sedan itu";
+
+    #[test]
+    fn membedakan_huruf_besar() {
+        assert_eq!(vec!["'Ku mau tak seorang 'kan merayu"], cari("tak", PUISI));
+    }
+
+    #[test]
+    fn tanpa_membedakan_huruf_besar() {
+        assert_eq!(
+            vec!["'Ku mau tak seorang 'kan merayu", "Tak perlu sedu sedan itu"],
+            cari_tanpa_huruf_besar("TAK", PUISI)
+        );
+    }
+}
+```
+
+Langkah "rapikan" juga sudah dilakukan: perulangan `for` di `cari` diganti dengan rantai iterator yang lebih ringkas, dan test memastikan perilakunya tidak berubah.
+
+`to_lowercase()` membuat `String` baru, jadi `kueri` sekarang bertipe `String`, dan kita mengirim `&kueri` ke `contains`.

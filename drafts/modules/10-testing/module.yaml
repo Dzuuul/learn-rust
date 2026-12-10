@@ -1,0 +1,43 @@
+title: Menulis test
+summary: Unit test, integration test, dan cara mengatur jalannya test dengan cargo test.
+quiz:
+  - question: "Apa fungsi `#[cfg(test)]` di atas `mod tests`?"
+    options:
+      - Menandai modul sebagai privat
+      - Modul hanya dikompilasi saat menjalankan `cargo test`, sehingga tidak ikut ke binary akhir
+      - Menjalankan test secara otomatis setiap `cargo run`
+      - Mengizinkan test mengakses internet
+    answer: 1
+    explanation: "`cfg(test)` adalah kompilasi bersyarat. Kode test dan helper-nya tidak menambah ukuran program yang kamu rilis."
+  - question: "Test dengan `#[should_panic(expected = \"saldo tidak cukup\")]` gagal, padahal fungsinya panic. Apa kemungkinan penyebabnya?"
+    options:
+      - "`should_panic` tidak boleh dipakai bersama `expected`"
+      - Pesan panic yang muncul tidak mengandung teks "saldo tidak cukup"
+      - Test harus mengembalikan `Result`
+      - Fungsi yang panic harus publik
+    answer: 1
+    explanation: "Dengan `expected`, test hanya lulus jika pesan panic mengandung teks itu. Ini memastikan fungsi panic karena alasan yang benar, bukan karena bug lain seperti overflow."
+  - question: Bagaimana cara melihat output `println!` dari test yang lulus?
+    options:
+      - "Output test yang lulus tidak bisa dilihat"
+      - "`cargo test -- --show-output`"
+      - "`cargo test --verbose`"
+      - "`cargo run --test`"
+    answer: 1
+    explanation: "Secara default, cargo menyembunyikan output test yang lulus agar laporan tetap rapi. Argumen setelah `--` diteruskan ke program test, bukan ke cargo."
+  - question: Di mana integration test diletakkan, dan apa yang bisa diaksesnya?
+    options:
+      - Di `src/tests.rs`, dan bisa mengakses semua fungsi privat
+      - Di folder `tests/` di samping `src/`, dan hanya bisa mengakses API publik library crate
+      - Di `Cargo.toml`
+      - Di dalam `main.rs`
+    answer: 1
+    explanation: "Setiap file di `tests/` dikompilasi sebagai crate terpisah yang memakai library-mu seperti pengguna luar. Karena itu yang bisa diuji hanya item `pub`."
+  - question: Apa itu doc test?
+    options:
+      - Test yang memeriksa ejaan dokumentasi
+      - Contoh kode di dalam komentar dokumentasi `///` yang ikut dijalankan oleh `cargo test`
+      - Test yang hanya berjalan di docs.rs
+      - Komentar biasa di dalam fungsi test
+    answer: 1
+    explanation: Doc test memastikan contoh di dokumentasi tetap benar saat kode berubah. Dokumentasi yang usang langsung ketahuan.

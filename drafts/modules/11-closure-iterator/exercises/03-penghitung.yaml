@@ -1,0 +1,72 @@
+title: Closure yang mengingat keadaan
+lesson: closure
+prompt: |
+  Lengkapi dua fungsi berikut.
+
+  `buat_penghitung(mulai, langkah)` mengembalikan closure. Setiap kali dipanggil, closure itu mengembalikan angka berikutnya: pertama `mulai`, lalu `mulai + langkah`, dan seterusnya. `terapkan_berulang(f, kali, nilai)` menerapkan fungsi `f` pada `nilai` sebanyak `kali`. Jika `kali` bernilai 0, nilai dikembalikan apa adanya.
+starter: |
+  fn buat_penghitung(mulai: u32, langkah: u32) -> impl FnMut() -> u32 {
+      move || -> u32 { todo!() }
+  }
+
+  fn terapkan_berulang<F: Fn(i32) -> i32>(f: F, kali: usize, nilai: i32) -> i32 {
+      todo!()
+  }
+
+  fn main() {
+      let mut nomor_antrean = buat_penghitung(1, 1);
+      println!("{} {} {}", nomor_antrean(), nomor_antrean(), nomor_antrean());
+      println!("{}", terapkan_berulang(|x| x * 2, 3, 1));
+  }
+tests: |
+  #[cfg(test)]
+  mod tests {
+      use super::*;
+
+      #[test]
+      fn penghitung_berurutan() {
+          let mut p = buat_penghitung(10, 5);
+          assert_eq!(p(), 10);
+          assert_eq!(p(), 15);
+          assert_eq!(p(), 20);
+      }
+
+      #[test]
+      fn penghitung_terpisah_tidak_saling_mempengaruhi() {
+          let mut a = buat_penghitung(0, 1);
+          let mut b = buat_penghitung(100, 10);
+          a();
+          a();
+          assert_eq!(b(), 100);
+          assert_eq!(a(), 2);
+      }
+
+      #[test]
+      fn menerapkan_berulang() {
+          assert_eq!(terapkan_berulang(|x| x * 2, 3, 1), 8);
+          assert_eq!(terapkan_berulang(|x| x - 1, 0, 5), 5);
+      }
+  }
+solution: |
+  fn buat_penghitung(mulai: u32, langkah: u32) -> impl FnMut() -> u32 {
+      let mut berikutnya = mulai;
+      move || {
+          let sekarang = berikutnya;
+          berikutnya += langkah;
+          sekarang
+      }
+  }
+
+  fn terapkan_berulang<F: Fn(i32) -> i32>(f: F, kali: usize, nilai: i32) -> i32 {
+      (0..kali).fold(nilai, |acc, _| f(acc))
+  }
+
+  fn main() {
+      let mut nomor_antrean = buat_penghitung(1, 1);
+      println!("{} {} {}", nomor_antrean(), nomor_antrean(), nomor_antrean());
+      println!("{}", terapkan_berulang(|x| x * 2, 3, 1));
+  }
+hints:
+  - "Simpan keadaan di variabel `let mut berikutnya = mulai;` sebelum membuat closure, lalu tangkap dengan `move`."
+  - "Di dalam closure: simpan nilai sekarang, tambahkan `langkah`, lalu kembalikan nilai yang disimpan tadi."
+  - "Untuk `terapkan_berulang`, perulangan `for _ in 0..kali` sudah cukup. Versi ringkasnya `(0..kali).fold(nilai, |acc, _| f(acc))`."
