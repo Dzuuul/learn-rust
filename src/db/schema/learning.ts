@@ -19,7 +19,7 @@ const userId = () =>
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
-/** Pelajaran yang sudah ditandai selesai. `lessonId` = "<modul>/<pelajaran>". */
+/** Pelajaran yang sudah ditandai selesai. `lessonId` = "<kursus>/<modul>/<pelajaran>". */
 export const lessonProgress = pgTable(
   "lesson_progress",
   {
