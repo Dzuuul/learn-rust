@@ -9,7 +9,7 @@ const STEPS = [
     word: "BACA",
     tone: "text-cobalt",
     title: "Baca",
-    body: "Materi singkat berbahasa Indonesia, mengikuti urutan The Rust Programming Language. Istilah teknis tetap ditulis dalam bahasa Inggris.",
+    body: "Materi singkat berbahasa Indonesia, disusun dari dokumentasi resmi. Istilah teknis tetap ditulis dalam bahasa Inggris.",
     card: <ReadCard />,
   },
   {
@@ -23,7 +23,7 @@ const STEPS = [
     word: "PERIKSA",
     tone: "text-foreground",
     title: "Periksa",
-    body: "Latihan dinilai dengan cargo test sungguhan. Ada petunjuk bertahap, dan solusi baru terbuka setelah kamu mencoba.",
+    body: "Latihan dinilai dengan test sungguhan, seperti cargo test di Rust. Ada petunjuk bertahap, dan solusi baru terbuka setelah kamu mencoba.",
     card: <CheckCard />,
   },
 ];

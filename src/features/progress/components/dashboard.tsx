@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import {
+  getCourses,
   getExercise,
   getLessonById,
   getModuleExercises,
@@ -33,18 +34,21 @@ export async function Dashboard() {
     getRecentSubmissions(user.id),
   ]);
 
-  const modules = getPublishedModules().map((m) =>
-    summarizeModule(
+  // `slug` di ringkasan berisi ID modul ("rust/ownership"), kunci yang sama dengan kuis.
+  const modules = getPublishedModules().map((m) => ({
+    courseSlug: m.courseSlug,
+    ...summarizeModule(
       {
-        slug: m.slug,
+        slug: m.id,
         title: m.title,
-        lessonIds: getModuleLessons(m.slug).map((l) => l.id),
-        exerciseIds: getModuleExercises(m.slug).map((e) => e.id),
+        lessonIds: getModuleLessons(m.id).map((l) => l.id),
+        exerciseIds: getModuleExercises(m.id).map((e) => e.id),
       },
       progress.completedLessons,
       progress.passedExercises,
     ),
-  );
+  }));
+  const courses = getCourses().filter((c) => modules.some((m) => m.courseSlug === c.slug));
   const lessonsDone = modules.reduce((sum, m) => sum + m.lessonsDone, 0);
   const lessonsTotal = modules.reduce((sum, m) => sum + m.lessonsTotal, 0);
   const exercisesDone = modules.reduce((sum, m) => sum + m.exercisesDone, 0);
@@ -111,37 +115,41 @@ export async function Dashboard() {
         </Stat>
       </dl>
 
-      <section aria-labelledby="progres-modul">
-        <h2 id="progres-modul" className="font-display text-3xl font-extrabold">
-          Progres per modul
-        </h2>
-        <Reveal stagger={0.05}>
-          <ul className="mt-4 divide-y border-y">
-            {modules.map((m) => {
-              const quiz = progress.bestQuizScores.get(m.slug);
-              return (
-                <li
-                  key={m.slug}
-                  data-reveal="slide"
-                  className="grid gap-2 py-4 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6"
-                >
-                  <div>
-                    <Link href={moduleHref(m.slug)} className="font-semibold hover:underline">
-                      {m.title}
-                    </Link>
-                    <p className="text-sm text-muted-foreground">
-                      {m.lessonsDone}/{m.lessonsTotal} pelajaran, {m.exercisesDone}/
-                      {m.exercisesTotal} latihan
-                      {quiz ? `, kuis ${quiz.score}/${quiz.total}` : ""}
-                    </p>
-                  </div>
-                  <ProgressBar percent={m.percent} label={`Progres ${m.title}`} />
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
-      </section>
+      {courses.map((course) => (
+        <section key={course.slug} aria-labelledby={`progres-${course.slug}`}>
+          <h2 id={`progres-${course.slug}`} className="font-display text-3xl font-extrabold">
+            Progres kursus {course.title}
+          </h2>
+          <Reveal stagger={0.05}>
+            <ul className="mt-4 divide-y border-y">
+              {modules
+                .filter((m) => m.courseSlug === course.slug)
+                .map((m) => {
+                  const quiz = progress.bestQuizScores.get(m.slug);
+                  return (
+                    <li
+                      key={m.slug}
+                      data-reveal="slide"
+                      className="grid gap-2 py-4 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6"
+                    >
+                      <div>
+                        <Link href={moduleHref(m.slug)} className="font-semibold hover:underline">
+                          {m.title}
+                        </Link>
+                        <p className="text-sm text-muted-foreground">
+                          {m.lessonsDone}/{m.lessonsTotal} pelajaran, {m.exercisesDone}/
+                          {m.exercisesTotal} latihan
+                          {quiz ? `, kuis ${quiz.score}/${quiz.total}` : ""}
+                        </p>
+                      </div>
+                      <ProgressBar percent={m.percent} label={`Progres ${m.title}`} />
+                    </li>
+                  );
+                })}
+            </ul>
+          </Reveal>
+        </section>
+      ))}
 
       <section aria-labelledby="latihan-terakhir">
         <h2 id="latihan-terakhir" className="font-display text-3xl font-extrabold">

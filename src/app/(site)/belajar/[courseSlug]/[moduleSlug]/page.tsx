@@ -12,18 +12,21 @@ import { ModuleProgressSummary } from "@/features/progress/components/module-pro
 
 export async function generateMetadata({
   params,
-}: PageProps<"/belajar/[moduleSlug]">): Promise<Metadata> {
-  const courseModule = getModule((await params).moduleSlug);
+}: PageProps<"/belajar/[courseSlug]/[moduleSlug]">): Promise<Metadata> {
+  const { courseSlug, moduleSlug } = await params;
+  const courseModule = getModule(courseSlug, moduleSlug);
   return courseModule ? { title: courseModule.title, description: courseModule.summary } : {};
 }
 
-export default async function ModulePage({ params }: PageProps<"/belajar/[moduleSlug]">) {
-  const { moduleSlug } = await params;
-  const courseModule = getModule(moduleSlug);
+export default async function ModulePage({
+  params,
+}: PageProps<"/belajar/[courseSlug]/[moduleSlug]">) {
+  const { courseSlug, moduleSlug } = await params;
+  const courseModule = getModule(courseSlug, moduleSlug);
   if (!courseModule) notFound();
 
-  const lessons = getModuleLessons(moduleSlug);
-  const exercises = getModuleExercises(moduleSlug);
+  const lessons = getModuleLessons(courseModule.id);
+  const exercises = getModuleExercises(courseModule.id);
   const isDraft = courseModule.status === "draft";
 
   return (
@@ -59,7 +62,7 @@ export default async function ModulePage({ params }: PageProps<"/belajar/[module
       ) : (
         <>
           <Suspense>
-            <ModuleProgressSummary moduleSlug={moduleSlug} />
+            <ModuleProgressSummary moduleId={courseModule.id} />
           </Suspense>
 
           <section aria-labelledby="daftar-pelajaran" className="mt-10">
@@ -113,7 +116,7 @@ export default async function ModulePage({ params }: PageProps<"/belajar/[module
             )}
             {courseModule.quiz.length > 0 && (
               <Button asChild size="lg" variant="outline">
-                <Link href={quizHref(moduleSlug)}>Kerjakan kuis</Link>
+                <Link href={quizHref(courseModule.id)}>Kerjakan kuis</Link>
               </Button>
             )}
           </div>

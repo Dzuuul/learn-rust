@@ -4,11 +4,19 @@ import { CourseSidebar } from "./course-sidebar";
 
 /** Versi sidebar dengan tanda centang; dirender di balik <Suspense> karena membaca sesi. */
 export async function CourseSidebarWithProgress({
-  currentModuleSlug,
+  courseSlug,
+  currentModuleId,
 }: {
-  currentModuleSlug: string;
+  courseSlug: string;
+  currentModuleId: string;
 }) {
   const user = await getCurrentUser();
   const completed = user ? await getCompletedLessonIds(user.id) : [];
-  return <CourseSidebar currentModuleSlug={currentModuleSlug} completedLessonIds={completed} />;
+  return (
+    <CourseSidebar
+      courseSlug={courseSlug}
+      currentModuleId={currentModuleId}
+      completedLessonIds={completed}
+    />
+  );
 }

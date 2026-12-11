@@ -1,24 +1,29 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getModule, getModules } from "@/features/curriculum/content";
+import { getCourses, getModule, getModules } from "@/features/curriculum/content";
 import { CourseSidebar } from "@/features/curriculum/components/course-sidebar";
 import { CourseSidebarWithProgress } from "@/features/curriculum/components/course-sidebar-with-progress";
 import { PageTransition } from "@/features/motion/components/page-transition";
 
 export function generateStaticParams() {
-  return getModules().map((m) => ({ moduleSlug: m.slug }));
+  return getCourses().flatMap((course) =>
+    getModules(course.slug).map((m) => ({ courseSlug: course.slug, moduleSlug: m.slug })),
+  );
 }
 
 export default async function ModuleLayout({
   children,
   params,
-}: LayoutProps<"/belajar/[moduleSlug]">) {
-  const { moduleSlug } = await params;
-  if (!getModule(moduleSlug)) notFound();
+}: LayoutProps<"/belajar/[courseSlug]/[moduleSlug]">) {
+  const { courseSlug, moduleSlug } = await params;
+  const courseModule = getModule(courseSlug, moduleSlug);
+  if (!courseModule) notFound();
 
   const sidebar = (
-    <Suspense fallback={<CourseSidebar currentModuleSlug={moduleSlug} />}>
-      <CourseSidebarWithProgress currentModuleSlug={moduleSlug} />
+    <Suspense
+      fallback={<CourseSidebar courseSlug={courseSlug} currentModuleId={courseModule.id} />}
+    >
+      <CourseSidebarWithProgress courseSlug={courseSlug} currentModuleId={courseModule.id} />
     </Suspense>
   );
 
@@ -36,7 +41,7 @@ export default async function ModuleLayout({
           </summary>
           <div className="border-t p-3">{sidebar}</div>
         </details>
-        <PageTransition depth={3}>{children}</PageTransition>
+        <PageTransition depth={4}>{children}</PageTransition>
       </div>
     </div>
   );

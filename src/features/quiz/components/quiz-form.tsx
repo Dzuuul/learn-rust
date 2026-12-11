@@ -12,13 +12,13 @@ import type { QuizGrade } from "../lib/grade";
 import type { PublicQuestion } from "../types";
 
 type Props = {
-  moduleSlug: string;
+  moduleId: string;
   questions: PublicQuestion[];
   nextHref?: string;
   nextLabel?: string;
 };
 
-export function QuizForm({ moduleSlug, questions, nextHref, nextLabel }: Props) {
+export function QuizForm({ moduleId, questions, nextHref, nextLabel }: Props) {
   const [answers, setAnswers] = useState<(number | undefined)[]>(() =>
     questions.map(() => undefined),
   );
@@ -41,7 +41,7 @@ export function QuizForm({ moduleSlug, questions, nextHref, nextLabel }: Props) 
     }
     setPending(true);
     setError(null);
-    const result = await submitQuiz(moduleSlug, answers as number[]);
+    const result = await submitQuiz(moduleId, answers as number[]);
     setPending(false);
     if (result.ok) {
       setGrade(result.data);

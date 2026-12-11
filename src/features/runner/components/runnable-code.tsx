@@ -10,8 +10,17 @@ import { RunOutput } from "./run-output";
 /**
  * Dipakai lewat MDX: blok ```rust run```. `children` adalah blok kode yang sudah
  * di-highlight di server; editor baru dimuat ketika pembaca memilih "Ubah kode".
+ * `expectError` berasal dari penanda ```rust run expect-error```.
  */
-export function RunnableCode({ code, children }: { code: string; children: ReactNode }) {
+export function RunnableCode({
+  code,
+  expectError = false,
+  children,
+}: {
+  code: string;
+  expectError?: boolean;
+  children: ReactNode;
+}) {
   const [editing, setEditing] = useState(false);
   const [source, setSource] = useState(code);
   const { state, run, running } = useRunner();
@@ -51,7 +60,7 @@ export function RunnableCode({ code, children }: { code: string; children: React
           </Button>
         )}
       </div>
-      <RunOutput state={state} />
+      <RunOutput state={state} expectError={expectError} />
     </div>
   );
 }

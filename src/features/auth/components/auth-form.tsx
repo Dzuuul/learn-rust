@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "../auth-client";
-import { authErrorMessage } from "../auth-errors";
+import { authErrorMessage, oauthErrorMessage } from "../auth-errors";
 import { RETURN_TO_PARAM, safeReturnTo } from "../paths";
 
 type Mode = "login" | "register";
@@ -36,7 +36,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnTo = safeReturnTo(searchParams.get(RETURN_TO_PARAM));
-  const [error, setError] = useState<string | null>(null);
+  const oauthError = searchParams.get("error");
+  const [error, setError] = useState<string | null>(
+    oauthError ? oauthErrorMessage(oauthError) : null,
+  );
   const [pending, setPending] = useState(false);
   const copy = COPY[mode];
 

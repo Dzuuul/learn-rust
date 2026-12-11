@@ -678,6 +678,149 @@
   }
 }
 
+/* ---------- Ferris (src/components/ferris.tsx) ---------- */
+.ferris .ferris-part {
+  transform-box: fill-box;
+}
+.ferris .ferris-body {
+  transform-origin: 50% 100%;
+}
+.ferris .ferris-eye,
+.ferris .ferris-mouth,
+.ferris .ferris-question {
+  transform-origin: center;
+}
+/* Engsel capit: ujung lengan yang menempel ke badan. */
+.ferris .ferris-claw-l {
+  transform-origin: 92% 88%;
+}
+.ferris .ferris-claw-r {
+  transform-origin: 4% 92%;
+}
+/* Ekspresi diam: tetap terlihat walau animasi dimatikan. */
+.ferris--sad .ferris-mouth,
+.ferris--confused .ferris-mouth {
+  transform: scaleY(-0.8);
+}
+.ferris--sad .ferris-eye {
+  transform: scaleY(0.72);
+}
+.ferris--confused .ferris-body {
+  transform: rotate(-6deg);
+}
+.ferris--happy .ferris-claw-l {
+  transform: rotate(16deg);
+}
+.ferris--happy .ferris-claw-r {
+  transform: rotate(-16deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ferris:not(.ferris--sad) .ferris-eye {
+    animation: ferris-blink 4.6s infinite;
+  }
+  .ferris--idle .ferris-claw-l {
+    animation: ferris-wave 5s ease-in-out infinite;
+  }
+  .ferris--idle:hover .ferris-claw-l,
+  .ferris--walk:hover .ferris-claw-l,
+  .ferris--working .ferris-claw-l {
+    animation: ferris-snap-l 0.3s ease-in-out infinite alternate;
+  }
+  .ferris--idle:hover .ferris-claw-r,
+  .ferris--walk:hover .ferris-claw-r,
+  .ferris--working .ferris-claw-r {
+    animation: ferris-snap-r 0.3s ease-in-out 0.15s infinite alternate;
+  }
+  .ferris--walk {
+    animation: ferris-walk 7s ease-in-out infinite alternate;
+  }
+  .ferris--walk .ferris-body,
+  .ferris--working .ferris-body {
+    animation: ferris-bob 0.32s ease-in-out infinite alternate;
+  }
+  .ferris--happy .ferris-body {
+    animation: ferris-hop 0.62s cubic-bezier(0.3, 1.5, 0.5, 1) 2 both;
+  }
+  .ferris--confused .ferris-question {
+    animation: ferris-ponder 1.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes ferris-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes ferris-wave {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  76%,
+  88% {
+    transform: rotate(14deg);
+  }
+  82%,
+  94% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes ferris-snap-l {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes ferris-snap-r {
+  from {
+    transform: rotate(7deg);
+  }
+  to {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes ferris-walk {
+  from {
+    translate: -14% 0;
+  }
+  to {
+    translate: 14% 0;
+  }
+}
+@keyframes ferris-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2.5%);
+  }
+}
+@keyframes ferris-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-16%);
+  }
+}
+@keyframes ferris-ponder {
+  from {
+    transform: rotate(-8deg) translateY(0);
+  }
+  to {
+    transform: rotate(10deg) translateY(-6%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

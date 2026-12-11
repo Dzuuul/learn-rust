@@ -36,6 +36,28 @@ describe("summarizeExecution", () => {
       }).label,
     ).toBe("Program panik saat berjalan");
   });
+
+  it("menandai error kompilasi yang memang disengaja contohnya", () => {
+    const compileError = {
+      success: false,
+      stdout: "",
+      stderr: "error[E0384]: cannot assign twice",
+    };
+    expect(summarizeExecution(compileError, { expectError: true })).toMatchObject({
+      tone: "expected",
+      label: "Gagal dikompilasi (memang disengaja)",
+    });
+    // Panic tetap dilaporkan sebagai error biasa: yang disengaja hanya error kompilasi.
+    expect(
+      summarizeExecution(
+        { success: false, stdout: "", stderr: "thread 'main' panicked at src/main.rs:2:5" },
+        { expectError: true },
+      ).tone,
+    ).toBe("error");
+    expect(
+      summarizeExecution({ success: true, stdout: "ok", stderr: "" }, { expectError: true }).hint,
+    ).toMatch(/berhasil memperbaikinya/);
+  });
 });
 
 describe("splitGutter", () => {

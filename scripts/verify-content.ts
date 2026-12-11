@@ -21,7 +21,7 @@ const CONCURRENCY = 2;
 const TIMEOUT_MS = 60_000;
 
 const { values, positionals } = parseArgs({
-  options: { root: { type: "string", default: "content/modules" } },
+  options: { root: { type: "string", default: "content/courses/rust/modules" } },
   allowPositionals: true,
 });
 const ROOT = values.root;

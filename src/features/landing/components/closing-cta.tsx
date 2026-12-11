@@ -4,10 +4,10 @@ import { useRef, type ReactNode } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/features/motion/lib/gsap";
 
 /**
- * Blok penutup oranye. Tepi atasnya melengkung lalu merata saat digulir, dan tulisan
- * "cargo run" jatuh huruf demi huruf ketika terlihat.
+ * Blok penutup oranye. Tepi atasnya melengkung lalu merata saat digulir, dan `word`
+ * (misalnya "cargo run") jatuh huruf demi huruf ketika terlihat.
  */
-export function ClosingCta({ children }: { children: ReactNode }) {
+export function ClosingCta({ word, children }: { word: string; children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -59,7 +59,7 @@ export function ClosingCta({ children }: { children: ReactNode }) {
           aria-hidden
           className="flex flex-wrap pb-[0.18em] font-stencil text-[clamp(5rem,19vw,17rem)] leading-[0.78] font-black select-none"
         >
-          {[..."cargo run"].map((char, i) =>
+          {[...word].map((char, i) =>
             char === " " ? (
               <span key={i} className="w-[0.25em]" />
             ) : (

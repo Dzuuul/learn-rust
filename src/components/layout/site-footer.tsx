@@ -11,14 +11,14 @@ export function SiteFooter() {
         <div className="grid gap-8 border-t border-night-foreground/15 pt-10 pb-12 text-[0.95rem] text-night-foreground/75 md:grid-cols-[1fr_auto]">
           <div className="max-w-xl space-y-2">
             <p>
-              Urutan materi mengikuti{" "}
+              Materi disusun dari dokumentasi resmi setiap teknologi. Kursus Rust mengikuti urutan{" "}
               <a
                 className="text-night-foreground underline underline-offset-2 hover:text-signal"
                 href="https://doc.rust-lang.org/book/"
               >
                 The Rust Programming Language
               </a>
-              . Kode dijalankan lewat{" "}
+              , dan kodenya dijalankan lewat{" "}
               <a
                 className="text-night-foreground underline underline-offset-2 hover:text-signal"
                 href="https://play.rust-lang.org"
@@ -28,8 +28,23 @@ export function SiteFooter() {
               .
             </p>
             <p>
-              Rust adalah merek dagang Rust Foundation. Situs ini tidak berafiliasi dengan Rust
-              Foundation.
+              Rust dan logo Rust adalah merek dagang Rust Foundation. Logonya dipakai tanpa diubah
+              di bawah lisensi{" "}
+              <a
+                className="text-night-foreground underline underline-offset-2 hover:text-signal"
+                href="https://github.com/rust-lang/rust-artwork"
+              >
+                CC-BY
+              </a>
+              . Situs ini tidak berafiliasi dengan Rust Foundation. Ferris si kepiting adalah karya
+              Karen Rustad Tölva yang dirilis ke domain publik (
+              <a
+                className="text-night-foreground underline underline-offset-2 hover:text-signal"
+                href="https://rustacean.net"
+              >
+                rustacean.net
+              </a>
+              ).
             </p>
           </div>
           <nav

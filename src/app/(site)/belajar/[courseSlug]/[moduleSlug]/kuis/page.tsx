@@ -1,32 +1,37 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getModule, getModuleLessons, getPublishedModules } from "@/features/curriculum/content";
-import { lessonHref } from "@/features/curriculum/paths";
+import { courseHref, lessonHref } from "@/features/curriculum/paths";
 import { KineticText } from "@/features/motion/components/kinetic-text";
 import { QuizForm } from "@/features/quiz/components/quiz-form";
 
-type Props = PageProps<"/belajar/[moduleSlug]/kuis">;
+type Props = PageProps<"/belajar/[courseSlug]/[moduleSlug]/kuis">;
 
 export function generateStaticParams() {
   return getPublishedModules()
     .filter((m) => m.quiz.length > 0)
-    .map((m) => ({ moduleSlug: m.slug }));
+    .map((m) => ({ courseSlug: m.courseSlug, moduleSlug: m.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const courseModule = getModule((await params).moduleSlug);
+  const { courseSlug, moduleSlug } = await params;
+  const courseModule = getModule(courseSlug, moduleSlug);
   return courseModule ? { title: `Kuis: ${courseModule.title}` } : {};
 }
 
 export default async function QuizPage({ params }: Props) {
-  const { moduleSlug } = await params;
-  const courseModule = getModule(moduleSlug);
-  if (!courseModule || courseModule.status !== "published" || courseModule.quiz.length === 0)
+  const { courseSlug, moduleSlug } = await params;
+  const courseModule = getModule(courseSlug, moduleSlug);
+  if (
+    !courseModule ||
+    !getPublishedModules(courseSlug).includes(courseModule) ||
+    courseModule.quiz.length === 0
+  )
     notFound();
 
-  const modules = getPublishedModules();
-  const nextModule = modules[modules.findIndex((m) => m.slug === moduleSlug) + 1];
-  const nextLesson = nextModule && getModuleLessons(nextModule.slug)[0];
+  const modules = getPublishedModules(courseSlug);
+  const nextModule = modules[modules.indexOf(courseModule) + 1];
+  const nextLesson = nextModule && getModuleLessons(nextModule.id)[0];
 
   return (
     <div className="max-w-3xl">
@@ -42,14 +47,14 @@ export default async function QuizPage({ params }: Props) {
         muncul setelah kuis dikirim.
       </p>
       <QuizForm
-        moduleSlug={moduleSlug}
+        moduleId={courseModule.id}
         questions={courseModule.quiz.map(({ question, code, options }) => ({
           question,
           code,
           options,
         }))}
-        nextHref={nextLesson ? lessonHref(nextLesson.id) : "/dashboard"}
-        nextLabel={nextLesson ? `Lanjut ke modul ${nextModule.order}` : "Lihat dashboard"}
+        nextHref={nextLesson ? lessonHref(nextLesson.id) : courseHref(courseSlug)}
+        nextLabel={nextLesson ? `Lanjut ke modul ${nextModule.order}` : "Kembali ke halaman kursus"}
       />
     </div>
   );

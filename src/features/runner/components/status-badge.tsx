@@ -4,6 +4,7 @@ const TONE = {
   success: "bg-verdigris",
   error: "bg-oxide",
   warning: "bg-ochre",
+  expected: "bg-cobalt",
   pending: "bg-muted-foreground animate-pulse",
 } as const;
 

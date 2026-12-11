@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { quizAttempts } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/session";
-import { getModule } from "@/features/curriculum/content";
+import { getModuleById } from "@/features/curriculum/content";
 import { recordActivity } from "@/features/progress/record-activity";
 import type { ActionResult } from "@/lib/action-result";
 import { gradeQuiz, type QuizGrade } from "./lib/grade";
@@ -13,10 +13,10 @@ const answersSchema = z.array(z.number().int().min(0).max(10));
 
 /** Kunci jawaban hanya ada di server; browser hanya menerima hasil penilaian. */
 export async function submitQuiz(
-  moduleSlug: string,
+  moduleId: string,
   answers: number[],
 ): Promise<ActionResult<QuizGrade>> {
-  const courseModule = getModule(moduleSlug);
+  const courseModule = getModuleById(moduleId);
   if (!courseModule || courseModule.quiz.length === 0) {
     return { ok: false, error: "Kuis tidak ditemukan." };
   }
@@ -30,7 +30,7 @@ export async function submitQuiz(
   if (user) {
     await getDb().insert(quizAttempts).values({
       userId: user.id,
-      moduleId: moduleSlug,
+      moduleId: courseModule.id,
       score: grade.score,
       total: grade.total,
       answers: parsed.data,

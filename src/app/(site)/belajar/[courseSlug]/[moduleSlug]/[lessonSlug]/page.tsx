@@ -23,25 +23,26 @@ import {
   LessonCompletionFallback,
 } from "@/features/progress/components/lesson-completion";
 
-type Props = PageProps<"/belajar/[moduleSlug]/[lessonSlug]">;
+type Props = PageProps<"/belajar/[courseSlug]/[moduleSlug]/[lessonSlug]">;
 
 export function generateStaticParams() {
   return getPublishedLessons().map((lesson) => ({
+    courseSlug: lesson.courseSlug,
     moduleSlug: lesson.moduleSlug,
     lessonSlug: lesson.slug,
   }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { moduleSlug, lessonSlug } = await params;
-  const lesson = getLesson(moduleSlug, lessonSlug);
+  const { courseSlug, moduleSlug, lessonSlug } = await params;
+  const lesson = getLesson(courseSlug, moduleSlug, lessonSlug);
   return lesson ? { title: lesson.title, description: lesson.description } : {};
 }
 
 export default async function LessonPage({ params }: Props) {
-  const { moduleSlug, lessonSlug } = await params;
-  const lesson = getLesson(moduleSlug, lessonSlug);
-  const courseModule = getModule(moduleSlug);
+  const { courseSlug, moduleSlug, lessonSlug } = await params;
+  const lesson = getLesson(courseSlug, moduleSlug, lessonSlug);
+  const courseModule = getModule(courseSlug, moduleSlug);
   if (!lesson || !courseModule) notFound();
 
   const exercises = getLessonExercises(lesson.id).map(toPublicExercise);
@@ -62,7 +63,7 @@ export default async function LessonPage({ params }: Props) {
             {String(courseModule.order).padStart(2, "0")}.{lesson.order}
           </span>
           <Link
-            href={moduleHref(moduleSlug)}
+            href={moduleHref(courseModule.id)}
             className="relative font-semibold text-muted-foreground hover:text-foreground hover:underline"
           >
             Modul {courseModule.order}: {courseModule.title}

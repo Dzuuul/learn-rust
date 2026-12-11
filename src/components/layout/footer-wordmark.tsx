@@ -32,11 +32,15 @@ export function FooterWordmark() {
     <p
       ref={ref}
       aria-hidden
-      className="flex overflow-clip font-stencil text-[clamp(4.5rem,18.5vw,17rem)] leading-[0.8] font-black text-flare select-none"
+      className="overflow-clip font-stencil text-[clamp(4rem,16vw,15rem)] leading-[0.8] font-black text-flare select-none"
     >
-      {[..."belajar·rust"].map((letter, i) => (
-        <span key={i} data-letter className="inline-block">
-          {letter}
+      {["belajar·", "programming"].map((word) => (
+        <span key={word} className="flex overflow-clip">
+          {[...word].map((letter, i) => (
+            <span key={i} data-letter className="inline-block">
+              {letter}
+            </span>
+          ))}
         </span>
       ))}
     </p>

@@ -1,4 +1,4 @@
-import { defineCollection, defineConfig, defineSingleton } from "@content-collections/core";
+import { defineCollection, defineConfig } from "@content-collections/core";
 import { compileMDX } from "@content-collections/mdx";
 import { z } from "zod";
 import { extractHeadings } from "./src/features/curriculum/lib/headings";
@@ -6,11 +6,56 @@ import { parseOrderedName } from "./src/features/curriculum/lib/ordered-name";
 import { mdxOptions } from "./src/features/curriculum/mdx/options";
 
 /**
- * Struktur konten:
- *   content/modules/<NN-modul>/module.yaml              metadata modul + kuis
- *   content/modules/<NN-modul>/<NN-pelajaran>.mdx       materi
- *   content/modules/<NN-modul>/exercises/<NN-x>.yaml    latihan (kode awal, test, solusi)
+ * Struktur konten (satu folder per kursus):
+ *   content/courses/<kursus>/course.mdx                                  metadata + pengantar kursus
+ *   content/courses/<kursus>/modules/<NN-modul>/module.yaml              metadata modul + kuis
+ *   content/courses/<kursus>/modules/<NN-modul>/<NN-pelajaran>.mdx       materi
+ *   content/courses/<kursus>/modules/<NN-modul>/exercises/<NN-x>.yaml    latihan (kode awal, test, solusi)
+ *   content/courses/<kursus>/glossary.yaml, cheatsheet.mdx               opsional
+ *
+ * Semua ID diawali slug kursus: modul "rust/ownership", pelajaran "rust/ownership/referensi",
+ * latihan "rust/ownership/pinjam-jangan-ambil". ID ini juga yang disimpan di database.
  */
+const COURSES = "content/courses";
+
+/** "rust/modules/03-ownership[/exercises]" menjadi slug kursus, nama folder modul, dan slug modul. */
+function locate(directory: string) {
+  const [courseSlug, , moduleDir] = directory.split("/");
+  const { order, slug } = parseOrderedName(moduleDir);
+  return {
+    courseSlug,
+    moduleDir,
+    moduleOrder: order,
+    moduleSlug: slug,
+    moduleId: `${courseSlug}/${slug}`,
+  };
+}
+
+const courses = defineCollection({
+  name: "courses",
+  directory: COURSES,
+  include: "*/course.mdx",
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    level: z.enum(["pemula", "menengah", "lanjutan"]),
+    order: z.number().int(),
+    status: z.enum(["published", "draft"]).default("published"),
+    /** Logo teknologi di public/, dipakai apa adanya sebagai penanda kursus. */
+    logo: z.string().optional(),
+    content: z.string(),
+  }),
+  transform: async (doc, context) => ({
+    slug: doc._meta.directory,
+    title: doc.title,
+    summary: doc.summary,
+    level: doc.level,
+    order: doc.order,
+    status: doc.status,
+    logo: doc.logo,
+    body: await compileMDX(context, doc, mdxOptions),
+  }),
+});
 
 const quizQuestion = z
   .object({
@@ -26,8 +71,8 @@ const quizQuestion = z
 
 const modules = defineCollection({
   name: "modules",
-  directory: "content/modules",
-  include: "*/module.yaml",
+  directory: COURSES,
+  include: "*/modules/*/module.yaml",
   parser: "yaml",
   schema: z.object({
     title: z.string(),
@@ -38,15 +83,15 @@ const modules = defineCollection({
     quiz: z.array(quizQuestion).default([]),
   }),
   transform: (doc) => {
-    const { order, slug } = parseOrderedName(doc._meta.directory);
-    return { ...doc, order, slug };
+    const { courseSlug, moduleOrder, moduleSlug, moduleId } = locate(doc._meta.directory);
+    return { ...doc, id: moduleId, courseSlug, order: moduleOrder, slug: moduleSlug };
   },
 });
 
 const lessons = defineCollection({
   name: "lessons",
-  directory: "content/modules",
-  include: "*/*.mdx",
+  directory: COURSES,
+  include: "*/modules/*/*.mdx",
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -55,15 +100,17 @@ const lessons = defineCollection({
     content: z.string(),
   }),
   transform: async (doc, context) => {
-    const moduleName = parseOrderedName(doc._meta.directory);
+    const { courseSlug, moduleSlug, moduleId } = locate(doc._meta.directory);
     const lessonName = parseOrderedName(doc._meta.fileName.replace(/\.mdx$/, ""));
     const body = await compileMDX(context, doc, mdxOptions);
 
     return {
-      id: `${moduleName.slug}/${lessonName.slug}`,
+      id: `${moduleId}/${lessonName.slug}`,
       slug: lessonName.slug,
       order: lessonName.order,
-      moduleSlug: moduleName.slug,
+      courseSlug,
+      moduleId,
+      moduleSlug,
       title: doc.title,
       description: doc.description,
       duration: doc.duration,
@@ -76,8 +123,8 @@ const lessons = defineCollection({
 
 const exercises = defineCollection({
   name: "exercises",
-  directory: "content/modules",
-  include: "*/exercises/*.yaml",
+  directory: COURSES,
+  include: "*/modules/*/exercises/*.yaml",
   parser: "yaml",
   schema: z.object({
     title: z.string(),
@@ -91,15 +138,14 @@ const exercises = defineCollection({
     hints: z.array(z.string()).default([]),
   }),
   transform: async (doc, context) => {
-    const moduleDir = doc._meta.directory.split("/")[0];
-    const moduleSlug = parseOrderedName(moduleDir).slug;
+    const { courseSlug, moduleDir, moduleSlug, moduleId } = locate(doc._meta.directory);
     const { order, slug } = parseOrderedName(doc._meta.fileName.replace(/\.ya?ml$/, ""));
 
     const lessonExists = context
       .documents(lessons)
       .some(
         (lesson) =>
-          lesson._meta?.directory === moduleDir &&
+          lesson._meta?.directory === `${courseSlug}/modules/${moduleDir}` &&
           parseOrderedName(lesson._meta.fileName.replace(/\.mdx$/, "")).slug === doc.lesson,
       );
     if (!lessonExists) {
@@ -107,10 +153,12 @@ const exercises = defineCollection({
     }
 
     return {
-      id: `${moduleSlug}/${slug}`,
+      id: `${moduleId}/${slug}`,
       order,
+      courseSlug,
+      moduleId,
       moduleSlug,
-      lessonId: `${moduleSlug}/${doc.lesson}`,
+      lessonId: `${moduleId}/${doc.lesson}`,
       title: doc.title,
       prompt: doc.prompt,
       starter: doc.starter,
@@ -121,9 +169,10 @@ const exercises = defineCollection({
   },
 });
 
-const glossary = defineSingleton({
-  name: "glossary",
-  filePath: "content/glossary.yaml",
+const glossaries = defineCollection({
+  name: "glossaries",
+  directory: COURSES,
+  include: "*/glossary.yaml",
   parser: "yaml",
   schema: z.object({
     terms: z.array(
@@ -134,17 +183,20 @@ const glossary = defineSingleton({
       }),
     ),
   }),
+  transform: (doc) => ({ courseSlug: doc._meta.directory, terms: doc.terms }),
 });
 
-const cheatsheet = defineSingleton({
-  name: "cheatsheet",
-  filePath: "content/cheatsheet.mdx",
+const cheatsheets = defineCollection({
+  name: "cheatsheets",
+  directory: COURSES,
+  include: "*/cheatsheet.mdx",
   schema: z.object({
     title: z.string(),
     description: z.string(),
     content: z.string(),
   }),
   transform: async (doc, context) => ({
+    courseSlug: doc._meta.directory,
     title: doc.title,
     description: doc.description,
     headings: extractHeadings(doc.content),
@@ -153,5 +205,5 @@ const cheatsheet = defineSingleton({
 });
 
 export default defineConfig({
-  content: [modules, lessons, exercises, glossary, cheatsheet],
+  content: [courses, modules, lessons, exercises, glossaries, cheatsheets],
 });

@@ -1,57 +1,88 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { allExercises, allLessons, allModules, glossary } from "content-collections";
+import {
+  allCourses,
+  allExercises,
+  allGlossaries,
+  allLessons,
+  allModules,
+} from "content-collections";
 import { describe, expect, it } from "vitest";
+import { LEGACY_RUST_MODULE_SLUGS } from "../../../legacy-redirects";
 
 /**
  * content-collections melewatkan dokumen yang gagal di-parse tanpa menghentikan build.
  * Test ini memastikan setiap file konten benar-benar menjadi dokumen.
  * Jalankan `next build` atau `next dev` dulu agar folder .content-collections terbentuk.
  */
-const ROOT = "content/modules";
-const moduleDirs = readdirSync(ROOT);
+const ROOT = "content/courses";
+const courseDirs = readdirSync(ROOT);
+const moduleDirs = courseDirs.flatMap((course) =>
+  readdirSync(join(ROOT, course, "modules")).map((dir) => join(ROOT, course, "modules", dir)),
+);
 const files = (dir: string, ext: string) => readdirSync(dir).filter((f) => f.endsWith(ext));
+const tryFiles = (dir: string, ext: string) => {
+  try {
+    return files(dir, ext);
+  } catch {
+    return [];
+  }
+};
 
 describe("integritas konten", () => {
+  it("setiap course.mdx menjadi kursus", () => {
+    expect(allCourses).toHaveLength(courseDirs.length);
+  });
+
   it("setiap module.yaml menjadi modul", () => {
     expect(allModules).toHaveLength(moduleDirs.length);
   });
 
   it("setiap file .mdx menjadi pelajaran", () => {
-    const count = moduleDirs.reduce((sum, dir) => sum + files(join(ROOT, dir), ".mdx").length, 0);
+    const count = moduleDirs.reduce((sum, dir) => sum + files(dir, ".mdx").length, 0);
     expect(allLessons).toHaveLength(count);
   });
 
   it("setiap file latihan menjadi latihan", () => {
-    const count = moduleDirs.reduce((sum, dir) => {
-      const exerciseDir = join(ROOT, dir, "exercises");
-      try {
-        return sum + files(exerciseDir, ".yaml").length;
-      } catch {
-        return sum;
-      }
-    }, 0);
+    const count = moduleDirs.reduce(
+      (sum, dir) => sum + tryFiles(join(dir, "exercises"), ".yaml").length,
+      0,
+    );
     expect(allExercises).toHaveLength(count);
   });
 
-  it("glosarium terbaca", () => {
-    expect(glossary.terms.length).toBeGreaterThan(0);
+  it("setiap glossary.yaml terbaca dan berisi istilah", () => {
+    const count = courseDirs.filter((c) =>
+      tryFiles(join(ROOT, c), ".yaml").includes("glossary.yaml"),
+    );
+    expect(allGlossaries).toHaveLength(count.length);
+    for (const g of allGlossaries) expect(g.terms.length, g.courseSlug).toBeGreaterThan(0);
   });
 
-  it("id pelajaran dan latihan unik", () => {
-    const lessonIds = allLessons.map((l) => l.id);
-    const exerciseIds = allExercises.map((e) => e.id);
-    expect(new Set(lessonIds).size).toBe(lessonIds.length);
-    expect(new Set(exerciseIds).size).toBe(exerciseIds.length);
+  it("id unik dan selalu diawali slug kursus", () => {
+    for (const items of [allModules, allLessons, allExercises]) {
+      const ids = items.map((item) => item.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const item of items)
+        expect(item.id.startsWith(`${item.courseSlug}/`), item.id).toBe(true);
+    }
   });
 
   it("setiap modul yang terbit punya pelajaran dan kuis", () => {
     for (const m of allModules.filter((m) => m.status === "published")) {
       expect(
-        allLessons.some((l) => l.moduleSlug === m.slug),
-        m.slug,
+        allLessons.some((l) => l.moduleId === m.id),
+        m.id,
       ).toBe(true);
-      expect(m.quiz.length, m.slug).toBeGreaterThan(0);
+      expect(m.quiz.length, m.id).toBeGreaterThan(0);
     }
+  });
+
+  it("slug kursus tidak bentrok dengan URL lama modul Rust", () => {
+    // /belajar/<modul> lama dialihkan ke /belajar/rust/<modul>; kursus bernama sama tidak akan terjangkau.
+    for (const course of allCourses) {
+      expect(LEGACY_RUST_MODULE_SLUGS, course.slug).not.toContain(course.slug);
+    }
+    expect(LEGACY_RUST_MODULE_SLUGS.length).toBeGreaterThan(0);
   });
 });

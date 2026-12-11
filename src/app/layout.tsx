@@ -39,7 +39,7 @@ const stencil = Big_Shoulders_Stencil({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000"),
   title: {
-    default: `${SITE_NAME}: kursus Rust berbahasa Indonesia`,
+    default: `${SITE_NAME}: kursus pemrograman berbahasa Indonesia`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,

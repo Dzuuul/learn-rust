@@ -1,10 +1,22 @@
 import { z } from "zod";
 
+/** Kosong atau tidak ada sama-sama berarti belum diatur. */
+const optionalSecret = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => value || undefined);
+
 const envSchema = z.object({
   DATABASE_URL: z.url(),
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET minimal 32 karakter"),
   BETTER_AUTH_URL: z.url(),
   RUST_PLAYGROUND_URL: z.url().default("https://play.rust-lang.org"),
+  // Login pihak ketiga. Provider hanya aktif jika ID dan secret-nya sama-sama diisi.
+  GOOGLE_CLIENT_ID: optionalSecret,
+  GOOGLE_CLIENT_SECRET: optionalSecret,
+  GITHUB_CLIENT_ID: optionalSecret,
+  GITHUB_CLIENT_SECRET: optionalSecret,
 });
 
 export type Env = z.infer<typeof envSchema>;

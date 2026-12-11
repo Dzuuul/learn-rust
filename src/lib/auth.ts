@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { getDb } from "@/db";
 import { account, session, user, verification } from "@/db/schema";
+import { socialProviderConfig } from "@/features/auth/social-providers";
 import { getEnv } from "@/lib/env";
 import { SITE_NAME } from "@/lib/constants";
 
@@ -24,6 +25,11 @@ function createAuth() {
       maxPasswordLength: 128,
       autoSignIn: true,
     },
+    // Login Google/GitHub dengan email yang sudah terdaftar lewat kata sandi tidak otomatis
+    // digabung: Better Auth hanya menautkan ke akun lokal yang emailnya terverifikasi, dan akun
+    // kata sandi di sini tidak diverifikasi. Ini mencegah orang mendaftarkan email korban
+    // lebih dulu lalu ikut masuk ke akunnya. Penggunanya diminta masuk dengan kata sandi.
+    socialProviders: socialProviderConfig(env),
     session: {
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,

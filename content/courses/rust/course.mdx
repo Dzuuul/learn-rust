@@ -1,0 +1,33 @@
+---
+title: Rust
+summary: Bahasa yang cepat dan aman memori, dari variabel pertama sampai concurrency. Kompilatornya cerewet, dan justru dari situ kamu belajar.
+level: pemula
+order: 1
+logo: /brand/rust-logo-blk.svg
+---
+
+## Kenapa belajar Rust?
+
+Rust terkenal susah di awal. Kompilatornya menolak kode yang di bahasa lain baru bermasalah setelah programnya berjalan. Imbalannya, kamu jadi paham cara memori bekerja, dan program yang lolos kompilasi jauh lebih jarang rusak. Ini datanya, langsung dari sumber aslinya.
+
+<Fact figure="72%" source="Stack Overflow Developer Survey 2025" href="https://survey.stackoverflow.co/2025/technology/">
+**Bahasa yang paling dikagumi, lagi.** Dari developer yang memakai Rust, 72% ingin terus memakainya, tertinggi di antara semua bahasa. Di [survei 2026](https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/), Rust juga naik ke peringkat 12 bahasa yang paling banyak dipakai.
+</Fact>
+
+<Fact figure="70%" source="Chromium Security: Memory safety" href="https://www.chromium.org/Home/chromium-security/memory-safety/">
+**Sumber bug keamanan terbesar.** Sekitar 70% bug keamanan berat di Chromium adalah masalah memory safety, misalnya use-after-free. Rust mencegah kelas bug ini selama kamu tidak memakai `unsafe`. Pada Juni 2025, CISA dan NSA menerbitkan [panduan bersama](https://www.cisa.gov/resources-tools/resources/memory-safe-languages-reducing-vulnerabilities-modern-software-development) yang mendorong peralihan ke bahasa yang aman memori.
+</Fact>
+
+<Fact figure="1000×" source="Google Security Blog, 13 November 2025" href="https://blog.google/security/rust-in-android-move-fast-fix-things/">
+**Lebih aman sekaligus lebih lancar dikerjakan.** Di Android, kode Rust punya kepadatan kerentanan memory safety sekitar 1000× lebih rendah dibanding kode C dan C++. Perubahan berbasis Rust juga sekitar 4× lebih jarang di-rollback (untuk perubahan sedang dan besar) dan menghabiskan sekitar 25% lebih sedikit waktu di code review.
+</Fact>
+
+<Fact figure="1 triliun" source="Cloudflare Blog, 14 September 2022" href="https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/">
+**Cepat dan hemat.** Pingora, proxy Cloudflare yang ditulis dengan Rust, melayani lebih dari 1 triliun request per hari. Dibanding layanan lamanya dengan beban yang sama, Pingora memakai sekitar 70% lebih sedikit CPU dan 67% lebih sedikit memori.
+</Fact>
+
+<Fact figure="Linux" source="LWN.net, 10 Desember 2025" href="https://lwn.net/Articles/1049831/">
+**Dipercaya sampai ke inti sistem operasi.** Rust di kernel Linux resmi tidak lagi berstatus eksperimen. Kini Rust menjadi bagian inti kernel dan akan terus ada di sana.
+</Fact>
+
+Bagi pemula, alasan terpentingnya mungkin bukan angka-angka di atas. Rust memaksamu memikirkan hal yang di bahasa lain disembunyikan: siapa pemilik sebuah data, siapa yang boleh mengubahnya, dan kapan data itu dibuang. Kebiasaan berpikir itu terbawa ke bahasa apa pun yang kamu pelajari sesudahnya.

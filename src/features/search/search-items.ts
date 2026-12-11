@@ -1,39 +1,66 @@
 import "server-only";
-import { getModuleLessons, getPublishedModules } from "@/features/curriculum/content";
-import { lessonHref, moduleHref, quizHref } from "@/features/curriculum/paths";
+import {
+  getCheatsheet,
+  getCourses,
+  getGlossary,
+  getModuleLessons,
+  getPublishedModules,
+  isCoursePublished,
+} from "@/features/curriculum/content";
+import {
+  cheatsheetHref,
+  courseHref,
+  glossaryHref,
+  lessonHref,
+  moduleHref,
+  quizHref,
+} from "@/features/curriculum/paths";
 import type { SearchGroup } from "./types";
 
 const PAGES: SearchGroup = {
   heading: "Halaman",
   items: [
-    { title: "Semua materi", href: "/belajar" },
+    { title: "Semua kursus", href: "/belajar" },
     { title: "Playground", description: "Tulis dan jalankan kode Rust", href: "/playground" },
-    { title: "Cheatsheet", description: "Ringkasan sintaks Rust", href: "/cheatsheet" },
-    { title: "Glosarium", description: "Istilah-istilah Rust", href: "/glosarium" },
     { title: "Dashboard", description: "Progres belajarmu", href: "/dashboard" },
   ],
 };
 
 /** Indeks pencarian kecil (judul + deskripsi) yang dibangun dari konten saat build. */
 export function getSearchGroups(): SearchGroup[] {
+  const courseGroups = getCourses()
+    .filter((course) => isCoursePublished(course.slug))
+    .map((course) => ({
+      heading: `Kursus ${course.title}`,
+      items: [
+        { title: course.title, description: course.summary, href: courseHref(course.slug) },
+        ...(getCheatsheet(course.slug)
+          ? [{ title: `Cheatsheet ${course.title}`, href: cheatsheetHref(course.slug) }]
+          : []),
+        ...(getGlossary(course.slug)
+          ? [{ title: `Glosarium ${course.title}`, href: glossaryHref(course.slug) }]
+          : []),
+      ],
+    }));
+
   const moduleGroups = getPublishedModules().map((courseModule) => ({
     heading: `${courseModule.order}. ${courseModule.title}`,
     items: [
       {
         title: courseModule.title,
         description: courseModule.summary,
-        href: moduleHref(courseModule.slug),
+        href: moduleHref(courseModule.id),
       },
-      ...getModuleLessons(courseModule.slug).map((lesson) => ({
+      ...getModuleLessons(courseModule.id).map((lesson) => ({
         title: lesson.title,
         description: lesson.description,
         href: lessonHref(lesson.id),
       })),
       ...(courseModule.quiz.length > 0
-        ? [{ title: `Kuis: ${courseModule.title}`, href: quizHref(courseModule.slug) }]
+        ? [{ title: `Kuis: ${courseModule.title}`, href: quizHref(courseModule.id) }]
         : []),
     ],
   }));
 
-  return [PAGES, ...moduleGroups];
+  return [PAGES, ...courseGroups, ...moduleGroups];
 }

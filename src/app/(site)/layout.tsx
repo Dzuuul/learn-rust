@@ -14,7 +14,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteHeader />
       <main id="konten" className="flex-1">
         {/* Satu modul berbagi kunci, jadi sidebar-nya tidak di-mount ulang antarpelajaran. */}
-        <PageTransition depth={2}>{children}</PageTransition>
+        <PageTransition depth={3}>{children}</PageTransition>
       </main>
       <SiteFooter />
     </div>

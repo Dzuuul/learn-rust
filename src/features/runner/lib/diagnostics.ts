@@ -27,18 +27,32 @@ export function splitGutter(line: string): { gutter: string; rest: string } {
 }
 
 export type ExecutionSummary = {
-  tone: "success" | "error" | "warning";
+  /** "expected": gagal dikompilasi, dan memang itu yang ingin diperlihatkan contohnya. */
+  tone: "success" | "error" | "warning" | "expected";
   label: string;
   hint?: string;
 };
 
-export function summarizeExecution({ success, stderr }: Execution): ExecutionSummary {
+export function summarizeExecution(
+  { success, stderr }: Execution,
+  { expectError = false }: { expectError?: boolean } = {},
+): ExecutionSummary {
   if (success) {
+    const fixed = expectError
+      ? "Contoh ini tadinya sengaja dibuat salah, dan kamu berhasil memperbaikinya."
+      : undefined;
     return /^warning/m.test(stderr)
-      ? { tone: "warning", label: "Berhasil, dengan peringatan dari kompilator" }
-      : { tone: "success", label: "Berhasil dijalankan" };
+      ? { tone: "warning", label: "Berhasil, dengan peringatan dari kompilator", hint: fixed }
+      : { tone: "success", label: "Berhasil dijalankan", hint: fixed };
   }
   if (/^error(\[E\d{4}\])?:/m.test(stderr)) {
+    if (expectError) {
+      return {
+        tone: "expected",
+        label: "Gagal dikompilasi (memang disengaja)",
+        hint: "Contoh ini sengaja dibuat salah supaya kamu bisa membaca pesan error-nya. Setelah paham penyebabnya, pilih Ubah kode dan coba perbaiki.",
+      };
+    }
     return {
       tone: "error",
       label: "Gagal dikompilasi",

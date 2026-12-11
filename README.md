@@ -1,6 +1,6 @@
-# Belajar Rust
+# Belajar Programming
 
-Situs belajar bahasa Rust berbahasa Indonesia. Materi bertahap, potongan kode yang bisa dijalankan langsung di halaman, latihan dengan penilaian otomatis lewat test, kuis per modul, dan progres belajar yang tersimpan per akun.
+Platform kursus pemrograman berbahasa Indonesia. Setiap kursus berisi materi bertahap, potongan kode yang bisa dijalankan langsung di halaman, latihan dengan penilaian otomatis lewat test, kuis per modul, dan progres belajar yang tersimpan per akun. Kursus pertama: Rust.
 
 ## Teknologi
 
@@ -57,15 +57,16 @@ pnpm dev          # http://localhost:3000
 ## Struktur
 
 ```
-content/
+content/courses/<kursus>/
+  course.mdx               judul, ringkasan, level, urutan, logo, lalu pengantar kursus
   modules/NN-slug/
     module.yaml            judul, ringkasan, status, kuis (atau outline jika draft)
     NN-pelajaran.mdx       materi
     exercises/NN-*.yaml    latihan: starter, tests, solusi, petunjuk
-  glossary.yaml
-  cheatsheet.mdx
+  glossary.yaml            opsional
+  cheatsheet.mdx           opsional
 drafts/                    opsional, tidak ikut tampil di situs
-  modules/NN-slug/         modul yang sedang ditulis, formatnya sama dengan content/modules
+  modules/NN-slug/         modul yang sedang ditulis, formatnya sama dengan modules/ milik kursus
 src/
   app/                     routing saja: halaman tipis yang merangkai fitur
   features/
@@ -77,7 +78,7 @@ src/
     progress/              progres, streak harian, dashboard
     playground/            halaman playground dan berbagi kode lewat URL
     search/                pencarian Ctrl+K
-    landing/               demo pesan error di beranda
+    landing/               beranda, halaman kursus, dan bagian khas tiap kursus (course-showcase.tsx)
   components/              layout dan komponen UI bersama
   db/                      koneksi dan schema Drizzle
   lib/                     env, auth, utilitas
@@ -88,7 +89,13 @@ scripts/                   verifikasi konten dan deploy
 
 ## Menulis materi
 
-Satu modul adalah satu folder di `content/modules`. Angka di depan nama folder dan file menentukan urutan, dan bagian setelahnya menjadi slug URL. Contoh: `content/modules/07-koleksi/03-hashmap.mdx` tampil di `/belajar/koleksi/hashmap`.
+Satu kursus adalah satu folder di `content/courses`, dan satu modul adalah satu folder di `modules/` milik kursus itu. Angka di depan nama folder dan file menentukan urutan, dan bagian setelahnya menjadi slug URL. Contoh: `content/courses/rust/modules/07-koleksi/03-hashmap.mdx` tampil di `/belajar/rust/koleksi/hashmap`.
+
+Semua ID diawali slug kursus (`rust/koleksi/hashmap`), dan ID inilah yang disimpan di database untuk progres, latihan, dan kuis. Mengganti nama folder berarti mengganti ID, jadi progres lama perlu dimigrasikan.
+
+URL lama sebelum ada banyak kursus (`/belajar/<modul>/...`, `/cheatsheet`, `/glosarium`) dialihkan permanen lewat `legacy-redirects.ts`. Slug kursus baru tidak boleh sama dengan slug modul di daftar itu; `pnpm test` memeriksanya.
+
+Pengantar kursus ditulis di badan `course.mdx`. `<Fact figure="72%" source="Nama sumber, tanggal" href="https://...">` menampilkan satu alasan berbasis data lengkap dengan sumbernya; selalu pakai sumber primer.
 
 Di dalam MDX:
 
@@ -97,6 +104,8 @@ Di dalam MDX:
 - ` ```rust test ` untuk contoh berisi `#[test]`. Di situs tampil sebagai kode biasa, tetapi `content:verify` menjalankannya dengan `cargo test` dan semua test harus lulus. Tambahkan `expect-error` jika test-nya memang sengaja gagal.
 - ` ```rust title="src/lib.rs" ` menampilkan nama file di atas blok kode.
 - `<Callout type="note|tip|warning">` untuk catatan.
+
+Contoh `expect-error` yang gagal dikompilasi ditandai "Gagal dikompilasi (memang disengaja)" di halaman, bukan sebagai kegagalan biasa.
 
 Modul yang belum siap ditandai `status: draft` dengan daftar `outline` di `module.yaml`. Halamannya tampil sebagai rencana materi.
 
@@ -110,12 +119,12 @@ pnpm build && pnpm test && pnpm content:verify 07-koleksi
 
 ### Menulis modul di `drafts/` lalu menerbitkannya
 
-Modul yang belum siap terbit bisa ditulis lengkap di `drafts/modules/NN-slug`, sementara `content/modules` hanya berisi kerangkanya (`status: draft` dan `outline`). Semua 16 modul saat ini sudah terbit, jadi folder `drafts/` tidak ada. Untuk menerbitkan modul baru dari sana:
+Modul yang belum siap terbit bisa ditulis lengkap di `drafts/modules/NN-slug`, sementara `modules/` milik kursus hanya berisi kerangkanya (`status: draft` dan `outline`). Semua 16 modul Rust saat ini sudah terbit, jadi folder `drafts/` tidak ada. Untuk menerbitkan modul Rust baru dari sana:
 
 ```bash
 pnpm content:verify --root drafts/modules 17-contoh   # pastikan semua contoh lulus
-rm -r content/modules/17-contoh                       # hapus kerangkanya, jika ada
-mv drafts/modules/17-contoh content/modules/
+rm -r content/courses/rust/modules/17-contoh          # hapus kerangkanya, jika ada
+mv drafts/modules/17-contoh content/courses/rust/modules/
 pnpm build && pnpm test
 ```
 
@@ -152,4 +161,13 @@ Setiap kali deploy, dari mesin lokal:
 DEPLOY_HOST=user@ip-vps PUBLIC_URL=https://learn.dzulfikri.com SSH_KEY=path/ke/key ./scripts/deploy.sh
 ```
 
-Jika ada migrasi database baru, jalankan `pnpm db:migrate` lewat SSH tunnel sebelum deploy.
+Jika ada migrasi database baru, jalankan `pnpm db:migrate` lewat SSH tunnel sebelum deploy. Pengecualiannya migrasi data yang mengikuti kode baru, seperti `0001_prefix-course-ids` (menambahkan awalan `rust/` ke ID lama): jalankan tepat sesudah deploy, supaya baris yang masih ditulis kode lama selama deploy ikut dimigrasikan.
+
+### Login Google dan GitHub
+
+Tombolnya muncul di `/masuk` dan `/daftar` hanya jika ID dan secret provider diisi di `.env` VPS (lihat `deploy/.env.example`). Callback URL yang didaftarkan:
+
+- Google (Google Cloud Console, OAuth client tipe Web application): `https://learn.dzulfikri.com/api/auth/callback/google`
+- GitHub (Settings → Developer settings → OAuth Apps): `https://learn.dzulfikri.com/api/auth/callback/github`
+
+Setelah mengisi `.env`, buat ulang container (`docker compose up -d --force-recreate`) atau deploy ulang. Login lewat Google/GitHub dengan email yang sudah terdaftar memakai kata sandi tidak digabung otomatis, karena email akun kata sandi tidak diverifikasi; penggunanya diminta masuk dengan kata sandi.
