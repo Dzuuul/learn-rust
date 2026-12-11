@@ -1,46 +1,157 @@
 ---
-title: Cheatsheet Git
-description: Perintah Git yang paling sering dipakai.
+title: Cheatsheet Git & GitHub
+description: Dari commit pertama sampai menyelamatkan riwayat yang hilang.
 ---
 
-## Memulai
+## Pemula
+
+### Persiapan
 
 ```bash
-git init
 git config --global user.name "Nama"
-git config --global user.email "kamu@example.com"
+git config --global user.email "email@contoh.id"
+git config --global init.defaultBranch main
+git init                      # repo baru di folder ini
+git clone <url>               # salin repo yang sudah ada
 ```
 
-## Menyimpan
+### Menyimpan perubahan
 
 ```bash
-git status
-git add <berkas>
-git commit -m "pesan"
+git status                    # apa yang berubah
+git add file.txt              # masukkan ke staging
+git add .                     # semua di folder ini
+git add -p                    # pilih potongan demi potongan
+git commit -m "pesan jelas"
+git commit -am "pesan"        # add + commit untuk file terlacak
 ```
 
-## Melihat
+### Melihat riwayat
 
 ```bash
-git diff
-git diff --staged
-git log --oneline
+git log --oneline --graph --all
+git show <commit>
+git diff                      # belum di-stage
+git diff --staged             # sudah di-stage
 ```
 
-## Membatalkan
+### Membatalkan dengan aman
 
 ```bash
-git restore <berkas>            # buang perubahan yang belum di-stage
-git restore --staged <berkas>   # keluarkan dari staging
+git restore file.txt          # buang perubahan lokal (tidak bisa dikembalikan)
+git restore --staged file.txt # keluarkan dari staging
 ```
 
-## Branch
+`.gitignore` berisi pola file yang tidak dilacak, misalnya `node_modules/`, `.env`, `*.log`.
+
+## Menengah
+
+### Branch dan merge
 
 ```bash
-git branch
-git switch -c <nama>
-git switch <nama>
-git merge <nama>
-git merge --abort
-git branch -d <nama>
+git branch                    # daftar branch
+git switch -c fitur           # buat dan pindah
+git switch main
+git merge fitur
+git merge --no-ff fitur       # selalu buat merge commit
+git merge --abort             # batalkan saat konflik
+git branch -d fitur
+```
+
+Konflik: sunting bagian di antara `<<<<<<<`, `=======`, `>>>>>>>`, lalu `git add` dan `git commit`.
+
+### Remote
+
+```bash
+git remote add origin <url>
+git remote -v
+git push -u origin main
+git fetch                     # unduh tanpa mengubah kerjaanmu
+git pull                      # fetch + merge
+git pull --rebase             # fetch + rebase
+git push origin --delete fitur
+```
+
+### Menyimpan sementara
+
+```bash
+git stash push -m "setengah jadi"
+git stash list
+git stash pop
+```
+
+### Pull request
+
+```bash
+git switch -c perbaikan-x
+git push -u origin perbaikan-x
+gh pr create --fill
+gh pr checkout 12
+gh pr merge 12 --squash
+```
+
+### Tag
+
+```bash
+git tag -a v1.0.0 -m "rilis pertama"
+git push origin v1.0.0
+```
+
+## Mahir
+
+### Menulis ulang riwayat
+
+```bash
+git commit --amend            # perbaiki commit terakhir
+git rebase main               # pindahkan commit ke ujung main
+git rebase -i HEAD~3          # gabung, ubah pesan, urutkan
+git rebase --abort
+git cherry-pick <commit>
+git push --force-with-lease   # lebih aman daripada --force
+```
+
+Jangan menulis ulang commit yang sudah dipakai orang lain.
+
+### Membatalkan commit
+
+```bash
+git revert <commit>           # commit baru yang membalik (aman untuk bersama)
+git reset --soft HEAD~1       # commit batal, perubahan tetap di staging
+git reset HEAD~1              # perubahan tetap di folder kerja
+git reset --hard HEAD~1       # perubahan DIBUANG
+git reflog                    # cari commit yang "hilang"
+git switch -c selamat HEAD@{2}
+```
+
+### Melacak masalah
+
+```bash
+git blame file.txt
+git log -S "teks" -- src/     # kapan teks itu muncul atau hilang
+git bisect start
+git bisect bad
+git bisect good v1.0.0
+git bisect reset
+```
+
+### Lainnya
+
+```bash
+git worktree add ../perbaikan main   # dua branch sekaligus di dua folder
+git submodule update --init --recursive
+git clean -nd                        # lihat file tak terlacak yang akan dihapus
+```
+
+### GitHub Actions minimal
+
+```yaml
+# .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "jalankan test di sini"
 ```

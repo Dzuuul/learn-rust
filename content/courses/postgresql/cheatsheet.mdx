@@ -1,34 +1,136 @@
 ---
 title: Cheatsheet PostgreSQL DBA
-description: Perintah yang sering dipakai.
+description: Dari psql sampai tuning, backup, replikasi, dan partisi.
 ---
 
-## Struktur
+## Pemula
 
-```sql
-ALTER TABLE t ADD CHECK (x >= 0);
-ALTER TABLE t ADD UNIQUE (email);
+### psql
+
+```text
+psql "postgres://user@host:5432/db"
+\l        daftar database
+\c db     pindah database
+\dt       daftar tabel
+\d nama   struktur tabel
+\du       daftar peran
+\x        tampilan melebar
+\q        keluar
 ```
 
-## Indeks
+### Struktur
 
 ```sql
-CREATE INDEX CONCURRENTLY ON t (a, b);
-CREATE INDEX ON t (a) WHERE status = 'baru';
-EXPLAIN ANALYZE SELECT ...;
+CREATE DATABASE toko;
+CREATE TABLE akun (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email text NOT NULL UNIQUE,
+  saldo numeric(12,2) NOT NULL DEFAULT 0 CHECK (saldo >= 0),
+  dibuat timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE akun ADD COLUMN kota text;
 ```
 
-## Pemantauan
+## Menengah
+
+### Indeks
 
 ```sql
-SELECT * FROM pg_stat_activity;
-SELECT relname, n_dead_tup FROM pg_stat_user_tables;
+CREATE INDEX CONCURRENTLY ON pesanan (pelanggan_id, dibuat);
+CREATE UNIQUE INDEX ON akun (lower(email));
+CREATE INDEX ON pesanan (dibuat) WHERE status = 'baru';
+CREATE INDEX ON produk USING gin (atribut);        -- jsonb, array
+CREATE INDEX ON log USING brin (waktu);            -- tabel besar berurutan
 ```
 
-## Akses
+### Rencana query
 
 ```sql
-CREATE ROLE pelapor;
-GRANT SELECT ON t TO pelapor;
-REVOKE SELECT ON t FROM pelapor;
+EXPLAIN (ANALYZE, BUFFERS) SELECT ...;
+ANALYZE pesanan;                                    -- perbarui statistik
+```
+
+### Transaksi dan isolasi
+
+```sql
+BEGIN ISOLATION LEVEL SERIALIZABLE;   -- bawaan: READ COMMITTED
+SAVEPOINT a;
+ROLLBACK TO a;
+SELECT * FROM antrean ORDER BY id
+FOR UPDATE SKIP LOCKED LIMIT 1;       -- antrean pekerja
+COMMIT;
+```
+
+### Peran dan hak
+
+```sql
+CREATE ROLE app LOGIN PASSWORD '...';
+GRANT CONNECT ON DATABASE toko TO app;
+GRANT USAGE ON SCHEMA public TO app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO pelapor;
+```
+
+## Mahir
+
+### Pemantauan
+
+```sql
+-- query yang sedang berjalan
+SELECT pid, state, now() - query_start AS lama, query
+FROM pg_stat_activity WHERE state <> 'idle' ORDER BY lama DESC;
+
+-- siapa menghalangi siapa
+SELECT pid, pg_blocking_pids(pid) FROM pg_stat_activity
+WHERE cardinality(pg_blocking_pids(pid)) > 0;
+
+SELECT pg_cancel_backend(123);      -- batalkan query
+SELECT pg_terminate_backend(123);   -- putus koneksi
+
+-- query termahal (butuh extension pg_stat_statements)
+SELECT query, calls, total_exec_time FROM pg_stat_statements
+ORDER BY total_exec_time DESC LIMIT 10;
+
+SELECT pg_size_pretty(pg_total_relation_size('pesanan'));
+```
+
+### Perawatan
+
+```sql
+VACUUM (ANALYZE) pesanan;
+REINDEX INDEX CONCURRENTLY nama_indeks;
+SET lock_timeout = '3s';            -- sebelum migrasi di produksi
+SET statement_timeout = '30s';
+```
+
+### Parameter penting
+
+| Parameter | Mengatur |
+| --- | --- |
+| `shared_buffers` | cache data milik PostgreSQL |
+| `work_mem` | memori per operasi sort atau hash |
+| `maintenance_work_mem` | memori VACUUM dan pembuatan indeks |
+| `max_connections` | batas koneksi; pakai pooler bila banyak |
+
+### Backup dan pemulihan
+
+```bash
+pg_dump -Fc toko > toko.dump
+pg_restore -d toko_baru toko.dump
+pg_dumpall --globals-only > peran.sql
+pg_basebackup -D /backup/basis -Fp -Xs -P
+```
+
+Backup yang belum pernah dicoba dipulihkan belum bisa dianggap backup.
+
+### Partisi dan replikasi
+
+```sql
+CREATE TABLE log (waktu timestamptz NOT NULL, isi text) PARTITION BY RANGE (waktu);
+CREATE TABLE log_2026_01 PARTITION OF log
+  FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');
+
+CREATE PUBLICATION pub FOR TABLE pesanan;                        -- logical replication
+CREATE SUBSCRIPTION sub CONNECTION '...' PUBLICATION pub;
+SELECT * FROM pg_stat_replication;
 ```

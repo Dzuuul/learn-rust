@@ -1,10 +1,93 @@
 ---
-title: Cheatsheet Software Design
-description: Pertanyaan saat meninjau desain.
+title: Cheatsheet Software Design & Architecture
+description: Dari penamaan sampai gaya arsitektur dan trade-off sistem terdistribusi.
 ---
 
-- Apa satu alasan modul ini berubah?
-- Bisakah logika intinya diuji tanpa jaringan dan database?
-- Apakah detail bergantung pada inti, bukan sebaliknya?
-- Apakah abstraksi ini dipakai lebih dari satu kali hari ini?
-- Apa yang paling mungkin berubah, dan seberapa mahal perubahannya?
+## Pemula
+
+### Kode yang jelas
+
+- Nama menjelaskan maksud: `totalSetelahPajak`, bukan `t2`.
+- Fungsi pendek dengan satu tingkat abstraksi.
+- Guard clause menggantikan `if` bertingkat.
+- Pisahkan hitungan murni dari efek samping.
+
+### Prinsip ringkas
+
+| Prinsip | Inti |
+| --- | --- |
+| KISS | pilih yang paling sederhana yang benar |
+| YAGNI | jangan bangun yang belum dibutuhkan |
+| DRY | satu pengetahuan, satu tempat |
+| Composition over inheritance | rangkai bagian kecil |
+
+## Menengah
+
+### SOLID
+
+| Huruf | Prinsip | Pertanyaan |
+| --- | --- | --- |
+| S | Single Responsibility | berapa alasan modul ini berubah? |
+| O | Open/Closed | bisakah menambah tanpa membongkar? |
+| L | Liskov Substitution | apakah turunan bisa menggantikan induk? |
+| I | Interface Segregation | adakah yang dipaksa bergantung pada hal tak terpakai? |
+| D | Dependency Inversion | apakah inti bergantung pada kontrak? |
+
+### Pola desain yang sering dipakai
+
+| Pola | Kegunaan |
+| --- | --- |
+| Strategy | menukar algoritma |
+| Factory | memusatkan pembuatan objek |
+| Adapter | menyesuaikan antarmuka |
+| Decorator | menambah perilaku dengan membungkus |
+| Observer | memberi tahu pelanggan |
+| Repository | menyembunyikan penyimpanan data |
+
+```ts
+// Decorator berupa fungsi
+const denganLog = <A, R>(fn: (a: A) => R) => (a: A) => {
+  console.log("panggil", a);
+  return fn(a);
+};
+```
+
+### Pengujian
+
+- Banyak unit test untuk logika, secukupnya integration test, sedikit end-to-end.
+- Uji perilaku, bukan detail implementasi.
+
+## Mahir
+
+### Gaya arsitektur
+
+| Gaya | Cocok saat | Biayanya |
+| --- | --- | --- |
+| Monolit modular | tim kecil sampai menengah (titik awal yang baik) | disiplin batas modul |
+| Berlapis | aplikasi CRUD | logika mudah tercecer |
+| Hexagonal / Clean | aturan bisnis rumit | lebih banyak lapisan |
+| Event-driven | proses asinkron antar bagian | alur sulit dilacak |
+| Microservices | banyak tim dengan rilis mandiri | jaringan, operasional, konsistensi |
+
+### Domain-Driven Design
+
+- Ubiquitous language: istilah kode sama dengan istilah bisnis.
+- Entity punya identitas; value object ditentukan nilainya.
+- Aggregate menjaga aturan konsistensi; bounded context membatasi makna istilah.
+
+### Sistem terdistribusi
+
+- Jaringan bisa gagal: pakai timeout, retry dengan jeda bertambah, dan operasi idempoten.
+- CAP: saat terjadi partisi, pilih konsistensi atau ketersediaan.
+- Outbox pattern: simpan data dan kejadian dalam satu transaksi.
+- Saga: rangkaian transaksi lokal dengan kompensasi.
+- CQRS: pisahkan model tulis dan baca bila kebutuhannya jauh berbeda.
+
+### Mencatat keputusan (ADR)
+
+```text
+Konteks    : masalah dan batasannya
+Keputusan  : yang dipilih
+Alternatif : yang ditolak dan alasannya
+Akibat     : yang menjadi lebih mudah dan lebih sulit
+```

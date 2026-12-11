@@ -1,7 +1,13 @@
 ---
 title: Cheatsheet API Security
-description: Daftar periksa tiap endpoint.
+description: Dari dasar HTTP sampai OWASP API Top 10 dan respons insiden.
 ---
+
+Gunakan hanya pada sistem milikmu atau yang jelas mengizinkan pengujian.
+
+## Pemula
+
+### Daftar periksa tiap endpoint
 
 - Siapa pemanggilnya? (autentikasi)
 - Bolehkah ia mengakses **objek** ini? (otorisasi per objek)
@@ -9,3 +15,85 @@ description: Daftar periksa tiap endpoint.
 - Apakah masukan divalidasi dan query berparameter?
 - Adakah batas laju, ukuran, dan jumlah hasil?
 - Apakah pesan error tidak membocorkan detail internal?
+
+### Status HTTP
+
+| Kode | Arti |
+| --- | --- |
+| 400 | masukan tidak valid |
+| 401 | belum terautentikasi |
+| 403 | terautentikasi tetapi dilarang |
+| 404 | tidak ada, atau sengaja tidak diakui ada |
+| 429 | terlalu banyak permintaan |
+
+### Password dan sesi
+
+```text
+Simpan: Argon2id, scrypt, atau bcrypt (jangan MD5/SHA polos)
+Set-Cookie: sesi=<acak>; HttpOnly; Secure; SameSite=Lax; Path=/
+```
+
+## Menengah
+
+### OWASP API Security Top 10 (2023)
+
+| No | Risiko |
+| --- | --- |
+| API1 | Broken Object Level Authorization |
+| API2 | Broken Authentication |
+| API3 | Broken Object Property Level Authorization |
+| API4 | Unrestricted Resource Consumption |
+| API5 | Broken Function Level Authorization |
+| API6 | Unrestricted Access to Sensitive Business Flows |
+| API7 | Server Side Request Forgery |
+| API8 | Security Misconfiguration |
+| API9 | Improper Inventory Management |
+| API10 | Unsafe Consumption of APIs |
+
+### Masukan dan keluaran
+
+```ts
+db.query("SELECT * FROM akun WHERE email = $1", [email]); // berparameter
+const perubahan = { nama: body.nama, kota: body.kota };   // daftar izin
+```
+
+### Header respons
+
+```text
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'      (untuk API murni)
+Cache-Control: no-store                          (data pribadi)
+```
+
+CORS: sebut asal yang diizinkan. CORS bukan pengganti autentikasi.
+
+## Mahir
+
+### JWT
+
+- Tentukan algoritma yang diterima di server; tolak `none`.
+- Periksa tanda tangan, `exp`, `iss`, dan `aud`.
+- Umur akses pendek, refresh token bisa dicabut dan dirotasi.
+
+### OAuth 2.0 dan OpenID Connect
+
+- Authorization Code dengan PKCE.
+- Cocokkan `redirect_uri` secara persis, periksa `state`.
+
+### SSRF
+
+- Daftar izin host dan skema `https`.
+- Tolak alamat privat, loopback, dan metadata cloud **setelah** resolusi DNS.
+- Jangan ikuti redirect tanpa memeriksa ulang.
+
+### Webhook dan operasi sensitif
+
+- Verifikasi tanda tangan HMAC dengan perbandingan waktu konstan, tolak yang terlalu lama.
+- Gunakan idempotency key untuk pembayaran.
+
+### Rahasia, pemantauan, insiden
+
+- Rahasia di penyimpanan khusus atau variabel lingkungan, bukan di repo; rotasi berkala.
+- Catat kegagalan login, penolakan akses, dan lonjakan 429; jangan mencatat token atau password.
+- Rencana insiden: cabut kredensial, batasi, selidiki, pulihkan, tulis pelajarannya.

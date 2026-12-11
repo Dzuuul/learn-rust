@@ -1,33 +1,143 @@
 ---
 title: Cheatsheet TypeScript
-description: Sintaks tipe yang paling sering dipakai.
+description: Dari anotasi pertama sampai conditional dan mapped type.
 ---
 
-## Dasar
+## Pemula
+
+### Tipe dasar
 
 ```ts
-let n: number = 1;
+let teks: string = "a";
+let angka: number = 1;
+let ya: boolean = true;
 let daftar: string[] = [];
-type Produk = { nama: string; diskon?: number };
+let pasangan: [string, number] = ["a", 1];  // tuple
+let kosong: null = null;
+let belumJelas: unknown;                    // lebih aman daripada any
+```
+
+### Objek dan fungsi
+
+```ts
+type Produk = { readonly id: number; nama: string; diskon?: number };
+interface Akun { email: string }
+interface Admin extends Akun { level: number }
+
+function sapa(nama: string, sapaan = "Halo", ...lain: string[]): string {
+  return `${sapaan}, ${nama}`;
+}
 type Hitung = (a: number, b: number) => number;
 ```
 
-## Union dan narrowing
+## Menengah
+
+### Union, literal, narrowing
 
 ```ts
 type Status = "baru" | "selesai";
-if (typeof x === "string") x.toUpperCase();
-const nama = user?.nama ?? "tamu";
+type Id = string | number;
+
+if (typeof x === "string") {}
+if (x instanceof Date) {}
+if ("email" in user) {}
+if (Array.isArray(x)) {}
+const nama = user?.profil?.nama ?? "tamu";
 ```
 
-## Generic dan utility
+### Discriminated union dan exhaustive check
 
 ```ts
-function pertama<T>(a: T[]): T | undefined {
-  return a[0];
+type Hasil = { ok: true; data: string } | { ok: false; error: string };
+
+function teks(h: Hasil) {
+  if (h.ok) return h.data;
+  return h.error;
 }
-type A = Pick<User, "id">;
-type B = Omit<User, "id">;
-type C = Partial<User>;
-type D = Record<string, number>;
+
+function tidakMungkin(x: never): never {
+  throw new Error(`Kasus belum ditangani: ${String(x)}`);
+}
+```
+
+### Generic
+
+```ts
+function pertama<T>(a: T[]): T | undefined { return a[0]; }
+function petik<T, K extends keyof T>(o: T, k: K): T[K] { return o[k]; }
+type Respons<T = unknown> = { data: T; waktu: string };
+class Antrean<T> { private isi: T[] = []; masuk(x: T) { this.isi.push(x); } }
+```
+
+### Utility type
+
+```ts
+Partial<T>  Required<T>  Readonly<T>
+Pick<T, "a" | "b">       Omit<T, "id">
+Record<string, number>
+Exclude<Status, "baru">  Extract<Status, "baru">  NonNullable<T>
+ReturnType<typeof f>     Parameters<typeof f>     Awaited<Promise<string>>
+```
+
+### Async
+
+```ts
+async function ambil(url: string): Promise<User[]> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as User[];   // data luar sebaiknya divalidasi
+}
+const [a, b] = await Promise.all([satu(), dua()]);
+const semua = await Promise.allSettled([satu(), dua()]);
+```
+
+## Mahir
+
+### Type guard dan assertion
+
+```ts
+function apakahUser(x: unknown): x is User {
+  return typeof x === "object" && x !== null && "nama" in x;
+}
+function pastikan(x: unknown): asserts x is string {
+  if (typeof x !== "string") throw new Error("bukan teks");
+}
+const warna = ["merah", "biru"] as const;
+type Warna = (typeof warna)[number];
+const konfig = { port: 3000 } satisfies Record<string, number>;
+```
+
+### Mapped, conditional, template literal
+
+```ts
+type Opsional<T> = { [K in keyof T]?: T[K] };
+type Getter<T> = { [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K] };
+type Elemen<T> = T extends (infer E)[] ? E : T;
+type Event = `${"user" | "pesanan"}:${"dibuat" | "dihapus"}`;
+type DeepReadonly<T> = { readonly [K in keyof T]: DeepReadonly<T[K]> };
+```
+
+### Branded type
+
+```ts
+type UserId = string & { readonly __brand: "UserId" };
+const userId = (s: string) => s as UserId;
+```
+
+### tsconfig penting
+
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true
+  }
+}
+```
+
+```bash
+npx tsc --noEmit      # periksa tipe saja
 ```

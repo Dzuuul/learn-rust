@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  allCheatsheets,
   allCourses,
   allExercises,
   allGlossaries,
@@ -105,6 +106,16 @@ describe("diagram pelajaran", () => {
       for (const bar of visual.lanes.flatMap((lane) => lane.bars)) {
         expect(bar.from >= 1 && bar.to >= bar.from && bar.to <= visual.axis.length, id).toBe(true);
       }
+    }
+  });
+});
+
+describe("cheatsheet", () => {
+  it("setiap kursus punya cheatsheet berjenjang dari pemula sampai mahir", () => {
+    for (const course of allCourses) {
+      const sheet = allCheatsheets.find((c) => c.courseSlug === course.slug);
+      const levels = sheet?.headings.filter((h) => h.depth === 2).map((h) => h.text);
+      expect(levels, course.slug).toEqual(["Pemula", "Menengah", "Mahir"]);
     }
   });
 });

@@ -1,9 +1,11 @@
 ---
 title: Cheatsheet Rust
-description: Ringkasan sintaks Rust yang paling sering dipakai, dikelompokkan per topik.
+description: Dari variabel pertama sampai concurrency, async, dan lifetime.
 ---
 
-## Variabel dan tipe
+## Pemula
+
+### Variabel dan tipe
 
 ```rust
 let x = 5;                 // immutable, tipe i32 disimpulkan
@@ -23,7 +25,7 @@ let angka = 3.9_f64 as i32; // konversi tipe eksplisit: 3
 | Desimal | `f32` `f64` |
 | Lainnya | `bool` `char` `&str` `String` `()` |
 
-## Fungsi
+### Fungsi
 
 ```rust
 fn tambah(a: i32, b: i32) -> i32 {
@@ -38,7 +40,7 @@ fn cek(n: i32) -> &'static str {
 }
 ```
 
-## Kontrol alur
+### Kontrol alur
 
 ```rust
 let kategori = if umur >= 17 { "dewasa" } else { "anak" };
@@ -55,7 +57,7 @@ for i in 0..=5 { }         // 0 sampai 5
 for (i, x) in v.iter().enumerate() { }
 ```
 
-## Ownership dan borrowing
+### Ownership dan borrowing
 
 ```rust
 let s1 = String::from("halo");
@@ -72,7 +74,46 @@ ubah(&mut s4);
 
 Aturan: banyak `&T` **atau** satu `&mut T` pada satu waktu, dan referensi tidak boleh hidup lebih lama dari datanya.
 
-## Struct dan method
+### String
+
+```rust
+let mut s = String::from("halo");
+s.push_str(" dunia");
+let gabung = format!("{s}, apa kabar?");
+let bagian = &s[0..4];     // indeks dalam byte
+s.len();                   // jumlah byte
+s.chars().count();         // jumlah karakter
+s.trim(); s.to_uppercase(); s.contains("lo"); s.replace("a", "o");
+for kata in s.split_whitespace() { }
+let angka: u32 = "42".parse().unwrap();
+```
+
+### Format cetak
+
+| Penulisan | Hasil |
+| --- | --- |
+| `{}` | tampilan biasa (trait `Display`) |
+| `{:?}` / `{:#?}` | tampilan debug / debug rapi |
+| `{nama}` | variabel langsung di dalam kurung kurawal |
+| `{:.2}` | dua angka di belakang koma |
+| `{:>8}` / `{:<8}` | rata kanan / kiri selebar 8 |
+| `{:08.3}` | lebar 8, diisi nol, tiga desimal |
+
+### Cargo
+
+```bash
+cargo new nama_proyek       # proyek baru
+cargo run                   # kompilasi dan jalankan
+cargo check                 # periksa tanpa membuat binary
+cargo test                  # jalankan test
+cargo build --release       # build teroptimasi
+cargo add serde             # tambah dependency
+cargo fmt && cargo clippy   # rapikan kode dan cek saran
+```
+
+## Menengah
+
+### Struct dan method
 
 ```rust
 #[derive(Debug, Clone, PartialEq)]
@@ -88,7 +129,7 @@ struct Rupiah(u64);         // tuple struct
 let p2 = Titik { x: 1.0, ..p1 }; // struct update syntax
 ```
 
-## Enum dan pattern matching
+### Enum dan pattern matching
 
 ```rust
 enum Bentuk {
@@ -115,7 +156,7 @@ if let Some(x) = opsi { }
 let Some(x) = opsi else { return; };
 ```
 
-## Option dan Result
+### Option dan Result
 
 ```rust
 let a: Option<i32> = Some(3);
@@ -132,7 +173,7 @@ let n = baca_angka("21").expect("seharusnya angka");
 let m = baca_angka("x").unwrap_or_default();
 ```
 
-## Koleksi
+### Koleksi
 
 ```rust
 let mut v = vec![3, 1, 2];
@@ -148,21 +189,7 @@ skor.insert("Ani", 90);
 if let Some(s) = skor.get("Ani") { }
 ```
 
-## String
-
-```rust
-let mut s = String::from("halo");
-s.push_str(" dunia");
-let gabung = format!("{s}, apa kabar?");
-let bagian = &s[0..4];     // indeks dalam byte
-s.len();                   // jumlah byte
-s.chars().count();         // jumlah karakter
-s.trim(); s.to_uppercase(); s.contains("lo"); s.replace("a", "o");
-for kata in s.split_whitespace() { }
-let angka: u32 = "42".parse().unwrap();
-```
-
-## Modul
+### Modul
 
 ```rust
 mod toko {
@@ -179,25 +206,190 @@ use std::fmt::Result as FmtResult;
 pub use toko::Produk;      // ekspor ulang
 ```
 
-## Format cetak
+### Trait dan generic
 
-| Penulisan | Hasil |
+```rust
+trait Ringkas {
+    fn penulis(&self) -> String;
+    fn ringkasan(&self) -> String {          // implementasi bawaan
+        format!("oleh {}", self.penulis())
+    }
+}
+
+impl Ringkas for Artikel {
+    fn penulis(&self) -> String { self.nama.clone() }
+}
+
+fn cetak(x: &impl Ringkas) {}
+fn terbesar<T: PartialOrd + Copy>(a: &[T]) -> T { a[0] }
+fn gabung<T, U>(t: T, u: U) -> String
+where
+    T: std::fmt::Display,
+    U: std::fmt::Debug,
+{
+    format!("{t} {u:?}")
+}
+
+let daftar: Vec<Box<dyn Ringkas>> = vec![];  // trait object (dynamic dispatch)
+```
+
+### Closure dan iterator
+
+```rust
+let batas = 10;
+let lolos = |x: &i32| *x > batas;            // menangkap variabel sekitar
+let pindah = move || batas + 1;              // mengambil ownership
+
+let v = vec![1, 12, 5, 20];
+let hasil: Vec<i32> = v.iter().filter(|x| lolos(x)).map(|x| x * 2).collect();
+let total = v.iter().fold(0, |acc, x| acc + x);
+v.iter().any(|&x| x > 3);   v.iter().all(|&x| x > 0);
+v.iter().position(|&x| x == 5);
+v.iter().max_by_key(|x| **x);
+let (genap, ganjil): (Vec<i32>, Vec<i32>) = v.iter().partition(|x| *x % 2 == 0);
+for (a, b) in v.iter().zip(v.iter().skip(1)) {}
+for jendela in v.windows(2) {}
+```
+
+### Test
+
+```rust
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn menambah() {
+        assert_eq!(tambah(2, 2), 4);
+        assert!(tambah(1, 1) > 0, "harus positif");
+    }
+
+    #[test]
+    #[should_panic]
+    fn indeks_salah() {
+        let v: Vec<i32> = vec![];
+        v[0];
+    }
+}
+```
+
+## Mahir
+
+### Lifetime
+
+```rust
+// Hasil hidup selama kedua masukan masih hidup.
+fn terpanjang<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+struct Kutipan<'a> { bagian: &'a str }       // struct yang meminjam
+impl<'a> Kutipan<'a> {
+    fn isi(&self) -> &str { self.bagian }    // elision: tidak perlu ditulis
+}
+
+let tetap: &'static str = "ada selama program berjalan";
+```
+
+### Error sendiri
+
+```rust
+#[derive(Debug)]
+enum Gagal { Kosong, Angka(std::num::ParseIntError) }
+
+impl std::fmt::Display for Gagal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for Gagal {}
+impl From<std::num::ParseIntError> for Gagal {   // membuat ? bekerja
+    fn from(e: std::num::ParseIntError) -> Self { Gagal::Angka(e) }
+}
+```
+
+### Smart pointer
+
+| Tipe | Kegunaan |
 | --- | --- |
-| `{}` | tampilan biasa (trait `Display`) |
-| `{:?}` / `{:#?}` | tampilan debug / debug rapi |
-| `{nama}` | variabel langsung di dalam kurung kurawal |
-| `{:.2}` | dua angka di belakang koma |
-| `{:>8}` / `{:<8}` | rata kanan / kiri selebar 8 |
-| `{:08.3}` | lebar 8, diisi nol, tiga desimal |
+| `Box<T>` | data di heap, satu pemilik; tipe rekursif |
+| `Rc<T>` | banyak pemilik, satu thread |
+| `Arc<T>` | banyak pemilik, antar thread |
+| `RefCell<T>` | borrow diperiksa saat program berjalan |
+| `Mutex<T>` / `RwLock<T>` | ubah data bersama antar thread |
+| `Weak<T>` | referensi tanpa memiliki, mencegah siklus |
 
-## Cargo
+```rust
+use std::{cell::RefCell, rc::Rc};
+let a = Rc::new(RefCell::new(vec![1]));
+let b = Rc::clone(&a);
+b.borrow_mut().push(2);
+```
 
-```bash
-cargo new nama_proyek       # proyek baru
-cargo run                   # kompilasi dan jalankan
-cargo check                 # periksa tanpa membuat binary
-cargo test                  # jalankan test
-cargo build --release       # build teroptimasi
-cargo add serde             # tambah dependency
-cargo fmt && cargo clippy   # rapikan kode dan cek saran
+### Concurrency
+
+```rust
+use std::sync::{mpsc, Arc, Mutex};
+use std::thread;
+
+let hitung = Arc::new(Mutex::new(0));
+let tangan: Vec<_> = (0..4)
+    .map(|_| {
+        let hitung = Arc::clone(&hitung);
+        thread::spawn(move || *hitung.lock().unwrap() += 1)
+    })
+    .collect();
+for t in tangan { t.join().unwrap(); }
+
+let (tx, rx) = mpsc::channel();
+thread::spawn(move || tx.send("halo").unwrap());
+println!("{}", rx.recv().unwrap());
+
+thread::scope(|s| { s.spawn(|| println!("boleh meminjam data lokal")); });
+```
+
+`Send` = boleh dipindah ke thread lain. `Sync` = boleh diakses bersama.
+
+### Async
+
+```rust
+async fn ambil(id: u32) -> String { format!("data {id}") }
+
+#[tokio::main]                      // runtime dari crate tokio
+async fn main() {
+    let (a, b) = tokio::join!(ambil(1), ambil(2));  // bersamaan
+    let tugas = tokio::spawn(ambil(3));
+    println!("{a} {b} {}", tugas.await.unwrap());
+}
+```
+
+### Macro dan unsafe
+
+```rust
+macro_rules! maks {
+    ($($x:expr),+) => {{
+        let a = [$($x),+];
+        a.into_iter().max().unwrap()
+    }};
+}
+
+let x = 5;
+let p = &x as *const i32;
+// SAFETY: p berasal dari referensi yang masih hidup.
+let y = unsafe { *p };
+```
+
+### Performa
+
+```rust
+let mut v = Vec::with_capacity(1000);   // hindari alokasi berulang
+fn panjang(s: &str) -> usize { s.len() } // terima &str, bukan &String
+use std::borrow::Cow;                    // salin hanya bila perlu
+```
+
+```toml
+# Cargo.toml
+[profile.release]
+lto = true
+codegen-units = 1
 ```

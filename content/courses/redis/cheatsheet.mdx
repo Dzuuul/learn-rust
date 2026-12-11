@@ -1,13 +1,112 @@
 ---
 title: Cheatsheet Redis
-description: Perintah per struktur data.
+description: Dari SET dan GET sampai stream, transaksi, dan persistensi.
 ---
 
+Simulator di latihan mendukung perintah pada bagian Pemula dan sebagian Menengah; sisanya untuk
+dicoba di Redis asli.
+
+## Pemula
+
+### String dan key
+
 ```text
-SET k v [EX s] [NX]   GET k   DEL k   EXPIRE k s   TTL k
-INCR k   INCRBY k n   DECR k
-LPUSH/RPUSH k v...    LPOP/RPOP k   LRANGE k 0 -1   LTRIM k 0 9
-HSET k f v...         HGET k f      HGETALL k       HINCRBY k f n
-SADD/SREM k m...      SMEMBERS k    SISMEMBER k m   SINTER a b
-ZADD k skor m...      ZINCRBY k n m ZRANGE k 0 -1 [REV] [WITHSCORES]
+SET k v [EX detik] [NX]    GET k       DEL k      EXISTS k
+INCR k      INCRBY k n     DECR k
+EXPIRE k detik             TTL k       TYPE k
 ```
+
+### List
+
+```text
+LPUSH k v...   RPUSH k v...   LPOP k   RPOP k
+LRANGE k 0 -1  LLEN k         LTRIM k 0 9
+```
+
+### Hash dan set
+
+```text
+HSET k f v...   HGET k f    HGETALL k    HINCRBY k f n
+SADD k m...     SREM k m    SMEMBERS k   SISMEMBER k m   SCARD k   SINTER a b
+```
+
+## Menengah
+
+### Sorted set
+
+```text
+ZADD k skor anggota...      ZINCRBY k n anggota
+ZRANGE k 0 9 REV WITHSCORES
+ZSCORE k anggota            ZRANK k anggota          ZCARD k
+```
+
+### Menelusuri key dengan aman
+
+```text
+SCAN 0 MATCH user:* COUNT 100
+```
+
+Hindari `KEYS` di produksi: ia memblokir server selama menelusuri semua key.
+
+### Pola cache dan penguncian
+
+```text
+GET produk:7  →  (nil)  →  baca database  →  SET produk:7 {...} EX 300
+SET kunci:laporan <id-unik> NX EX 30       kunci sederhana
+```
+
+Lepas kunci hanya bila nilainya masih milikmu (periksa dan hapus lewat skrip Lua).
+
+### Rate limit jendela tetap
+
+```text
+INCR batas:ip:1.2.3.4
+EXPIRE batas:ip:1.2.3.4 60 NX
+```
+
+## Mahir
+
+### Transaksi dan pipeline
+
+```text
+WATCH saldo
+MULTI
+DECRBY saldo 100
+INCRBY tabungan 100
+EXEC                 batal bila saldo berubah sejak WATCH
+```
+
+### Pub/Sub dan Streams
+
+```text
+SUBSCRIBE kabar              PUBLISH kabar "halo"
+XADD acara * tipe pesan
+XREAD COUNT 10 STREAMS acara 0
+XGROUP CREATE acara pekerja $ MKSTREAM
+XREADGROUP GROUP pekerja w1 COUNT 10 STREAMS acara >
+XACK acara pekerja <id>
+```
+
+### Skrip Lua
+
+```text
+EVAL "return redis.call('GET', KEYS[1])" 1 kunci
+```
+
+### Memori dan persistensi
+
+```text
+INFO memory                  MEMORY USAGE k
+CONFIG SET maxmemory 256mb
+CONFIG SET maxmemory-policy allkeys-lru
+```
+
+| Cara | Isi | Sifat |
+| --- | --- | --- |
+| RDB | snapshot berkala | ringkas, bisa kehilangan perubahan terakhir |
+| AOF | catatan setiap penulisan | lebih awet, file lebih besar |
+
+### Keamanan dan skala
+
+- Jangan buka port Redis ke internet; pakai password atau ACL dan jaringan privat.
+- Replikasi untuk cadangan baca, Sentinel untuk failover, Cluster untuk membagi data.

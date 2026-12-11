@@ -1,31 +1,162 @@
 ---
 title: Cheatsheet Next.js
-description: Konvensi file App Router.
+description: App Router dari halaman pertama sampai caching dan deploy.
 ---
 
-## File khusus
+## Pemula
+
+### Memulai
+
+```bash
+npx create-next-app@latest
+npm run dev      # pengembangan
+npm run build    # build produksi
+npm start        # jalankan hasil build
+```
+
+### File di folder app
 
 ```text
 page.tsx       halaman
 layout.tsx     bingkai bersama
 loading.tsx    tampilan sementara
-error.tsx      penanganan error
+error.tsx      penanganan error (client component)
 not-found.tsx  404
 route.ts       endpoint HTTP
-proxy.ts       sebelum permintaan (di akar proyek)
 ```
 
-## Params
+### Routing dan navigasi
+
+```text
+app/blog/page.tsx            → /blog
+app/blog/[slug]/page.tsx     → /blog/apa-saja
+app/docs/[...path]/page.tsx  → /docs/a/b/c
+app/(situs)/tentang/page.tsx → /tentang   (grup tidak masuk URL)
+```
 
 ```tsx
-const { slug } = await params;
-const { urut } = await searchParams;
+import Link from "next/link";
+<Link href={`/blog/${slug}`}>Baca</Link>;
 ```
 
-## Direktif
+```tsx
+export default async function Page({ params, searchParams }) {
+  const { slug } = await params;
+  const { urut } = await searchParams;
+}
+```
+
+## Menengah
+
+### Server dan Client Component
+
+```tsx
+// Server (bawaan): boleh async, database, rahasia
+const data = await ambil();
+
+// Client: state, event, API browser
+"use client";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
+```
+
+### Server Action
 
 ```ts
-"use client"; // komponen interaktif
-"use server"; // Server Action
-"use cache"; // simpan hasil (cacheComponents)
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+export async function buat(formData: FormData) {
+  const user = await sesiSaatIni();
+  if (!user) throw new Error("Belum masuk");
+  const judul = String(formData.get("judul") ?? "").trim();
+  if (!judul) return { error: "Judul wajib" };
+  await simpan(judul);
+  revalidatePath("/blog");
+  redirect("/blog");
+}
 ```
+
+### Route Handler dan cookie
+
+```ts
+export async function GET(request: Request) {
+  const q = new URL(request.url).searchParams.get("q");
+  return Response.json({ q });
+}
+
+import { cookies, headers } from "next/headers";
+const sesi = (await cookies()).get("sesi");
+```
+
+### Metadata, gambar, font
+
+```tsx
+export const metadata = { title: "Blog" };
+export async function generateMetadata({ params }) { return { title: (await params).slug }; }
+
+import Image from "next/image";
+<Image src="/foto.jpg" alt="Foto tim" width={800} height={600} />;
+
+import { Inter } from "next/font/google";
+```
+
+## Mahir
+
+### Cache Components
+
+```ts
+// next.config.ts
+export default { cacheComponents: true };
+```
+
+```ts
+import { cacheLife, cacheTag, updateTag, revalidateTag } from "next/cache";
+
+async function produk() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("produk");
+  return db.query();
+}
+
+updateTag("produk");            // di Server Action: pembaca berikutnya dapat data baru
+revalidateTag("produk", "max"); // sajikan yang lama sambil memperbarui
+```
+
+Data yang bergantung pada permintaan (cookie, header) letakkan di dalam `Suspense`.
+
+### Prerender
+
+```ts
+export async function generateStaticParams() {
+  return (await semuaSlug()).map((slug) => ({ slug }));
+}
+```
+
+### Proxy
+
+```ts
+// proxy.ts di akar proyek
+export function proxy(request: NextRequest) {}
+export const config = { matcher: ["/akun/:path*"] };
+```
+
+### Lainnya
+
+```tsx
+import { after } from "next/server";
+after(() => catatLog());        // dikerjakan setelah respons terkirim
+
+app/@modal/                     // parallel route
+app/(.)foto/[id]/               // intercepting route
+```
+
+### Deploy
+
+```ts
+export default { output: "standalone" };  // server mandiri untuk Docker
+```
+
+Hanya variabel berawalan `NEXT_PUBLIC_` yang masuk ke browser.

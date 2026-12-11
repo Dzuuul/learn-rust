@@ -1,13 +1,150 @@
 ---
 title: Cheatsheet Struktur Data & Algoritma
-description: Biaya operasi umum.
+description: Dari Big O sampai graph, heap, dan dynamic programming.
 ---
 
+## Pemula
+
+### Biaya operasi
+
 | Operasi | Biaya |
-|---|---|
+| --- | --- |
 | Akses array lewat indeks | O(1) |
-| push / pop | O(1) |
-| shift / unshift | O(n) |
-| Map / Set: get, add, has | O(1) rata-rata |
-| Binary search | O(log n) |
-| Merge sort | O(n log n) |
+| `push` / `pop` | O(1) |
+| `shift` / `unshift` / `splice` di awal | O(n) |
+| `includes` / `indexOf` | O(n) |
+| `Map` / `Set`: get, add, has | O(1) rata-rata |
+| `sort` | O(n log n) |
+
+### Stack dan queue
+
+```ts
+stack.push(x); stack.pop();            // LIFO
+let kepala = 0;                        // queue tanpa shift
+queue.push(x); const depan = queue[kepala++];
+```
+
+### Pencarian
+
+```ts
+function cari(a: number[], x: number) {
+  let lo = 0, hi = a.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (a[mid] === x) return mid;
+    if (a[mid] < x) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return -1;
+}
+```
+
+## Menengah
+
+### Two pointers dan sliding window
+
+```ts
+// jumlah terbesar dari k elemen berurutan
+let jumlah = 0, terbaik = -Infinity;
+for (let i = 0; i < a.length; i++) {
+  jumlah += a[i];
+  if (i >= k) jumlah -= a[i - k];
+  if (i >= k - 1) terbaik = Math.max(terbaik, jumlah);
+}
+```
+
+### Menghitung frekuensi
+
+```ts
+const hitung = new Map<string, number>();
+for (const c of teks) hitung.set(c, (hitung.get(c) ?? 0) + 1);
+```
+
+### Linked list dan tree
+
+```ts
+type Simpul = { nilai: number; berikut: Simpul | null };
+type Pohon = { nilai: number; kiri?: Pohon; kanan?: Pohon };
+
+function inorder(p: Pohon | undefined, hasil: number[] = []) {
+  if (!p) return hasil;
+  inorder(p.kiri, hasil);
+  hasil.push(p.nilai);
+  return inorder(p.kanan, hasil);
+}
+```
+
+### Pengurutan
+
+| Algoritma | Rata-rata | Terburuk | Memori | Stabil |
+| --- | --- | --- | --- | --- |
+| Merge sort | O(n log n) | O(n log n) | O(n) | ya |
+| Quick sort | O(n log n) | O(n²) | O(log n) | tidak |
+| Heap sort | O(n log n) | O(n log n) | O(1) | tidak |
+| Insertion sort | O(n²) | O(n²) | O(1) | ya |
+
+## Mahir
+
+### Graph: BFS dan DFS
+
+```ts
+type Graph = Map<string, string[]>;
+
+function bfs(g: Graph, mulai: string) {   // jalur terpendek tanpa bobot
+  const jarak = new Map([[mulai, 0]]);
+  const antre = [mulai];
+  for (let i = 0; i < antre.length; i++) {
+    for (const t of g.get(antre[i]) ?? []) {
+      if (!jarak.has(t)) {
+        jarak.set(t, jarak.get(antre[i])! + 1);
+        antre.push(t);
+      }
+    }
+  }
+  return jarak;
+}
+
+function dfs(g: Graph, v: string, dilihat = new Set<string>()) {
+  dilihat.add(v);
+  for (const t of g.get(v) ?? []) if (!dilihat.has(t)) dfs(g, t, dilihat);
+  return dilihat;
+}
+```
+
+### Dynamic programming
+
+```ts
+// koin paling sedikit untuk mencapai target
+function koin(pecahan: number[], target: number) {
+  const best = [0, ...Array(target).fill(Infinity)];
+  for (let n = 1; n <= target; n++)
+    for (const k of pecahan) if (k <= n) best[n] = Math.min(best[n], best[n - k] + 1);
+  return best[target] === Infinity ? -1 : best[target];
+}
+```
+
+### Backtracking
+
+```ts
+function permutasi(a: string[], jalur: string[] = [], out: string[][] = []) {
+  if (jalur.length === a.length) out.push([...jalur]);
+  for (const x of a) {
+    if (jalur.includes(x)) continue;
+    jalur.push(x);
+    permutasi(a, jalur, out);
+    jalur.pop();
+  }
+  return out;
+}
+```
+
+### Memilih teknik
+
+| Ciri soal | Coba |
+| --- | --- |
+| data terurut | binary search, two pointers |
+| subarray berurutan | sliding window, prefix sum |
+| top K atau jadwal prioritas | heap |
+| keterhubungan | BFS, DFS, union-find |
+| jalur terpendek berbobot positif | Dijkstra |
+| submasalah berulang | dynamic programming |

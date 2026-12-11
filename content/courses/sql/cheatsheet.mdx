@@ -1,38 +1,139 @@
 ---
 title: Cheatsheet SQL
-description: Pola query yang paling sering dipakai.
+description: Dari SELECT pertama sampai window function, CTE rekursif, dan upsert.
 ---
 
-## Mengambil data
+## Pemula
+
+### Mengambil data
 
 ```sql
-SELECT kolom FROM tabel
-WHERE syarat
-ORDER BY kolom DESC
-LIMIT 10;
+SELECT nama, harga * stok AS nilai
+FROM produk
+WHERE harga < 30000 AND kategori IN ('bumbu', 'camilan')
+ORDER BY nilai DESC, nama
+LIMIT 10 OFFSET 20;
+
+SELECT DISTINCT kategori FROM produk;
 ```
 
-## Menggabungkan
+### Operator saringan
 
 ```sql
-SELECT a.nama, b.total
-FROM pelanggan AS a
-LEFT JOIN pesanan AS b ON b.pelanggan_id = a.id;
+WHERE harga BETWEEN 10000 AND 20000
+WHERE nama LIKE 'Kopi%'        -- % banyak karakter, _ satu karakter
+WHERE nama ILIKE '%kopi%'      -- PostgreSQL: abaikan huruf besar-kecil
+WHERE catatan IS NULL
 ```
 
-## Meringkas
+### Mengubah data
 
 ```sql
-SELECT kategori, COUNT(*), SUM(harga)
+INSERT INTO produk (nama, harga) VALUES ('Kopi', 45000), ('Teh', 18000);
+UPDATE produk SET harga = harga + 1000 WHERE id = 1;
+DELETE FROM produk WHERE stok = 0;
+```
+
+Tanpa `WHERE`, `UPDATE` dan `DELETE` mengenai semua baris.
+
+## Menengah
+
+### Join
+
+```sql
+FROM a JOIN b ON b.a_id = a.id         -- hanya yang berpasangan
+FROM a LEFT JOIN b ON b.a_id = a.id    -- semua baris a
+FROM a FULL JOIN b ON b.a_id = a.id    -- semua dari keduanya
+FROM a CROSS JOIN b                    -- semua pasangan
+```
+
+### Agregasi
+
+```sql
+SELECT kategori,
+       COUNT(*) AS jumlah,
+       COUNT(DISTINCT nama) AS nama_unik,
+       SUM(harga), AVG(harga), MIN(harga), MAX(harga),
+       COUNT(*) FILTER (WHERE stok = 0) AS habis
 FROM produk
 GROUP BY kategori
 HAVING COUNT(*) > 1;
 ```
 
-## CTE dan window
+### Subquery dan himpunan
 
 ```sql
-WITH ringkasan AS (SELECT ...)
-SELECT *, RANK() OVER (PARTITION BY kategori ORDER BY harga DESC)
-FROM ringkasan;
+WHERE harga > (SELECT AVG(harga) FROM produk)
+WHERE EXISTS (SELECT 1 FROM pesanan p WHERE p.pelanggan_id = pl.id)
+
+SELECT kota FROM pelanggan
+UNION                          -- INTERSECT, EXCEPT
+SELECT kota FROM pemasok;
+```
+
+### Ekspresi berguna
+
+```sql
+CASE WHEN stok = 0 THEN 'habis' ELSE 'ada' END
+COALESCE(diskon, 0)            -- nilai pengganti NULL
+NULLIF(pembagi, 0)             -- hindari pembagian nol
+CAST(harga AS numeric)         -- atau harga::numeric
+date_trunc('month', dibuat)
+now() - interval '7 days'
+```
+
+## Mahir
+
+### CTE dan rekursi
+
+```sql
+WITH ringkasan AS (
+  SELECT pelanggan_id, SUM(total) AS total FROM pesanan GROUP BY 1
+)
+SELECT * FROM ringkasan WHERE total > 50000;
+
+WITH RECURSIVE pohon AS (
+  SELECT id, induk_id, 1 AS tingkat FROM kategori WHERE induk_id IS NULL
+  UNION ALL
+  SELECT k.id, k.induk_id, p.tingkat + 1
+  FROM kategori k JOIN pohon p ON k.induk_id = p.id
+)
+SELECT * FROM pohon;
+```
+
+### Window function
+
+```sql
+ROW_NUMBER() OVER (PARTITION BY kategori ORDER BY harga DESC)
+RANK()       OVER (ORDER BY total DESC)
+LAG(total)   OVER (ORDER BY bulan)                  -- baris sebelumnya
+SUM(total)   OVER (ORDER BY bulan
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)  -- kumulatif
+AVG(total)   OVER (ORDER BY hari ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
+```
+
+### Upsert dan RETURNING
+
+```sql
+INSERT INTO stok (produk_id, jumlah) VALUES (1, 5)
+ON CONFLICT (produk_id) DO UPDATE SET jumlah = stok.jumlah + EXCLUDED.jumlah
+RETURNING *;
+```
+
+### LATERAL: N teratas per kelompok
+
+```sql
+SELECT pl.nama, p.*
+FROM pelanggan pl
+CROSS JOIN LATERAL (
+  SELECT * FROM pesanan WHERE pelanggan_id = pl.id ORDER BY total DESC LIMIT 3
+) p;
+```
+
+### Transaksi dan kinerja
+
+```sql
+BEGIN; ... COMMIT;   -- atau ROLLBACK
+CREATE INDEX ON pesanan (pelanggan_id, dibuat);
+EXPLAIN ANALYZE SELECT ...;
 ```

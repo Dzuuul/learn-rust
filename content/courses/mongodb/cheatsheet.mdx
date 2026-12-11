@@ -1,16 +1,106 @@
 ---
 title: Cheatsheet MongoDB
-description: Query, pipeline, dan update.
+description: Dari find sampai aggregation lanjutan, indeks, dan transaksi.
 ---
 
+Latihan memakai `koleksi([...])` untuk meniru `find` dan `aggregate`; perintah lainnya untuk dicoba di
+MongoDB asli.
+
+## Pemula
+
+### CRUD
+
 ```js
-db.c.find({ a: 1, b: { $gt: 5 } }, { a: 1, _id: 0 });
-db.c.find({ $or: [{ a: 1 }, { tag: "x" }] });
-db.c.aggregate([
-  { $match: {} },
-  { $group: { _id: "$k", n: { $sum: 1 } } },
-  { $sort: { n: -1 } },
-]);
-db.c.updateOne(filter, { $set: {}, $inc: {}, $push: {} });
-db.c.createIndex({ a: 1 });
+db.produk.insertOne({ nama: "Kopi", harga: 45000 });
+db.produk.insertMany([{ nama: "Teh" }]);
+db.produk.findOne({ nama: "Kopi" });
+db.produk.find({ harga: { $gt: 20000 } }).sort({ harga: -1 }).skip(0).limit(10);
+db.produk.updateOne({ nama: "Kopi" }, { $set: { harga: 47000 } });
+db.produk.deleteOne({ nama: "Teh" });
+db.produk.countDocuments({ stok: 0 });
 ```
+
+### Operator query
+
+```js
+{ harga: { $gte: 1000, $lt: 5000 } }
+{ kategori: { $in: ["minuman", "camilan"] } }
+{ $or: [{ stok: 0 }, { harga: { $gt: 40000 } }] }
+{ diskon: { $exists: false } }
+{ nama: { $regex: "^ko", $options: "i" } }
+```
+
+## Menengah
+
+### Array dan field bertingkat
+
+```js
+{ tag: "lokal" }
+{ tag: { $all: ["lokal", "baru"] } }
+{ item: { $elemMatch: { nama: "Kopi", jumlah: { $gte: 2 } } } }
+{ "pemasok.kota": "Medan" }
+```
+
+### Operator update
+
+```js
+{ $set: {}, $unset: { lama: "" }, $inc: { stok: -1 } }
+{ $push: { tag: "laris" } }
+{ $addToSet: { tag: "laris" } }
+{ $pull: { tag: "baru" } }
+db.p.updateOne(filter, update, { upsert: true });
+db.p.findOneAndUpdate(filter, update, { returnDocument: "after" });
+```
+
+### Aggregation
+
+```js
+db.pesanan.aggregate([
+  { $match: { status: "selesai" } },
+  { $unwind: "$item" },
+  { $group: { _id: "$item.nama", terjual: { $sum: "$item.jumlah" } } },
+  { $sort: { terjual: -1 } },
+  { $limit: 5 },
+  { $project: { _id: 0, nama: "$_id", terjual: 1 } },
+]);
+```
+
+## Mahir
+
+### Tahap lanjutan
+
+```js
+{ $lookup: { from: "pelanggan", localField: "pelangganId", foreignField: "_id", as: "pelanggan" } }
+{ $facet: { data: [{ $limit: 10 }], total: [{ $count: "n" }] } }
+{ $setWindowFields: { sortBy: { total: -1 }, output: { peringkat: { $rank: {} } } } }
+{ $merge: { into: "ringkasan", whenMatched: "replace" } }
+```
+
+### Indeks
+
+```js
+db.p.createIndex({ kategori: 1, harga: -1 });                 // komposit
+db.p.createIndex({ email: 1 }, { unique: true });
+db.p.createIndex({ dibuat: 1 }, { expireAfterSeconds: 3600 }); // TTL
+db.p.createIndex({ status: 1 }, { partialFilterExpression: { status: "baru" } });
+db.p.find({ kategori: "x" }).explain("executionStats");        // COLLSCAN vs IXSCAN
+```
+
+Aturan ESR untuk indeks komposit: Equality, Sort, lalu Range.
+
+### Transaksi
+
+```js
+const sesi = client.startSession();
+await sesi.withTransaction(async () => {
+  await akun.updateOne({ _id: 1 }, { $inc: { saldo: -100 } }, { session: sesi });
+  await akun.updateOne({ _id: 2 }, { $inc: { saldo: 100 } }, { session: sesi });
+});
+```
+
+### Skema, ketersediaan, keamanan
+
+- Sematkan yang dibaca bersama; rujuk yang tumbuh tanpa batas (batas dokumen 16 MB).
+- Replica set untuk failover; `writeConcern: "majority"` untuk penulisan yang awet.
+- Shard key dipilih agar data dan beban menyebar rata.
+- Pastikan masukan pengguna bertipe yang diharapkan, agar objek seperti `{ $ne: null }` tidak lolos.

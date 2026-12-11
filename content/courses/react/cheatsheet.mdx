@@ -1,14 +1,16 @@
 ---
 title: Cheatsheet React
-description: Pola yang paling sering dipakai.
+description: Dari komponen pertama sampai context, custom hook, dan kinerja.
 ---
 
-## Komponen dan props
+## Pemula
+
+### Komponen, JSX, props
 
 ```jsx
-function Kartu({ judul, children }) {
+function Kartu({ judul, aktif = true, children }) {
   return (
-    <section className="kartu">
+    <section className={aktif ? "kartu" : "kartu redup"}>
       <h2>{judul}</h2>
       {children}
     </section>
@@ -16,18 +18,116 @@ function Kartu({ judul, children }) {
 }
 ```
 
-## Kondisi dan daftar
+### Kondisi dan daftar
 
 ```jsx
-{aktif ? <p>Aktif</p> : null}
-{jumlah > 0 && <p>{jumlah}</p>}
+{memuat ? <Spinner /> : <Isi />}
+{jumlah > 0 && <p>{jumlah} item</p>}
 {data.map((d) => <li key={d.id}>{d.nama}</li>)}
 ```
 
-## State
+### State dan event
 
 ```jsx
 const [n, setN] = useState(0);
-setN((v) => v + 1);
+<button onClick={() => setN((v) => v + 1)}>{n}</button>;
+
+setUser({ ...user, kota });
+setDaftar([...daftar, baru]);
+setDaftar(daftar.filter((x) => x.id !== id));
+setDaftar(daftar.map((x) => (x.id === id ? { ...x, selesai: true } : x)));
+```
+
+## Menengah
+
+### Form
+
+```jsx
+// Terkontrol
+<input value={nama} onChange={(e) => setNama(e.target.value)} />;
+
+// Tidak terkontrol, dengan action
+<form action={async (formData) => simpan(formData.get("nama"))}>
+  <input name="nama" required />
+  <button>Simpan</button>
+</form>;
+
+const [hasil, kirim, menunggu] = useActionState(simpanAction, null);
+```
+
+### Effect: sinkron dengan dunia luar
+
+```jsx
+useEffect(() => {
+  const koneksi = buatKoneksi(ruang);
+  koneksi.connect();
+  return () => koneksi.disconnect(); // pembersihan
+}, [ruang]);
+```
+
+Tidak perlu effect untuk menghitung data turunan: hitung saja saat render.
+
+### Ref, reducer, context
+
+```jsx
+const inputRef = useRef(null);
+<input ref={inputRef} />;
+inputRef.current.focus();
+
 const [state, dispatch] = useReducer(reducer, awal);
+
+const Tema = createContext("terang");
+<Tema value="gelap"><App /></Tema>;   // React 19
+const tema = useContext(Tema);
+```
+
+### Custom hook
+
+```jsx
+function useToggle(awal = false) {
+  const [on, setOn] = useState(awal);
+  return [on, () => setOn((v) => !v)];
+}
+```
+
+Aturan hook: panggil di tingkat teratas komponen atau hook lain, bukan di dalam `if` atau loop.
+
+## Mahir
+
+### Memoisasi
+
+```jsx
+const total = useMemo(() => hitungMahal(data), [data]);
+const pilih = useCallback((id) => setDipilih(id), []);
+const Baris = memo(function Baris(props) { return <li>{props.nama}</li>; });
+```
+
+Dengan React Compiler, sebagian besar memoisasi ini otomatis. Ukur dulu sebelum mengoptimalkan.
+
+### Menjaga tampilan tetap responsif
+
+```jsx
+const [menunggu, startTransition] = useTransition();
+startTransition(() => setTab("laporan"));
+const kataTertunda = useDeferredValue(kata);
+const [optimis, tambahOptimis] = useOptimistic(pesan, (lama, baru) => [...lama, baru]);
+```
+
+### Suspense, lazy, error boundary
+
+```jsx
+const Grafik = lazy(() => import("./Grafik"));
+<Suspense fallback={<p>Memuat…</p>}><Grafik /></Suspense>;
+
+const data = use(promiseData); // React 19, di dalam Suspense
+```
+
+Error boundary ditulis sebagai class dengan `static getDerivedStateFromError`.
+
+### Pola
+
+```jsx
+<Daftar render={(item) => <b>{item}</b>} />;
+createPortal(<Dialog />, document.body);
+<Form key={userId} />;   // key baru = state di-reset
 ```
