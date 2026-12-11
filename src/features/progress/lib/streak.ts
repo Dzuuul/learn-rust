@@ -32,3 +32,15 @@ export function currentStreak(activeDays: Iterable<string>, today: string): numb
 
   return streak;
 }
+
+/** Rekor hari aktif berturut-turut terpanjang sepanjang masa. */
+export function longestStreak(activeDays: Iterable<string>): number {
+  const days = [...new Set(activeDays)].sort();
+  let best = 0;
+  let run = 0;
+  days.forEach((day, index) => {
+    run = index > 0 && previousDay(day) === days[index - 1] ? run + 1 : 1;
+    best = Math.max(best, run);
+  });
+  return best;
+}
