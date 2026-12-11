@@ -1,0 +1,13 @@
+---
+title: Projection
+description: Mengambil field yang diperlukan.
+duration: 8
+---
+
+## Memilih field
+
+```js
+db.produk.find({}, { nama: 1, harga: 1, _id: 0 });
+```
+
+`1` berarti disertakan. Mengambil seperlunya menghemat jaringan dan memori.

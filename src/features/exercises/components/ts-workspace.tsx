@@ -9,9 +9,10 @@ import { ReactPreview } from "./react-preview";
 
 export function TsWorkspace({ exercise }: { exercise: PublicExercise }) {
   const react = exercise.kind === "react";
+  const mode = exercise.kind === "react" || exercise.kind === "mongo" ? exercise.kind : "ts";
 
   async function run(code: string): Promise<BrowserRun> {
-    const result = await runTsInBrowser(react ? "react" : "ts", code, exercise.check);
+    const result = await runTsInBrowser(mode, code, exercise.check);
     return {
       // key: setiap kali dijalankan, pratinjau dimulai dari keadaan awal.
       view: <TsOutput key={Date.now()} result={result} />,
@@ -31,7 +32,9 @@ export function TsWorkspace({ exercise }: { exercise: PublicExercise }) {
       note={
         react
           ? "Kode berjalan di browsermu. Buat komponen bernama App untuk melihat pratinjaunya."
-          : "Compiler TypeScript berjalan di browsermu, dengan mode strict."
+          : mode === "mongo"
+            ? "Query dijalankan di browsermu dengan mingo, yang meniru bahasa query MongoDB."
+            : "Compiler TypeScript berjalan di browsermu, dengan mode strict."
       }
       run={run}
       intro={

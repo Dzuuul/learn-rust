@@ -44,7 +44,8 @@ export function SiteFooter() {
               >
                 rustacean.net
               </a>
-              ).
+              ). Logo teknologi lain berasal dari Devicon dan merupakan merek pemiliknya
+              masing-masing.
             </p>
           </div>
           <nav

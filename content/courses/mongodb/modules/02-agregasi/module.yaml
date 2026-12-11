@@ -1,0 +1,43 @@
+title: Aggregation pipeline
+summary: Mengolah dokumen lewat tahapan.
+quiz:
+  - question: "Apa itu aggregation pipeline?"
+    options:
+      - "Rangkaian tahap yang mengolah dokumen berurutan"
+      - "Jenis indeks"
+      - "Replikasi"
+      - "Backup"
+    answer: 0
+    explanation: "Keluaran satu tahap menjadi masukan tahap berikutnya."
+  - question: "Tahap untuk menyaring dokumen?"
+    options:
+      - "`$match`"
+      - "`$group`"
+      - "`$sort`"
+      - "`$project`"
+    answer: 0
+    explanation: "Taruh sedini mungkin agar data yang diolah sedikit."
+  - question: "Di `$group`, field `_id` menentukan …"
+    options:
+      - "dasar pengelompokan"
+      - "urutan"
+      - "jumlah hasil"
+      - "nama koleksi"
+    answer: 0
+    explanation: "`_id: \"$kategori\"` mengelompokkan per kategori."
+  - question: "Cara menghitung jumlah dokumen per kelompok?"
+    options:
+      - "`{ $sum: 1 }`"
+      - "`{ $count: \"$_id\" }`"
+      - "`{ $add: 1 }`"
+      - "`{ $len: 1 }`"
+    answer: 0
+    explanation: "Setiap dokumen menambah 1."
+  - question: "`{ $sort: { total: -1 } }` mengurutkan …"
+    options:
+      - "naik"
+      - "turun"
+      - "acak"
+      - "tidak mengurutkan"
+    answer: 1
+    explanation: "`-1` menurun, `1` menaik."

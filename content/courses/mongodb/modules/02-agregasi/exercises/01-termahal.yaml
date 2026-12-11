@@ -1,0 +1,27 @@
+title: Dua termahal yang tersedia
+lesson: pipeline
+kind: mongo
+prompt: |
+  Lengkapi `pipeline`: hanya produk berstok, urutkan harga dari termahal, ambil dua.
+starter: |
+  const produk = koleksi([
+    { nama: "Kopi", kategori: "minuman", harga: 45000, stok: 12, tag: ["lokal"] },
+    { nama: "Teh", kategori: "minuman", harga: 18000, stok: 0, tag: [] },
+    { nama: "Keripik", kategori: "camilan", harga: 15000, stok: 30, tag: ["lokal", "baru"] },
+    { nama: "Dodol", kategori: "camilan", harga: 35000, stok: 5, tag: ["oleh-oleh"] },
+  ]);
+  const pipeline = [];
+check: |
+  console.log(produk.aggregate(pipeline).map((p) => p.nama));
+tests: |
+  ["Kopi","Dodol"]
+solution: |
+  const produk = koleksi([
+    { nama: "Kopi", kategori: "minuman", harga: 45000, stok: 12, tag: ["lokal"] },
+    { nama: "Teh", kategori: "minuman", harga: 18000, stok: 0, tag: [] },
+    { nama: "Keripik", kategori: "camilan", harga: 15000, stok: 30, tag: ["lokal", "baru"] },
+    { nama: "Dodol", kategori: "camilan", harga: 35000, stok: 5, tag: ["oleh-oleh"] },
+  ]);
+  const pipeline = [{ $match: { stok: { $gt: 0 } } }, { $sort: { harga: -1 } }, { $limit: 2 }];
+hints:
+  - "Tiga tahap: `$match`, `$sort`, `$limit`."

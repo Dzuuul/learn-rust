@@ -1,0 +1,15 @@
+title: Tiga kunjungan
+lesson: penghitung
+kind: redis
+prompt: |
+  Catat tiga kunjungan pada key `kunjungan` memakai perintah penghitung, lalu tambahkan lagi 10 sekaligus.
+check: |
+  GET kunjungan
+solution: |
+  INCR kunjungan
+  INCR kunjungan
+  INCR kunjungan
+  INCRBY kunjungan 10
+hints:
+  - "`INCR` menambah satu."
+  - "`INCRBY key 10` menambah sepuluh."

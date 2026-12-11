@@ -1,0 +1,43 @@
+title: List, hash, dan set
+summary: Struktur data untuk berbagai kebutuhan.
+quiz:
+  - question: "Struktur apa yang cocok untuk antrean pekerjaan?"
+    options:
+      - "List"
+      - "String"
+      - "Set"
+      - "Angka"
+    answer: 0
+    explanation: "`LPUSH` di satu ujung dan `RPOP` di ujung lain membentuk antrean."
+  - question: "Struktur apa yang cocok untuk menyimpan beberapa field satu user?"
+    options:
+      - "Hash"
+      - "List"
+      - "Set"
+      - "Sorted set"
+    answer: 0
+    explanation: "Setiap field bisa dibaca dan diubah sendiri."
+  - question: "Apa sifat set?"
+    options:
+      - "Anggotanya unik"
+      - "Terurut menurut waktu"
+      - "Boleh kembar"
+      - "Hanya angka"
+    answer: 0
+    explanation: "Menambah anggota yang sama tidak mengubah apa pun."
+  - question: "Apa hasil `LRANGE x 0 -1`?"
+    options:
+      - "Elemen terakhir saja"
+      - "Seluruh isi list"
+      - "Kosong"
+      - "Error"
+    answer: 1
+    explanation: "`-1` berarti elemen paling akhir."
+  - question: "Perintah mencari anggota yang ada di dua set sekaligus?"
+    options:
+      - "`SINTER`"
+      - "`SADD`"
+      - "`SCARD`"
+      - "`SREM`"
+    answer: 0
+    explanation: "Contoh: teman yang sama."

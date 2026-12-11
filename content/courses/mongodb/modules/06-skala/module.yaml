@@ -1,0 +1,7 @@
+title: Replikasi dan sharding
+summary: Tetap tersedia dan membesar.
+status: draft
+outline:
+  - "Replica set"
+  - "Shard key"
+  - "Balancing"

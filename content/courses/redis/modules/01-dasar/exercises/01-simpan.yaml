@@ -1,0 +1,13 @@
+title: Simpan profil
+lesson: string
+kind: redis
+prompt: |
+  Simpan `Ayu` di key `user:1:nama` dan `Bandung` di `user:1:kota`.
+check: |
+  GET user:1:nama
+  GET user:1:kota
+solution: |
+  SET user:1:nama Ayu
+  SET user:1:kota Bandung
+hints:
+  - "Format: `SET key nilai`."

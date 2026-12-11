@@ -1,0 +1,7 @@
+title: Konsistensi
+summary: Transaksi dan write concern.
+status: draft
+outline:
+  - "Transaksi multi-dokumen"
+  - "Write concern"
+  - "Read concern"

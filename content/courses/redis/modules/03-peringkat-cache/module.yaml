@@ -1,0 +1,43 @@
+title: Peringkat dan cache
+summary: Sorted set dan pola cache yang umum.
+quiz:
+  - question: "Apa yang membedakan sorted set dari set?"
+    options:
+      - "Setiap anggota punya skor untuk urutan"
+      - "Boleh kembar"
+      - "Hanya satu anggota"
+      - "Tidak bisa diubah"
+    answer: 0
+    explanation: "Redis menjaga urutan menurut skor."
+  - question: "Perintah mengambil 3 skor tertinggi?"
+    options:
+      - "`ZRANGE papan 0 2 REV`"
+      - "`ZRANGE papan 0 3`"
+      - "`SMEMBERS papan`"
+      - "`LRANGE papan 0 2`"
+    answer: 0
+    explanation: "`REV` membalik urutan; indeks 0 sampai 2 adalah tiga item."
+  - question: "Dalam pola cache-aside, apa yang dilakukan saat data tidak ada di cache?"
+    options:
+      - "Mengembalikan error"
+      - "Mengambil dari database lalu menyimpannya di cache"
+      - "Menunggu"
+      - "Menghapus database"
+    answer: 1
+    explanation: "Permintaan berikutnya dilayani dari cache."
+  - question: "Setelah data di database berubah, cache-nya sebaiknya …"
+    options:
+      - "dibiarkan selamanya"
+      - "dihapus atau diperbarui"
+      - "digandakan"
+      - "dipindah ke list"
+    answer: 1
+    explanation: "Kalau tidak, pengguna melihat data basi."
+  - question: "Kenapa key cache diberi TTL?"
+    options:
+      - "Agar data basi tidak bertahan selamanya dan memori terkendali"
+      - "Agar lebih cepat dibaca"
+      - "Agar terenkripsi"
+      - "Wajib oleh Redis"
+    answer: 0
+    explanation: "TTL adalah jaring pengaman bila invalidasi terlewat."

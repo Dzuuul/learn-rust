@@ -1,0 +1,20 @@
+---
+title: SET dan GET
+description: Perintah paling dasar.
+duration: 8
+---
+
+## Menyimpan dan membaca
+
+```text
+> SET sapaan "halo dunia"
+OK
+> GET sapaan
+"halo dunia"
+> DEL sapaan
+(integer) 1
+```
+
+## Penamaan key
+
+Pakai pola bertingkat agar mudah dikenali: `user:42:nama`, `produk:7:stok`.

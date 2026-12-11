@@ -1,0 +1,31 @@
+title: Nama dan harga saja
+lesson: projection
+kind: mongo
+prompt: |
+  Isi `projection` agar hasilnya hanya berisi `nama` dan `harga`.
+starter: |
+  const produk = koleksi([
+    { nama: "Kopi", kategori: "minuman", harga: 45000, stok: 12, tag: ["lokal"] },
+    { nama: "Teh", kategori: "minuman", harga: 18000, stok: 0, tag: [] },
+    { nama: "Keripik", kategori: "camilan", harga: 15000, stok: 30, tag: ["lokal", "baru"] },
+    { nama: "Dodol", kategori: "camilan", harga: 35000, stok: 5, tag: ["oleh-oleh"] },
+  ]);
+  const projection = {};
+check: |
+  // Urutan field tidak ikut dinilai.
+  for (const dokumen of produk.find({ kategori: "minuman" }, projection)) {
+    console.log(Object.keys(dokumen).sort().map((k) => k + "=" + dokumen[k]).join(" "));
+  }
+tests: |
+  harga=45000 nama=Kopi
+  harga=18000 nama=Teh
+solution: |
+  const produk = koleksi([
+    { nama: "Kopi", kategori: "minuman", harga: 45000, stok: 12, tag: ["lokal"] },
+    { nama: "Teh", kategori: "minuman", harga: 18000, stok: 0, tag: [] },
+    { nama: "Keripik", kategori: "camilan", harga: 15000, stok: 30, tag: ["lokal", "baru"] },
+    { nama: "Dodol", kategori: "camilan", harga: 35000, stok: 5, tag: ["oleh-oleh"] },
+  ]);
+  const projection = { nama: 1, harga: 1 };
+hints:
+  - "Beri nilai `1` pada field yang diinginkan."

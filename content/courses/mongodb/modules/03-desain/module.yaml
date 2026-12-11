@@ -1,0 +1,43 @@
+title: Mengubah data dan merancang dokumen
+summary: Update, skema, dan indeks.
+quiz:
+  - question: "Operator update untuk menambah angka secara atomik?"
+    options:
+      - "`$inc`"
+      - "`$set`"
+      - "`$push`"
+      - "`$unset`"
+    answer: 0
+    explanation: "`$set` mengganti nilai, `$inc` menambah."
+  - question: "Operator untuk menambah elemen ke array?"
+    options:
+      - "`$push`"
+      - "`$inc`"
+      - "`$match`"
+      - "`$sum`"
+    answer: 0
+    explanation: "`$addToSet` bila tidak boleh kembar."
+  - question: "Kapan data sebaiknya disematkan (embed)?"
+    options:
+      - "Bila selalu dibaca bersama dan ukurannya terbatas"
+      - "Bila tumbuh tanpa batas"
+      - "Bila dipakai banyak dokumen lain"
+      - "Tidak pernah"
+    answer: 0
+    explanation: "Array yang terus membesar adalah tanda perlu dipisah."
+  - question: "Batas ukuran satu dokumen MongoDB?"
+    options:
+      - "16 MB"
+      - "1 KB"
+      - "1 GB"
+      - "Tanpa batas"
+    answer: 0
+    explanation: "Alasan lain untuk tidak membiarkan array tumbuh terus."
+  - question: "Apa yang terjadi tanpa indeks pada query filter?"
+    options:
+      - "Seluruh koleksi diperiksa"
+      - "Query ditolak"
+      - "Hasil salah"
+      - "Data terhapus"
+    answer: 0
+    explanation: "Disebut collection scan."

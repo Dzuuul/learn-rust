@@ -1,0 +1,15 @@
+title: Profil dalam hash
+lesson: hash
+kind: redis
+prompt: |
+  Simpan hash `user:7` dengan `nama` = `Bima` dan `kota` = `Medan`, lalu tambah field `poin` sebanyak 25.
+check: |
+  HGET user:7 nama
+  HGET user:7 kota
+  HGET user:7 poin
+solution: |
+  HSET user:7 nama Bima kota Medan
+  HINCRBY user:7 poin 25
+hints:
+  - "`HSET key field nilai field nilai`"
+  - "`HINCRBY key field jumlah`"

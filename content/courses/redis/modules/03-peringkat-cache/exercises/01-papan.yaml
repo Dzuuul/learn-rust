@@ -1,0 +1,13 @@
+title: Papan peringkat
+lesson: sorted-set
+kind: redis
+prompt: |
+  Isi sorted set `papan`: `ayu` 70, `bima` 40, `citra` 90. Lalu `bima` mendapat tambahan 60 poin.
+check: |
+  ZRANGE papan 0 2 REV WITHSCORES
+solution: |
+  ZADD papan 70 ayu 40 bima 90 citra
+  ZINCRBY papan 60 bima
+hints:
+  - "`ZADD key skor anggota ...`"
+  - "`ZINCRBY key jumlah anggota`"

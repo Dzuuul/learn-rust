@@ -1,0 +1,16 @@
+---
+title: Hash
+description: Satu key, banyak field.
+duration: 8
+---
+
+## HSET dan HGET
+
+```text
+> HSET user:1 nama Ayu kota Bandung
+(integer) 2
+> HGET user:1 kota
+"Bandung"
+> HINCRBY user:1 poin 5
+(integer) 5
+```

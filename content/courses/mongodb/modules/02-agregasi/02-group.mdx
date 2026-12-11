@@ -1,0 +1,16 @@
+---
+title: $group
+description: Meringkas per kelompok.
+duration: 12
+---
+
+## Mengelompokkan
+
+```js
+db.produk.aggregate([
+  { $group: { _id: "$kategori", jumlah: { $sum: 1 }, rata: { $avg: "$harga" } } },
+  { $sort: { _id: 1 } },
+]);
+```
+
+`"$harga"` (dengan tanda dolar di dalam kutip) berarti nilai field `harga`.

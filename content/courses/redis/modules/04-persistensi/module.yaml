@@ -1,0 +1,7 @@
+title: Persistensi
+summary: Bertahan setelah restart.
+status: draft
+outline:
+  - "RDB"
+  - "AOF"
+  - "Memilih keduanya"

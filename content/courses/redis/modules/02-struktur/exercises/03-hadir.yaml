@@ -1,0 +1,13 @@
+title: Daftar hadir unik
+lesson: set
+kind: redis
+prompt: |
+  `ayu`, `bima`, dan `ayu` lagi hadir di set `hadir:senin`. Lalu `bima` membatalkan kehadirannya.
+check: |
+  SMEMBERS hadir:senin
+  SCARD hadir:senin
+solution: |
+  SADD hadir:senin ayu bima ayu
+  SREM hadir:senin bima
+hints:
+  - "`SADD` menambah, `SREM` menghapus."

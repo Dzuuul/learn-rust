@@ -1,0 +1,15 @@
+---
+title: Mengubah dokumen
+description: $set, $inc, $push.
+duration: 10
+---
+
+## Operator update
+
+```js
+db.produk.updateOne({ nama: "Kopi" }, { $inc: { stok: -1 } });
+db.produk.updateOne({ nama: "Kopi" }, { $set: { harga: 47000 } });
+db.produk.updateOne({ nama: "Kopi" }, { $push: { tag: "laris" } });
+```
+
+Tanpa operator seperti `$set`, kamu berisiko mengganti seluruh dokumen.

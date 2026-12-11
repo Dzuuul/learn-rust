@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 /**
  * Penanda kursus berbentuk stiker bundar. Logo teknologi dipakai apa adanya (tidak diwarnai
  * ulang atau dianimasikan) di atas dasar terang, supaya tetap terbaca di mode gelap.
- * Kursus tanpa logo memakai huruf depannya.
+ * Berkas logo ada di public/brand (Devicon, MIT; ikon topik bergaya Lucide). Logo tetap milik
+ * pemilik mereknya. Kursus tanpa logo memakai huruf depannya.
  */
 export function CourseMark({
   title,

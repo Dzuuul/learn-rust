@@ -1,0 +1,31 @@
+title: Stok per kategori
+lesson: group
+kind: mongo
+prompt: |
+  Buat `pipeline` yang menghasilkan `_id` (kategori) dan `total` stok, diurutkan dari total terbesar.
+starter: |
+  const produk = koleksi([
+    { nama: "Kopi", kategori: "minuman", harga: 45000, stok: 12, tag: ["lokal"] },
+    { nama: "Teh", kategori: "minuman", harga: 18000, stok: 0, tag: [] },
+    { nama: "Keripik", kategori: "camilan", harga: 15000, stok: 30, tag: ["lokal", "baru"] },
+    { nama: "Dodol", kategori: "camilan", harga: 35000, stok: 5, tag: ["oleh-oleh"] },
+  ]);
+  const pipeline = [];
+check: |
+  console.log(produk.aggregate(pipeline));
+tests: |
+  [{"_id":"camilan","total":35},{"_id":"minuman","total":12}]
+solution: |
+  const produk = koleksi([
+    { nama: "Kopi", kategori: "minuman", harga: 45000, stok: 12, tag: ["lokal"] },
+    { nama: "Teh", kategori: "minuman", harga: 18000, stok: 0, tag: [] },
+    { nama: "Keripik", kategori: "camilan", harga: 15000, stok: 30, tag: ["lokal", "baru"] },
+    { nama: "Dodol", kategori: "camilan", harga: 35000, stok: 5, tag: ["oleh-oleh"] },
+  ]);
+  const pipeline = [
+    { $group: { _id: "$kategori", total: { $sum: "$stok" } } },
+    { $sort: { total: -1 } },
+  ];
+hints:
+  - "`$group` dengan `_id: \"$kategori\"`."
+  - "`total: { $sum: \"$stok\" }`"

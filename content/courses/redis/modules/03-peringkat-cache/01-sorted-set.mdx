@@ -1,0 +1,19 @@
+---
+title: Sorted set
+description: Papan peringkat.
+duration: 10
+---
+
+## Anggota dengan skor
+
+```text
+> ZADD papan 120 ayu 90 bima
+(integer) 2
+> ZINCRBY papan 50 bima
+"140"
+> ZRANGE papan 0 -1 REV WITHSCORES
+1) "bima"
+2) "140"
+3) "ayu"
+4) "120"
+```

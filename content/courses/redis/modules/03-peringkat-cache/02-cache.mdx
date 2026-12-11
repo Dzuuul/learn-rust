@@ -1,0 +1,22 @@
+---
+title: Pola cache-aside
+description: Baca cache dulu, database kemudian.
+duration: 12
+---
+
+## Alurnya
+
+<Visual id="redis-cache" />
+
+```text
+GET produk:7              → (nil), ambil dari database
+SET produk:7 "{...}" EX 300
+```
+
+Saat produk 7 diubah:
+
+```text
+DEL produk:7
+```
+
+Permintaan berikutnya mengisi ulang cache dengan data baru.

@@ -1,0 +1,43 @@
+title: Dokumen dan query
+summary: Mencari dokumen dengan filter.
+quiz:
+  - question: "Apa padanan 'tabel' di MongoDB?"
+    options:
+      - "Koleksi"
+      - "Dokumen"
+      - "Field"
+      - "Indeks"
+    answer: 0
+    explanation: "Koleksi berisi dokumen."
+  - question: "Apa arti filter `{ harga: { $lt: 20000 } }`?"
+    options:
+      - "harga lebih dari 20000"
+      - "harga kurang dari 20000"
+      - "harga sama dengan 20000"
+      - "harga tidak ada"
+    answer: 1
+    explanation: "`$lt` berarti less than."
+  - question: "Beberapa kondisi dalam satu objek filter digabung sebagai …"
+    options:
+      - "OR"
+      - "AND"
+      - "NOT"
+      - "XOR"
+    answer: 1
+    explanation: "Untuk OR gunakan `$or`."
+  - question: "Apa hasil filter `{ tag: \"lokal\" }` pada field array?"
+    options:
+      - "Hanya array yang persis `[\"lokal\"]`"
+      - "Dokumen yang arraynya mengandung `\"lokal\"`"
+      - "Error"
+      - "Tidak ada"
+    answer: 1
+    explanation: "Kecocokan pada elemen array otomatis."
+  - question: "Apa fungsi projection `{ nama: 1, _id: 0 }`?"
+    options:
+      - "Hanya menampilkan `nama`"
+      - "Mengurutkan nama"
+      - "Menghapus field"
+      - "Menyaring nama"
+    answer: 0
+    explanation: "Projection memilih field yang dikembalikan."

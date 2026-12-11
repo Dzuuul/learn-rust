@@ -1,0 +1,14 @@
+title: Sesi satu menit
+lesson: ttl
+kind: redis
+prompt: |
+  Simpan nilai `42` di `sesi:abc` yang kedaluwarsa dalam 60 detik.
+check: |
+  GET sesi:abc
+  TTL sesi:abc
+  @tunggu 61
+  GET sesi:abc
+solution: |
+  SET sesi:abc 42 EX 60
+hints:
+  - "Tambahkan opsi `EX detik` pada `SET`."

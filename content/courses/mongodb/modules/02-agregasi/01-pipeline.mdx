@@ -1,0 +1,17 @@
+---
+title: Tahapan pipeline
+description: $match, $sort, $limit.
+duration: 10
+---
+
+## Berurutan
+
+```js
+db.produk.aggregate([
+  { $match: { stok: { $gt: 0 } } },
+  { $sort: { harga: -1 } },
+  { $limit: 2 },
+]);
+```
+
+<Visual id="mongo-pipeline" />

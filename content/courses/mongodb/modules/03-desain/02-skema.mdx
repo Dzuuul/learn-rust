@@ -1,0 +1,27 @@
+---
+title: Sematkan atau rujuk
+description: Merancang berdasarkan cara data dibaca.
+duration: 12
+---
+
+## Disematkan
+
+```js
+{ _id: 1, pelanggan: "Ayu", item: [{ nama: "Kopi", jumlah: 2 }] }
+```
+
+Satu kali baca mendapat seluruh pesanan.
+
+## Dirujuk
+
+```js
+{ _id: 9, produkId: 7, teks: "Enak!" }
+```
+
+Ulasan bisa tumbuh tanpa batas, jadi disimpan di koleksi sendiri dan menunjuk produknya.
+
+## Indeks
+
+```js
+db.ulasan.createIndex({ produkId: 1 });
+```

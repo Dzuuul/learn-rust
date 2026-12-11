@@ -1,0 +1,25 @@
+title: Pesanan dengan item
+lesson: skema
+kind: mongo
+prompt: |
+  Susun `pesanan` sebagai **satu dokumen**: `pelanggan` bernilai `Ayu`, `item` array berisi Kopi (jumlah 2, harga 45000) dan Teh (jumlah 1, harga 18000), serta `total` yang benar.
+starter: |
+  const pesanan = {};
+check: |
+  console.log(koleksi([pesanan]).find({ "item.nama": "Teh" }, { pelanggan: 1, total: 1 }));
+  console.log(pesanan.item?.map((i) => i.nama + " x" + i.jumlah));
+tests: |
+  [{"pelanggan":"Ayu","total":108000}]
+  ["Kopi x2","Teh x1"]
+solution: |
+  const pesanan = {
+    pelanggan: "Ayu",
+    item: [
+      { nama: "Kopi", jumlah: 2, harga: 45000 },
+      { nama: "Teh", jumlah: 1, harga: 18000 },
+    ],
+    total: 108000,
+  };
+hints:
+  - "`item` adalah array objek."
+  - "2 × 45000 + 18000."

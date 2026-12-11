@@ -162,6 +162,17 @@ Latihan dengan `kind: react` memakai worker yang sama: JSX diterjemahkan (tanpa 
 `check` memanggil `render(<Komponen />)` dan `tests` berisi markup yang diharapkan. Komponen bernama
 `App` mendapat pratinjau interaktif di halaman.
 
+### Latihan Redis dan MongoDB
+
+`kind: redis` memakai simulator di `src/features/redis-sim` (dipakai browser dan server); jawaban
+dinilai dari balasan perintah `check` dibandingkan dengan milik `solution`. `kind: mongo` memakai
+worker TypeScript dengan `koleksi(data)` di atas `mingo`.
+
+### Logo kursus
+
+Isi `logo:` di `course.mdx` dengan berkas SVG di `public/brand`. Logo teknologi berasal dari Devicon
+(MIT); hanya viewBox-nya yang diperlebar.
+
 ## Skor, rank, dan papan peringkat
 
 XP tidak disimpan: selalu dihitung ulang dari progres (`lesson_progress`, `exercise_submissions`,

@@ -1,0 +1,15 @@
+title: Buang cache basi
+lesson: cache
+kind: redis
+prompt: |
+  Harga produk 7 baru saja berubah. Hapus cache lamanya, lalu simpan harga baru `50000` dengan umur 300 detik.
+starter: |
+  SET produk:7 45000
+check: |
+  GET produk:7
+  TTL produk:7
+solution: |
+  DEL produk:7
+  SET produk:7 50000 EX 300
+hints:
+  - "`DEL` lalu `SET ... EX 300`."

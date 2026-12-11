@@ -1,0 +1,43 @@
+title: String dan kedaluwarsa
+summary: Menyimpan, menghitung, dan memberi batas umur.
+quiz:
+  - question: "Di mana Redis menyimpan data utamanya?"
+    options:
+      - "Di memori"
+      - "Hanya di disk"
+      - "Di browser"
+      - "Di CDN"
+    answer: 0
+    explanation: "Karena itu sangat cepat, dan kapasitasnya dibatasi RAM."
+  - question: "Apa balasan `GET` untuk key yang tidak ada?"
+    options:
+      - "`0`"
+      - "`(nil)`"
+      - "Error"
+      - "String kosong"
+    answer: 1
+    explanation: "`(nil)` berarti tidak ada nilai."
+  - question: "Kenapa `INCR` lebih baik daripada `GET`, tambah, lalu `SET`?"
+    options:
+      - "Lebih panjang"
+      - "Atomik: dua klien tidak saling menimpa"
+      - "Membuat backup"
+      - "Tidak ada bedanya"
+    answer: 1
+    explanation: "Satu perintah Redis dijalankan utuh tanpa disela."
+  - question: "Apa arti `TTL` bernilai `-1`?"
+    options:
+      - "Key tidak ada"
+      - "Key ada tanpa batas umur"
+      - "Kedaluwarsa 1 detik lagi"
+      - "Error"
+    answer: 1
+    explanation: "`-2` berarti key tidak ada."
+  - question: "`SET kunci nilai NX` akan …"
+    options:
+      - "selalu menimpa"
+      - "hanya menyimpan bila key belum ada"
+      - "menghapus key"
+      - "menyimpan tanpa nilai"
+    answer: 1
+    explanation: "Berguna untuk kunci sederhana atau mencegah pemrosesan ganda."

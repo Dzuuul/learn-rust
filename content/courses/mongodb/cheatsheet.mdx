@@ -1,0 +1,16 @@
+---
+title: Cheatsheet MongoDB
+description: Query, pipeline, dan update.
+---
+
+```js
+db.c.find({ a: 1, b: { $gt: 5 } }, { a: 1, _id: 0 });
+db.c.find({ $or: [{ a: 1 }, { tag: "x" }] });
+db.c.aggregate([
+  { $match: {} },
+  { $group: { _id: "$k", n: { $sum: 1 } } },
+  { $sort: { n: -1 } },
+]);
+db.c.updateOne(filter, { $set: {}, $inc: {}, $push: {} });
+db.c.createIndex({ a: 1 });
+```

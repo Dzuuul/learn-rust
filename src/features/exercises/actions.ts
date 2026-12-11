@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { exerciseSubmissions } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/session";
 import { type Exercise, getExercise } from "@/features/curriculum/content";
+import { gradeRedis } from "@/features/redis-sim/grade";
 import { gradeGit } from "@/features/git-sim/grade";
 import { commandLines, MAX_COMMANDS } from "@/features/git-sim/repo";
 import { recordActivity } from "@/features/progress/record-activity";
@@ -46,14 +47,14 @@ function toReport(tests: ExerciseCheck["tests"]): ExerciseCheck {
 }
 
 /**
- * SQL, TypeScript, dan React dijalankan di browser pelajar (VPS tidak menjalankan kode mereka). Server
+ * SQL, TypeScript, React, dan MongoDB dijalankan di browser pelajar (VPS tidak menjalankan kode mereka). Server
  * hanya membandingkan hasilnya dengan hasil yang diharapkan, yang tidak pernah dikirim ke browser.
  */
 function checkBrowserRun(exercise: Exercise, payload: string): ExerciseCheck | null {
   try {
     const data: unknown = JSON.parse(payload);
     return toReport(
-      exercise.kind === "ts" || exercise.kind === "react"
+      exercise.kind !== "sql"
         ? gradeTs(exercise.tests, tsSubmissionSchema.parse(data))
         : gradeSql(exercise.tests, submissionSchema.parse(data)),
     );
@@ -82,6 +83,9 @@ export async function checkExercise(
     // Perintah git dijalankan ulang di simulator, lalu keadaan akhirnya dibandingkan.
     if (exercise.kind === "git") {
       report = toReport(gradeGit(exercise.starter, exercise.solution, parsed.data));
+    } else if (exercise.kind === "redis") {
+      const { starter, check, solution } = exercise;
+      report = toReport(gradeRedis(starter, check, solution, parsed.data));
     } else if (exercise.kind !== "rust") {
       report = checkBrowserRun(exercise, parsed.data);
     } else {

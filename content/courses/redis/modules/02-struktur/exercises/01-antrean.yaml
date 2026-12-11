@@ -1,0 +1,16 @@
+title: Antrean email
+lesson: list
+kind: redis
+prompt: |
+  Masukkan `a@x.id`, lalu `b@x.id`, lalu `c@x.id` ke list `email` dari **kiri**. Kemudian ambil satu dari **kanan** untuk diproses.
+check: |
+  LRANGE email 0 -1
+  LLEN email
+solution: |
+  LPUSH email a@x.id
+  LPUSH email b@x.id
+  LPUSH email c@x.id
+  RPOP email
+hints:
+  - "`LPUSH` memasukkan dari kiri."
+  - "`RPOP` mengambil dari kanan."

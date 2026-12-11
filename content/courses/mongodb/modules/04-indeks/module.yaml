@@ -1,0 +1,7 @@
+title: Indeks dan kinerja
+summary: Membaca rencana query.
+status: draft
+outline:
+  - "Indeks komposit"
+  - "explain"
+  - "Aturan ESR"

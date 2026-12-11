@@ -1,0 +1,21 @@
+---
+title: find dan filter
+description: Kesamaan dan perbandingan.
+duration: 10
+---
+
+## Dokumen
+
+```js
+{ nama: "Kopi", harga: 45000, tag: ["lokal"], pemasok: { kota: "Takengon" } }
+```
+
+## Mencari
+
+```js
+db.produk.find({ kategori: "minuman" });
+db.produk.find({ harga: { $gte: 30000 } });
+db.produk.find({ kategori: "camilan", stok: { $gt: 0 } });
+```
+
+Operator: `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`.

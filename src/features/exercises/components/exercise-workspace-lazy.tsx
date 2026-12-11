@@ -25,7 +25,12 @@ const Ts = dynamic(() => import("./ts-workspace").then((m) => m.TsWorkspace), {
   loading,
 });
 
-const WORKSPACES = { rust: Rust, git: Git, sql: Sql, ts: Ts, react: Ts };
+const Redis = dynamic(() => import("./redis-workspace").then((m) => m.RedisWorkspace), {
+  ssr: false,
+  loading,
+});
+
+const WORKSPACES = { rust: Rust, git: Git, sql: Sql, ts: Ts, react: Ts, mongo: Ts, redis: Redis };
 
 export function ExerciseWorkspaceLazy({ exercise }: { exercise: PublicExercise }) {
   const Workspace = WORKSPACES[exercise.kind];

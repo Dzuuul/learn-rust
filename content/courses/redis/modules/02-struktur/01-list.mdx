@@ -1,0 +1,20 @@
+---
+title: List
+description: Daftar berurutan dan antrean.
+duration: 10
+---
+
+## Dua ujung
+
+```text
+> LPUSH antrean tugas1
+(integer) 1
+> LPUSH antrean tugas2
+(integer) 2
+> RPOP antrean
+"tugas1"
+```
+
+Masuk dari kiri, keluar dari kanan: yang pertama datang diproses pertama.
+
+`LTRIM key 0 9` hanya menyisakan 10 elemen pertama, berguna untuk daftar "terbaru".

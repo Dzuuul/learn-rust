@@ -1,10 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { compile, execute, transpileJsx, type Compiled } from "./compile";
+import { mongoScope } from "./mongo-scope";
 import { reactScope } from "./react-scope";
 
 export type TsRequest = {
   id: number;
-  mode: "ts" | "react";
+  mode: "ts" | "react" | "mongo";
   libUrl: string;
   code: string;
   check: string;
@@ -38,10 +39,11 @@ async function run({ diagnostics, js }: Compiled, scope?: Record<string, unknown
 self.onmessage = async (event: MessageEvent<TsRequest>) => {
   const { id, mode, libUrl, code, check } = event.data;
   try {
-    if (mode === "react") {
-      const scope = { ...reactScope, render: renderToStaticMarkup };
+    if (mode !== "ts") {
+      const react = mode === "react";
+      const scope = react ? { ...reactScope, render: renderToStaticMarkup } : mongoScope;
       const result = await run(transpileJsx(`${code}\n${check}`), scope);
-      const previewJs = result.diagnostics.length ? null : transpileJsx(code).js;
+      const previewJs = react && !result.diagnostics.length ? transpileJsx(code).js : null;
       self.postMessage({ id, ok: true, ...result, previewJs } satisfies TsResponse);
     } else {
       libs ??= loadLibs(libUrl);

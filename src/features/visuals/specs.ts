@@ -479,4 +479,35 @@ export const VISUALS: Record<string, VisualSpec> = {
       { when: "WHERE dibuat = '2026-01-01'", then: "kurang terbantu", tone: "warn" },
     ],
   },
+  "redis-ttl": {
+    kind: "chain",
+    title: "Umur sebuah key",
+    caption: "Setelah waktunya habis, key diperlakukan tidak ada.",
+    steps: [
+      { label: "SET sesi EX 60", tone: "active" },
+      { label: "TTL: 60 … 1", tone: "own" },
+      { label: "GET: (nil)", tone: "idle" },
+    ],
+  },
+  "redis-cache": {
+    kind: "branch",
+    title: "Cache-aside",
+    caption: "Database hanya ditanya saat cache kosong.",
+    input: "GET produk:7",
+    arms: [
+      { when: "ada", then: "langsung balas", tone: "own" },
+      { when: "(nil)", then: "baca database, SET dengan EX, lalu balas", tone: "borrow" },
+    ],
+  },
+  "mongo-pipeline": {
+    kind: "chain",
+    title: "Dokumen mengalir lewat tahapan",
+    caption: "Setiap tahap menerima keluaran tahap sebelumnya.",
+    steps: [
+      { label: "Koleksi", tone: "idle" },
+      { label: "$match", tone: "borrow" },
+      { label: "$sort", tone: "active" },
+      { label: "$limit", tone: "own" },
+    ],
+  },
 };

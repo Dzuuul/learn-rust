@@ -1,0 +1,13 @@
+---
+title: Cheatsheet Redis
+description: Perintah per struktur data.
+---
+
+```text
+SET k v [EX s] [NX]   GET k   DEL k   EXPIRE k s   TTL k
+INCR k   INCRBY k n   DECR k
+LPUSH/RPUSH k v...    LPOP/RPOP k   LRANGE k 0 -1   LTRIM k 0 9
+HSET k f v...         HGET k f      HGETALL k       HINCRBY k f n
+SADD/SREM k m...      SMEMBERS k    SISMEMBER k m   SINTER a b
+ZADD k skor m...      ZINCRBY k n m ZRANGE k 0 -1 [REV] [WITHSCORES]
+```

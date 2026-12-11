@@ -1,0 +1,16 @@
+---
+title: Penghitung
+description: INCR yang aman dari balapan.
+duration: 8
+---
+
+## INCR
+
+```text
+> INCR halaman:beranda:dilihat
+(integer) 1
+> INCRBY halaman:beranda:dilihat 10
+(integer) 11
+```
+
+Perintah ini atomik. Seribu klien yang menambah bersamaan tetap menghasilkan hitungan yang tepat.

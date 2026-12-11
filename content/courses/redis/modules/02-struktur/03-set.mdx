@@ -1,0 +1,16 @@
+---
+title: Set
+description: Kumpulan anggota unik.
+duration: 8
+---
+
+## Anggota unik
+
+```text
+> SADD tag:artikel:1 rust web rust
+(integer) 2
+> SISMEMBER tag:artikel:1 web
+(integer) 1
+```
+
+`SINTER a b` mengembalikan anggota yang ada di keduanya.

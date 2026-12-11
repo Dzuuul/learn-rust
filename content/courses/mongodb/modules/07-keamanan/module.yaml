@@ -1,0 +1,7 @@
+title: Keamanan
+summary: Melindungi data.
+status: draft
+outline:
+  - "Autentikasi"
+  - "Peran"
+  - "Injeksi operator"

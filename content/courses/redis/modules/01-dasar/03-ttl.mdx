@@ -1,0 +1,18 @@
+---
+title: Kedaluwarsa
+description: Data yang hilang dengan sendirinya.
+duration: 10
+---
+
+## EXPIRE dan EX
+
+```text
+> SET sesi:abc 42 EX 3600
+OK
+> TTL sesi:abc
+(integer) 3600
+```
+
+<Visual id="redis-ttl" />
+
+Beri batas umur pada semua data cache. Tanpa itu, memori terus terisi.

@@ -1,0 +1,18 @@
+---
+title: $or dan array
+description: Kondisi alternatif dan isi array.
+duration: 10
+---
+
+## $or
+
+```js
+db.produk.find({ $or: [{ stok: 0 }, { harga: { $gt: 40000 } }] });
+```
+
+## Array dan field bertingkat
+
+```js
+db.produk.find({ tag: "lokal" });
+db.produk.find({ "pemasok.kota": "Takengon" });
+```

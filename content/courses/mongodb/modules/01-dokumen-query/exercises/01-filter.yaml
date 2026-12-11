@@ -1,0 +1,28 @@
+title: Camilan yang tersedia
+lesson: find
+kind: mongo
+prompt: |
+  Isi `filter` agar menemukan produk berkategori `camilan` dengan harga di atas 20000.
+starter: |
+  const produk = koleksi([
+    { nama: "Kopi", kategori: "minuman", harga: 45000, stok: 12, tag: ["lokal"] },
+    { nama: "Teh", kategori: "minuman", harga: 18000, stok: 0, tag: [] },
+    { nama: "Keripik", kategori: "camilan", harga: 15000, stok: 30, tag: ["lokal", "baru"] },
+    { nama: "Dodol", kategori: "camilan", harga: 35000, stok: 5, tag: ["oleh-oleh"] },
+  ]);
+  const filter = {};
+check: |
+  console.log(produk.find(filter).map((p) => p.nama));
+tests: |
+  ["Dodol"]
+solution: |
+  const produk = koleksi([
+    { nama: "Kopi", kategori: "minuman", harga: 45000, stok: 12, tag: ["lokal"] },
+    { nama: "Teh", kategori: "minuman", harga: 18000, stok: 0, tag: [] },
+    { nama: "Keripik", kategori: "camilan", harga: 15000, stok: 30, tag: ["lokal", "baru"] },
+    { nama: "Dodol", kategori: "camilan", harga: 35000, stok: 5, tag: ["oleh-oleh"] },
+  ]);
+  const filter = { kategori: "camilan", harga: { $gt: 20000 } };
+hints:
+  - "Dua kondisi dalam satu objek."
+  - "`{ $gt: 20000 }`"

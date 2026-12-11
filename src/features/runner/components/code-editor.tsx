@@ -65,7 +65,7 @@ export type CodeEditorProps = {
   label: string;
   minHeight?: string;
   height?: string;
-  language?: "rust" | "sql" | "ts" | "tsx";
+  language?: "rust" | "sql" | "ts" | "tsx" | "text";
 };
 
 const languages = {
@@ -73,6 +73,7 @@ const languages = {
   sql: sql({ dialect: PostgreSQL }),
   ts: javascript({ typescript: true }),
   tsx: javascript({ typescript: true, jsx: true }),
+  text: [],
 };
 
 const baseExtensions = [

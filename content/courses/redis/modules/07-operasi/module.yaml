@@ -1,0 +1,7 @@
+title: Operasional
+summary: Menjalankan Redis dengan aman.
+status: draft
+outline:
+  - "Memori dan eviction"
+  - "Keamanan"
+  - "Replikasi"
