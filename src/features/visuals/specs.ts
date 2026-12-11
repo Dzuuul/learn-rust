@@ -552,4 +552,153 @@ export const VISUALS: Record<string, VisualSpec> = {
       { when: "test", then: "pengirim tiruan", tone: "borrow" },
     ],
   },
+  "rust-kompilasi": {
+    kind: "chain",
+    title: "Dari kode ke program",
+    caption: "Kesalahan tertahan di kompilator, sebelum program sempat dijalankan.",
+    steps: [
+      { label: "main.rs", tone: "idle" },
+      { label: "kompilator memeriksa", tone: "borrow" },
+      { label: "binary", tone: "own" },
+      { label: "dijalankan", tone: "active" },
+    ],
+  },
+  "rust-cargo": {
+    kind: "chain",
+    title: "Alur kerja dengan Cargo",
+    caption: "check paling cepat karena tidak menghasilkan binary.",
+    steps: [
+      { label: "cargo new", tone: "idle" },
+      { label: "cargo check", tone: "borrow" },
+      { label: "cargo run", tone: "active" },
+      { label: "cargo build --release", tone: "own" },
+    ],
+  },
+  "rust-shadowing": {
+    kind: "chain",
+    title: "Shadowing membuat variabel baru",
+    caption: "Nama sama, variabel berbeda; tipenya boleh berubah.",
+    steps: [
+      { label: 'let x = "  7 "', tone: "idle" },
+      { label: "let x = x.trim()", tone: "borrow" },
+      { label: "let x: u32 = x.parse()", tone: "own" },
+    ],
+  },
+  "rust-loop": {
+    kind: "branch",
+    title: "Memilih perulangan",
+    caption: "Gunakan for bila yang diulang adalah isi koleksi atau rentang.",
+    input: "Apa yang kamu tahu?",
+    arms: [
+      { when: "isi koleksi atau rentang", then: "for", tone: "own" },
+      { when: "syarat berhenti", then: "while", tone: "borrow" },
+      { when: "berhenti dari dalam", then: "loop dan break", tone: "active" },
+    ],
+  },
+  "rust-self": {
+    kind: "branch",
+    title: "Tiga bentuk self",
+    caption: "Pilih yang paling sedikit meminta hak.",
+    input: "method dipanggil",
+    arms: [
+      { when: "&self", then: "hanya membaca", tone: "own" },
+      { when: "&mut self", then: "mengubah nilai", tone: "borrow" },
+      { when: "self", then: "mengambil ownership", tone: "warn" },
+    ],
+  },
+  "rust-visibilitas": {
+    kind: "branch",
+    title: "Siapa yang boleh memanggil",
+    caption: "Semua item privat sampai diberi pub.",
+    input: "dari luar modul toko",
+    arms: [
+      { when: "pub fn", then: "boleh", tone: "own" },
+      { when: "fn tanpa pub", then: "ditolak kompilator", tone: "error" },
+      { when: "pub struct, field privat", then: "tipenya terlihat, fieldnya tidak", tone: "warn" },
+    ],
+  },
+  "rust-vector-get": {
+    kind: "branch",
+    title: "Indeks atau get",
+    caption: "get memaksa kasus di luar batas ditangani.",
+    input: "v berisi 3 elemen, ambil indeks 10",
+    arms: [
+      { when: "&v[10]", then: "program panic", tone: "error" },
+      { when: "v.get(10)", then: "None", tone: "own" },
+    ],
+  },
+  "rust-entry": {
+    kind: "branch",
+    title: "entry().or_insert()",
+    caption: "Satu jalur untuk key baru maupun lama.",
+    input: 'skor.entry("Ani").or_insert(0)',
+    arms: [
+      { when: "key sudah ada", then: "pinjam nilai lama", tone: "borrow" },
+      { when: "key belum ada", then: "sisipkan 0, lalu pinjam", tone: "own" },
+    ],
+  },
+  "rust-test": {
+    kind: "chain",
+    title: "Yang terjadi saat cargo test",
+    caption: "Test berjalan paralel, jadi jangan berbagi keadaan.",
+    steps: [
+      { label: "kompilasi mode test", tone: "idle" },
+      { label: "jalankan paralel", tone: "active" },
+      { label: "tangkap output", tone: "borrow" },
+      { label: "laporan lulus/gagal", tone: "own" },
+    ],
+  },
+  "rust-capture": {
+    kind: "branch",
+    title: "Tiga cara menangkap",
+    caption: "Kompilator memilih yang paling ringan; move memaksa ownership.",
+    input: "closure memakai variabel luar",
+    arms: [
+      { when: "hanya membaca", then: "pinjam (Fn)", tone: "own" },
+      { when: "mengubah", then: "pinjam mutable (FnMut)", tone: "borrow" },
+      { when: "memindahkan nilai", then: "ambil ownership (FnOnce)", tone: "warn" },
+    ],
+  },
+  "rust-malas": {
+    kind: "chain",
+    title: "Tidak ada kerja sampai diminta",
+    caption: "map dan filter baru berjalan saat consumer dipanggil.",
+    steps: [
+      { label: "iter()", tone: "idle" },
+      { label: "map (menunggu)", tone: "borrow" },
+      { label: "filter (menunggu)", tone: "borrow" },
+      { label: "collect() menjalankan", tone: "own" },
+    ],
+  },
+  "rust-pola": {
+    kind: "branch",
+    title: "match dibaca dari atas",
+    caption: "Arm pertama yang cocok menang.",
+    input: "match n = 7",
+    arms: [
+      { when: "0", then: "lewat", tone: "idle" },
+      { when: "x @ 1..=9", then: "cocok, x = 7", tone: "own" },
+      { when: "_", then: "tidak diperiksa lagi", tone: "idle" },
+    ],
+  },
+  "rust-tdd": {
+    kind: "chain",
+    title: "Siklus TDD",
+    caption: "Ulangi untuk setiap fitur.",
+    steps: [
+      { label: "tulis test: gagal", tone: "error" },
+      { label: "kode secukupnya: lulus", tone: "own" },
+      { label: "rapikan", tone: "borrow" },
+    ],
+  },
+  "rust-stderr": {
+    kind: "branch",
+    title: "Dua jalur keluaran",
+    caption: "Pesan error tetap terlihat walau hasil dialihkan ke file.",
+    input: "cargo run > hasil.txt",
+    arms: [
+      { when: "println!", then: "masuk ke hasil.txt", tone: "own" },
+      { when: "eprintln!", then: "tetap di layar", tone: "warn" },
+    ],
+  },
 };

@@ -23,7 +23,7 @@ export default function CatalogPage() {
         className="font-display text-[clamp(3.5rem,10vw,7rem)] leading-[0.85] font-extrabold"
       />
       <p className="animate-line-in mt-4 max-w-[60ch] text-lg text-muted-foreground [--i:6]">
-        Pilih satu kursus, lalu kerjakan modulnya berurutan. Kursus lain sedang disiapkan.
+        Pilih satu kursus, lalu kerjakan modulnya berurutan.
       </p>
 
       <Reveal stagger={0.06}>

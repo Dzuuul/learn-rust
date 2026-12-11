@@ -287,6 +287,8 @@
     padding: 0.1em 0.35em;
     border-radius: var(--radius-sm);
     background: var(--accent);
+    /* Path panjang seperti crate::a::b::c boleh patah baris di layar sempit. */
+    overflow-wrap: anywhere;
   }
   .prose-lesson blockquote {
     border-left: 3px solid var(--flare);

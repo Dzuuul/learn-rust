@@ -54,6 +54,8 @@ fn main() {
 }
 ```
 
+<Visual id="rust-stderr" />
+
 ## Menghilangkan clone dengan iterator
 
 `Config::build` masih menyalin argumen dengan `clone()`, karena ia hanya meminjam slice. Padahal `env::args()` sudah menghasilkan `String` milik sendiri. Terima iterator-nya langsung, lalu pindahkan setiap nilainya ke `Config`:

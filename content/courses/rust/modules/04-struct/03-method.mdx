@@ -73,6 +73,8 @@ Setelah `p.selesai()`, `p` sudah dipindahkan ke dalam method dan tidak bisa dipa
 
 Saat memanggil method, Rust otomatis menambahkan `&`, `&mut`, atau `*` sesuai tanda tangan method (automatic referencing). Itu sebabnya kamu cukup menulis `p.tambah()`, bukan `(&mut p).tambah()`.
 
+<Visual id="rust-self" />
+
 ## Associated function
 
 Fungsi di dalam `impl` yang **tidak** punya parameter `self` disebut associated function. Ia dipanggil dengan `NamaTipe::nama_fungsi`. Kamu sudah memakainya: `String::from`.
