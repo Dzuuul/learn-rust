@@ -152,7 +152,7 @@ export async function getLeaderboard(
     .slice(0, limit);
 
   // XP sama berarti posisi sama (1, 2, 2, 4).
-  return ranked.map((row, index) => ({
+  return ranked.map((row) => ({
     ...row,
     position: ranked.findIndex((other) => other.xp === row.xp) + 1,
   }));
