@@ -4,7 +4,8 @@ import { PlaygroundLazy } from "@/features/playground/components/playground-lazy
 
 export const metadata: Metadata = {
   title: "Playground",
-  description: "Tulis dan jalankan kode Rust langsung di browser.",
+  description:
+    "Tulis dan jalankan kode Rust, SQL, TypeScript, React, MongoDB, Redis, dan Git langsung di browser.",
 };
 
 export default function PlaygroundPage() {
@@ -15,9 +16,8 @@ export default function PlaygroundPage() {
         className="font-display text-[clamp(2.75rem,7vw,4.5rem)] leading-[0.9] font-extrabold"
       />
       <p className="mt-2 mb-6 max-w-[65ch] text-muted-foreground">
-        Kode dikompilasi dengan Rust stable (edition 2024) di Rust Playground. Crate populer seperti{" "}
-        <code className="font-mono">rand</code> dan <code className="font-mono">serde</code> bisa
-        langsung dipakai.
+        Tulis dan jalankan kode tanpa memasang apa pun. Pilih bahasa sesuai kursus yang sedang kamu
+        pelajari.
       </p>
       <PlaygroundLazy />
     </div>

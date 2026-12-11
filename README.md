@@ -76,7 +76,7 @@ src/
     exercises/             penilaian latihan
     quiz/                  penilaian kuis (kunci jawaban hanya di server)
     progress/              progres, streak harian, dashboard
-    playground/            halaman playground dan berbagi kode lewat URL
+    playground/            playground semua bahasa (languages.tsx) dan berbagi kode lewat URL
     search/                pencarian Ctrl+K
     landing/               beranda, halaman kursus, dan bagian khas tiap kursus (course-showcase.tsx)
   components/              layout dan komponen UI bersama
@@ -172,6 +172,14 @@ worker TypeScript dengan `koleksi(data)` di atas `mingo`.
 
 Isi `logo:` di `course.mdx` dengan berkas SVG di `public/brand`. Logo teknologi berasal dari Devicon
 (MIT); hanya viewBox-nya yang diperlebar.
+
+## Playground
+
+`/playground` punya satu pilihan untuk setiap jenis latihan (Rust, SQL, TypeScript, React, MongoDB,
+Redis, Git) dan memakai mesin yang sama dengan latihannya. Hanya Rust yang dijalankan di luar
+browser. Alamat `/playground?bahasa=<jenis>` langsung membuka satu bahasa; tombol "Playground" di
+halaman kursus memakai jenis latihan kursus itu. Contoh dan data awal ada di
+`src/features/playground/templates.ts`.
 
 ## Tanya materi
 

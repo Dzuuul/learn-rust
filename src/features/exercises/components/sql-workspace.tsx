@@ -45,7 +45,7 @@ export function SqlWorkspace({ exercise }: { exercise: PublicExercise }) {
   );
 }
 
-function ResultTable({ result }: { result: SqlResponse | WorkerFailure }) {
+export function ResultTable({ result }: { result: SqlResponse | WorkerFailure }) {
   if (!result.ok) return <RunError message={result.error} />;
   if (result.columns.length === 0) {
     return <p className="rounded-lg border bg-code px-4 py-3 text-sm">Tidak ada baris hasil.</p>;

@@ -13,6 +13,7 @@ import {
   getModuleExercises,
   getModuleLessons,
   getModules,
+  getPublishedExercises,
   getPublishedLessons,
   isCoursePublished,
 } from "@/features/curriculum/content";
@@ -28,6 +29,7 @@ import { CountUp } from "@/features/motion/components/count-up";
 import { KineticText } from "@/features/motion/components/kinetic-text";
 import { Magnetic } from "@/features/motion/components/magnetic";
 import { Reveal } from "@/features/motion/components/reveal";
+import { playgroundHref } from "@/features/playground/paths";
 import { cn } from "@/lib/utils";
 
 type Props = PageProps<"/belajar/[courseSlug]">;
@@ -54,6 +56,10 @@ export default async function CoursePage({ params }: Props) {
   const references = [
     getCheatsheet(courseSlug) && { href: cheatsheetHref(courseSlug), label: "Cheatsheet" },
     getGlossary(courseSlug) && { href: glossaryHref(courseSlug), label: "Glosarium" },
+    {
+      href: playgroundHref(getPublishedExercises(courseSlug)[0]?.kind ?? "rust"),
+      label: "Playground",
+    },
   ].filter((item) => item !== undefined);
   const conveyor: ConveyorModule[] = getModules(courseSlug).map((m) => ({
     slug: m.id,

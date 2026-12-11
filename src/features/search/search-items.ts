@@ -21,7 +21,11 @@ const PAGES: SearchGroup = {
   heading: "Halaman",
   items: [
     { title: "Semua kursus", href: "/belajar" },
-    { title: "Playground", description: "Tulis dan jalankan kode Rust", href: "/playground" },
+    {
+      title: "Playground",
+      description: "Jalankan kode Rust, SQL, TypeScript, React, MongoDB, Redis, dan Git",
+      href: "/playground",
+    },
     { title: "Dashboard", description: "Progres belajarmu", href: "/dashboard" },
     { title: "Peringkat", description: "Skor XP, rank, dan papan peringkat", href: "/peringkat" },
   ],

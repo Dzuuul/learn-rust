@@ -51,7 +51,7 @@ export function TsWorkspace({ exercise }: { exercise: PublicExercise }) {
   );
 }
 
-function TsOutput({ result }: { result: TsResponse | WorkerFailure }) {
+export function TsOutput({ result }: { result: TsResponse | WorkerFailure }) {
   if (!result.ok) return <RunError message={result.error} />;
   if (result.diagnostics.length) return <RunError message={result.diagnostics.join("\n")} />;
   return (

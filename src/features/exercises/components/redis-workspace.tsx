@@ -2,6 +2,7 @@
 
 import type { PublicExercise } from "@/features/curriculum/content";
 import { createRedis } from "@/features/redis-sim/redis";
+import { CommandLog } from "@/features/runner/components/command-log";
 import { BrowserWorkspace, type BrowserRun } from "./browser-workspace";
 
 export function RedisWorkspace({ exercise }: { exercise: PublicExercise }) {
@@ -10,18 +11,7 @@ export function RedisWorkspace({ exercise }: { exercise: PublicExercise }) {
     redis(exercise.starter);
     const lines = redis(code);
     return {
-      view: (
-        <pre className="max-h-80 overflow-auto rounded-lg border bg-code px-4 py-3 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap">
-          {lines.length === 0 && "(belum ada perintah)"}
-          {lines.map((line, i) => (
-            <span key={i} className="block">
-              <span className="text-muted-foreground">&gt; {line.input}</span>
-              {"\n"}
-              <span className={line.error ? "text-oxide" : undefined}>{line.output}</span>
-            </span>
-          ))}
-        </pre>
-      ),
+      view: <CommandLog prompt=">" lines={lines} />,
       submission: code,
     };
   }

@@ -6,9 +6,7 @@ const CODE_GLYPHS = ["{}", "()", ";", "</>", "=>", "+1"];
 
 /** Simbol Rust hanya di halaman Rust; kursus lain memakai simbol kode yang umum. */
 function glyphs(): string[] {
-  return /^\/(belajar\/rust|playground)(\/|$)/.test(window.location.pathname)
-    ? RUST_GLYPHS
-    : CODE_GLYPHS;
+  return /^\/belajar\/rust(\/|$)/.test(window.location.pathname) ? RUST_GLYPHS : CODE_GLYPHS;
 }
 
 /**
