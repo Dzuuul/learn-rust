@@ -13,7 +13,10 @@ const profileSchema = z.object({
     .trim()
     .min(3, "Nama panggilan minimal 3 karakter.")
     .max(24, "Nama panggilan maksimal 24 karakter.")
-    .regex(/^[\p{L}\p{N} _.-]+$/u, "Pakai huruf, angka, spasi, titik, garis bawah, atau tanda hubung."),
+    .regex(
+      /^[\p{L}\p{N} _.-]+$/u,
+      "Pakai huruf, angka, spasi, titik, garis bawah, atau tanda hubung.",
+    ),
   visible: z.boolean(),
 });
 

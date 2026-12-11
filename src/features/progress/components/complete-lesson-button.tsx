@@ -5,6 +5,7 @@ import { useOptimistic, useRef, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { celebrate } from "@/features/motion/lib/celebrate";
+import { announceReward } from "@/features/rewards/components/announce-reward";
 import { setLessonCompleted } from "../actions";
 
 export function CompleteLessonButton({
@@ -25,7 +26,11 @@ export function CompleteLessonButton({
       setOptimistic(next);
       const result = await setLessonCompleted(lessonId, next);
       if (!result.ok) toast.error(result.error);
-      else if (next) toast.success("Pelajaran ditandai selesai.");
+      else if (next) {
+        const { reward } = result.data;
+        if (reward && reward.gained > 0) announceReward(reward, "Pelajaran ditandai selesai.");
+        else toast.success("Pelajaran ditandai selesai.");
+      }
     });
   }
 

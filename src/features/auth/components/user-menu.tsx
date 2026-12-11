@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboardIcon, LogOutIcon } from "lucide-react";
+import { LayoutDashboardIcon, LogOutIcon, TrophyIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ function initials(name: string): string {
     .join("");
 }
 
-export function UserMenu({ name, email }: { name: string; email: string }) {
+export function UserMenu({ name, email, score }: { name: string; email: string; score: string }) {
   const router = useRouter();
 
   async function signOut() {
@@ -50,6 +50,12 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
           <Link href="/dashboard">
             <LayoutDashboardIcon />
             Dashboard
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/peringkat">
+            <TrophyIcon />
+            {score}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={signOut}>

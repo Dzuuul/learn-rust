@@ -39,12 +39,13 @@ export function CommandSearch({ groups }: { groups: SearchGroup[] }) {
       <Button
         variant="outline"
         onClick={() => setOpen(true)}
-        className="w-9 justify-start gap-2 px-2 text-muted-foreground sm:w-56"
+        // Di md menu utama muncul, jadi pencarian diringkas lagi menjadi ikon sampai lg.
+        className="w-9 justify-start gap-2 px-2 text-muted-foreground sm:w-56 md:w-9 lg:w-56"
         aria-label="Cari materi"
       >
         <SearchIcon />
-        <span className="hidden sm:inline">Cari materi…</span>
-        <kbd className="ml-auto hidden rounded bg-muted px-1.5 font-mono text-[0.7rem] sm:inline">
+        <span className="hidden sm:inline md:hidden lg:inline">Cari materi…</span>
+        <kbd className="ml-auto hidden rounded bg-muted px-1.5 font-mono text-[0.7rem] sm:inline md:hidden lg:inline">
           Ctrl K
         </kbd>
       </Button>

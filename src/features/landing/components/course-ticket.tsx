@@ -18,7 +18,7 @@ export function CourseTicket({
   return (
     <Link
       href={courseHref(course.slug)}
-      className="group relative mt-[18%] block rounded-[1.25rem] bg-night p-6 dark:ring-1 dark:ring-night-foreground/20 text-night-foreground shadow-[0_28px_60px_-30px_rgb(14_24_56/0.7)] transition-[rotate] duration-500 ease-(--ease-back) hover:rotate-0 sm:p-8 lg:mt-[12%] lg:rotate-[1.2deg]"
+      className="group relative mt-[18%] block rounded-[1.25rem] bg-night p-6 text-night-foreground shadow-[0_28px_60px_-30px_rgb(14_24_56/0.7)] transition-[rotate] duration-500 ease-(--ease-back) hover:rotate-0 sm:p-8 lg:mt-[12%] lg:rotate-[1.2deg] dark:ring-1 dark:ring-night-foreground/20"
     >
       {art && (
         <div aria-hidden className="absolute right-[6%] bottom-[calc(100%-1.2rem)] w-[40%]">

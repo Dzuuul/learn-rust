@@ -130,6 +130,16 @@ pnpm build && pnpm test
 
 Lalu deploy.
 
+## Skor, rank, dan papan peringkat
+
+XP tidak disimpan: selalu dihitung ulang dari progres (`lesson_progress`, `exercise_submissions`,
+`quiz_attempts`, `daily_activity`) oleh `src/features/rewards/lib/xp.ts`. Mengubah angka di sana
+langsung berlaku surut untuk semua pelajar. Rank ada di `lib/ranks.ts`, lencana di `lib/badges.ts`.
+
+Papan peringkat (`/peringkat`) bersifat opt-in: hanya pelajar yang menyetujui yang tampil, dengan
+nama panggilan (tabel `leaderboard_profile`, migrasi `0002`). Papan dihitung saat halaman dibuka
+tanpa cache; tambahkan cache bila pesertanya sudah ratusan.
+
 ## Deploy
 
 Situs produksi: https://learn.dzulfikri.com

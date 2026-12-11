@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { InlineMarkdown } from "@/components/inline-markdown";
 import type { PublicExercise } from "@/features/curriculum/content";
+import { announceReward } from "@/features/rewards/components/announce-reward";
 import { CodeEditor } from "@/features/runner/components/code-editor";
 import { RunOutput } from "@/features/runner/components/run-output";
 import { useRunner } from "@/features/runner/hooks/use-runner";
@@ -41,6 +42,12 @@ export function ExerciseWorkspace({ exercise }: { exercise: PublicExercise }) {
     setCheck({ status: "checking" });
     try {
       const result = await checkExercise(exercise.id, code);
+      if (result.ok && result.data.reward) {
+        announceReward(
+          result.data.reward,
+          result.data.passed ? "Latihan lulus." : "Hari aktif tercatat.",
+        );
+      }
       setCheck(
         result.ok
           ? { status: "done", report: result.data }

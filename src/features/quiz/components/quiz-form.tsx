@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { InlineMarkdown } from "@/components/inline-markdown";
 import { Button } from "@/components/ui/button";
 import { celebrate } from "@/features/motion/lib/celebrate";
+import { announceReward } from "@/features/rewards/components/announce-reward";
 import { cn } from "@/lib/utils";
 import { submitQuiz } from "../actions";
 import type { QuizGrade } from "../lib/grade";
@@ -45,6 +46,7 @@ export function QuizForm({ moduleId, questions, nextHref, nextLabel }: Props) {
     setPending(false);
     if (result.ok) {
       setGrade(result.data);
+      if (result.data.reward) announceReward(result.data.reward, "Kuis dinilai.");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setError(result.error);

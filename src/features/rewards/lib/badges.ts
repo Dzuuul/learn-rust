@@ -2,9 +2,15 @@ import { longestStreak } from "@/features/progress/lib/streak";
 import type { CatalogModule, LearnerActivity, XpEvent } from "./xp";
 
 export const BADGES = {
-  "pelajaran-pertama": { title: "Langkah pertama", description: "Menyelesaikan pelajaran pertama." },
+  "pelajaran-pertama": {
+    title: "Langkah pertama",
+    description: "Menyelesaikan pelajaran pertama.",
+  },
   "latihan-pertama": { title: "Test hijau", description: "Lulus latihan pertama." },
-  "kuis-sempurna": { title: "Nilai sempurna", description: "Menjawab semua soal satu kuis dengan benar." },
+  "kuis-sempurna": {
+    title: "Nilai sempurna",
+    description: "Menjawab semua soal satu kuis dengan benar.",
+  },
   "streak-7": { title: "Seminggu penuh", description: "Belajar 7 hari berturut-turut." },
   "streak-30": { title: "Sebulan penuh", description: "Belajar 30 hari berturut-turut." },
   "modul-tuntas": {
@@ -27,8 +33,11 @@ export function earnedBadges(
   const streak = longestStreak(activity.activeDays);
 
   const modulesByCourse = new Map<string, CatalogModule[]>();
-  for (const m of modules) modulesByCourse.set(m.courseSlug, [...(modulesByCourse.get(m.courseSlug) ?? []), m]);
-  const courseDone = [...modulesByCourse.values()].some((list) => list.every((m) => doneModules.has(m.id)));
+  for (const m of modules)
+    modulesByCourse.set(m.courseSlug, [...(modulesByCourse.get(m.courseSlug) ?? []), m]);
+  const courseDone = [...modulesByCourse.values()].some((list) =>
+    list.every((m) => doneModules.has(m.id)),
+  );
 
   const checks: Record<BadgeId, boolean> = {
     "pelajaran-pertama": kinds.has("lesson"),

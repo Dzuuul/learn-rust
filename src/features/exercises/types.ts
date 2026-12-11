@@ -1,3 +1,4 @@
+import type { RewardGain } from "@/features/rewards/lib/gain";
 import type { TestReport } from "@/features/runner/types";
 
 export type ExerciseCheck = TestReport & {
@@ -6,3 +7,6 @@ export type ExerciseCheck = TestReport & {
   /** Pesan kompilator, hanya diisi jika kode gagal dikompilasi. */
   compilerOutput: string;
 };
+
+/** Hasil pemeriksaan di server; `reward` null bila pelajar belum masuk. */
+export type CheckedExercise = ExerciseCheck & { reward: RewardGain | null };

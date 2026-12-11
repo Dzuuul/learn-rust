@@ -1,5 +1,6 @@
 import "server-only";
 import { eq, inArray } from "drizzle-orm";
+import { cache } from "react";
 import { getDb } from "@/db";
 import {
   dailyActivity,
@@ -15,6 +16,7 @@ import {
 } from "@/features/curriculum/content";
 import { dayInTimeZone } from "@/features/progress/lib/streak";
 import { type BadgeId, earnedBadges } from "./lib/badges";
+import { type RewardGain, rewardGain } from "./lib/gain";
 import { type RankStatus, rankFor } from "./lib/ranks";
 import { type CatalogModule, type LearnerActivity, totalXp, weekStart, xpEvents } from "./lib/xp";
 
@@ -37,7 +39,9 @@ const emptyActivity = (): LearnerActivity => ({
 });
 
 /** Data progres beberapa pelajar sekaligus (empat query, bukan empat per pelajar). */
-export async function getLearnerActivities(userIds: string[]): Promise<Map<string, LearnerActivity>> {
+export async function getLearnerActivities(
+  userIds: string[],
+): Promise<Map<string, LearnerActivity>> {
   const activities = new Map(userIds.map((id) => [id, emptyActivity()]));
   if (userIds.length === 0) return activities;
 
@@ -113,6 +117,16 @@ export async function getRewardSummary(userId: string): Promise<RewardSummary> {
   return summarizeRewards(await getLearnerActivity(userId));
 }
 
+/** Versi untuk render: header dan isi halaman berbagi satu hasil per request. */
+export const getViewerRewards = cache(getRewardSummary);
+
+/** Menjalankan penulisan progres lalu melaporkan XP, rank, dan lencana yang bertambah karenanya. */
+export async function trackReward(userId: string, write: () => Promise<void>): Promise<RewardGain> {
+  const before = await getRewardSummary(userId);
+  await write();
+  return rewardGain(before, await getRewardSummary(userId));
+}
+
 export type LeaderboardPeriod = "pekan" | "semua";
 
 export type LeaderboardRow = {
@@ -139,7 +153,11 @@ export async function getLeaderboard(
 
   const ranked = profiles
     .map((profile) => {
-      const summary = summarizeRewards(activities.get(profile.userId) ?? emptyActivity(), today, modules);
+      const summary = summarizeRewards(
+        activities.get(profile.userId) ?? emptyActivity(),
+        today,
+        modules,
+      );
       return {
         nickname: profile.nickname,
         xp: period === "pekan" ? summary.weeklyXp : summary.xp,

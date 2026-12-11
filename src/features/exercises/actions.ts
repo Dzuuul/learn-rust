@@ -1,15 +1,18 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { getDb } from "@/db";
 import { exerciseSubmissions } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/session";
 import { getExercise } from "@/features/curriculum/content";
 import { recordActivity } from "@/features/progress/record-activity";
+import type { RewardGain } from "@/features/rewards/lib/gain";
+import { trackReward } from "@/features/rewards/queries";
 import { allowExecution, codeSchema, RATE_LIMIT_MESSAGE } from "@/features/runner/guard";
 import { parseTestOutput } from "@/features/runner/lib/parse-test-output";
 import { executeRust, RunnerUnavailableError } from "@/features/runner/rust-playground";
 import type { ActionResult } from "@/lib/action-result";
-import type { ExerciseCheck } from "./types";
+import type { CheckedExercise, ExerciseCheck } from "./types";
 
 const NOT_FOUND = "Latihan tidak ditemukan.";
 
@@ -17,7 +20,7 @@ const NOT_FOUND = "Latihan tidak ditemukan.";
 export async function checkExercise(
   exerciseId: string,
   code: string,
-): Promise<ActionResult<ExerciseCheck>> {
+): Promise<ActionResult<CheckedExercise>> {
   const exercise = getExercise(exerciseId);
   if (!exercise) return { ok: false, error: NOT_FOUND };
 
@@ -41,14 +44,19 @@ export async function checkExercise(
   }
 
   const user = await getCurrentUser();
+  let reward: RewardGain | null = null;
   if (user) {
-    await getDb()
-      .insert(exerciseSubmissions)
-      .values({ userId: user.id, exerciseId, code: parsed.data, passed: report.passed });
-    await recordActivity(user.id);
+    reward = await trackReward(user.id, async () => {
+      await getDb()
+        .insert(exerciseSubmissions)
+        .values({ userId: user.id, exerciseId, code: parsed.data, passed: report.passed });
+      await recordActivity(user.id);
+    });
+    // Chip XP di header ikut diperbarui.
+    if (reward.gained > 0) refresh();
   }
 
-  return { ok: true, data: report };
+  return { ok: true, data: { ...report, reward } };
 }
 
 export async function revealSolution(exerciseId: string): Promise<ActionResult<string>> {

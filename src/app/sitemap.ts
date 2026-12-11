@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/belajar",
     "/playground",
+    "/peringkat",
     ...courses.flatMap((c) => [
       courseHref(c.slug),
       ...(getCheatsheet(c.slug) ? [cheatsheetHref(c.slug)] : []),

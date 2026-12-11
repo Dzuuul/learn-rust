@@ -16,6 +16,9 @@ import { CountUp } from "@/features/motion/components/count-up";
 import { KineticText } from "@/features/motion/components/kinetic-text";
 import { Magnetic } from "@/features/motion/components/magnetic";
 import { Reveal } from "@/features/motion/components/reveal";
+import { BadgeGrid } from "@/features/rewards/components/badge-grid";
+import { RankCard } from "@/features/rewards/components/rank-card";
+import { getViewerRewards } from "@/features/rewards/queries";
 import { currentStreak, dayInTimeZone } from "../lib/streak";
 import { firstUnfinished, overallPercent, summarizeModule } from "../lib/summary";
 import { getLearnerProgress, getRecentSubmissions } from "../queries";
@@ -29,9 +32,10 @@ const dateFormat = new Intl.DateTimeFormat("id-ID", {
 
 export async function Dashboard() {
   const user = await requireUser("/dashboard");
-  const [progress, submissions] = await Promise.all([
+  const [progress, submissions, rewards] = await Promise.all([
     getLearnerProgress(user.id),
     getRecentSubmissions(user.id),
+    getViewerRewards(user.id),
   ]);
 
   // `slug` di ringkasan berisi ID modul ("rust/ownership"), kunci yang sama dengan kuis.
@@ -114,6 +118,19 @@ export async function Dashboard() {
           <CountUp value={streak} suffix=" hari" />
         </Stat>
       </dl>
+
+      <section aria-labelledby="skor" className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="skor" className="font-display text-3xl font-extrabold">
+            Skor dan lencana
+          </h2>
+          <Link href="/peringkat" className="font-semibold underline underline-offset-4">
+            Lihat papan peringkat
+          </Link>
+        </div>
+        <RankCard rewards={rewards} />
+        <BadgeGrid earned={rewards.badges} />
+      </section>
 
       {courses.map((course) => (
         <section key={course.slug} aria-labelledby={`progres-${course.slug}`}>
