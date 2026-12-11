@@ -15,12 +15,16 @@ export type QuizGrade = {
   results: QuestionResult[];
 };
 
-export function gradeQuiz(questions: GradableQuestion[], answers: number[]): QuizGrade {
-  const results = questions.map((question, index) => ({
-    correct: answers[index] === question.answer,
+export function gradeAnswer(question: GradableQuestion, choice: number): QuestionResult {
+  return {
+    correct: choice === question.answer,
     answer: question.answer,
     explanation: question.explanation,
-  }));
+  };
+}
+
+export function gradeQuiz(questions: GradableQuestion[], answers: number[]): QuizGrade {
+  const results = questions.map((question, index) => gradeAnswer(question, answers[index]));
 
   return {
     score: results.filter((r) => r.correct).length,

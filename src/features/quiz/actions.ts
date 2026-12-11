@@ -10,9 +10,29 @@ import { recordActivity } from "@/features/progress/record-activity";
 import type { RewardGain } from "@/features/rewards/lib/gain";
 import { trackReward } from "@/features/rewards/queries";
 import type { ActionResult } from "@/lib/action-result";
-import { gradeQuiz, type QuizGrade } from "./lib/grade";
+import { gradeAnswer, gradeQuiz, type QuestionResult, type QuizGrade } from "./lib/grade";
 
 const answersSchema = z.array(z.number().int().min(0).max(10));
+const indexSchema = z.number().int().min(0).max(100);
+
+/**
+ * Menilai satu jawaban begitu dipilih, tanpa menyimpan apa pun. Skor kuis dicatat oleh
+ * `submitQuiz` setelah semua pertanyaan terjawab.
+ */
+export async function checkAnswer(
+  moduleId: string,
+  index: number,
+  choice: number,
+): Promise<ActionResult<QuestionResult>> {
+  const position = indexSchema.safeParse(index);
+  const picked = indexSchema.safeParse(choice);
+  const question = position.success ? getModuleById(moduleId)?.quiz[position.data] : undefined;
+  if (!question) return { ok: false, error: "Pertanyaan tidak ditemukan." };
+  if (!picked.success || picked.data >= question.options.length) {
+    return { ok: false, error: "Pilihan jawaban tidak dikenal." };
+  }
+  return { ok: true, data: gradeAnswer(question, picked.data) };
+}
 
 /** Kunci jawaban hanya ada di server; browser hanya menerima hasil penilaian. */
 export async function submitQuiz(
