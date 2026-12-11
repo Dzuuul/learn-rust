@@ -1,0 +1,43 @@
+title: Branch dan merge
+summary: Mencoba ide di jalur terpisah, menggabungkannya kembali, dan menyelesaikan konflik.
+quiz:
+  - question: Apa itu branch di Git?
+    options:
+      - "Salinan lengkap seluruh folder proyek"
+      - "Penunjuk yang bisa bergerak ke sebuah commit"
+      - "Berkas cadangan di server"
+      - "Nama lain untuk commit"
+    answer: 1
+    explanation: "Branch hanyalah nama yang menunjuk sebuah commit. Karena itu membuatnya nyaris tanpa biaya."
+  - question: "Apa yang dilakukan `git switch -c fitur`?"
+    options:
+      - "Menghapus branch `fitur`"
+      - "Menggabungkan `fitur` ke branch aktif"
+      - "Membuat branch `fitur` lalu pindah ke sana"
+      - "Mengunggah `fitur` ke GitHub"
+    answer: 2
+    explanation: "`-c` berarti *create*. Tanpa `-c`, `git switch` hanya pindah ke branch yang sudah ada."
+  - question: Kapan merge bisa berupa *fast-forward*?
+    options:
+      - "Saat branch aktif tidak punya commit baru sejak branch lain dibuat"
+      - "Saat kedua branch mengubah baris yang sama"
+      - "Saat branch lain sudah dihapus"
+      - "Selalu"
+    answer: 0
+    explanation: "Git cukup memajukan penunjuk branch aktif, tanpa membuat merge commit."
+  - question: Saat merge menghasilkan konflik, apa langkah setelah memperbaiki isi berkas?
+    options:
+      - "`git init` lagi"
+      - "`git add` berkas itu lalu `git commit`"
+      - "`git merge` sekali lagi"
+      - "Tidak ada; Git menyimpannya otomatis"
+    answer: 1
+    explanation: "`git add` menandai konfliknya selesai, dan `git commit` menyelesaikan merge."
+  - question: "Bagian di antara `<<<<<<< HEAD` dan `=======` berasal dari mana?"
+    options:
+      - "Branch yang sedang digabungkan"
+      - "Branch aktif (HEAD)"
+      - "Commit pertama repository"
+      - "Staging area branch lain"
+    answer: 1
+    explanation: "Bagian atas adalah versi branch aktif; bagian bawah, sampai `>>>>>>>`, versi branch yang digabungkan."

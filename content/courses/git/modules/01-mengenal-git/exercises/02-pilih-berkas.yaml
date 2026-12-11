@@ -1,0 +1,15 @@
+title: Pilih yang di-commit
+lesson: tiga-area
+kind: git
+prompt: |
+  Ada dua berkas baru. Commit **hanya** `belanja.txt`. Berkas `rahasia.txt` harus tetap ada di folder, tetapi tidak boleh masuk riwayat.
+starter: |
+  git init
+  echo "beras, telur, cabai" > belanja.txt
+  echo "PIN 000000" > rahasia.txt
+solution: |
+  git add belanja.txt
+  git commit -m "Tambah daftar belanja"
+hints:
+  - "Lihat dulu keadaannya dengan `git status`."
+  - "Sebutkan nama berkasnya di `git add`; jangan pakai titik."

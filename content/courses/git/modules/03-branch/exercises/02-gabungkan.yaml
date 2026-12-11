@@ -1,0 +1,24 @@
+title: Gabungkan dua jalur
+lesson: merge
+kind: git
+prompt: |
+  `main` dan `fitur-menu` sama-sama sudah maju. Gabungkan `fitur-menu` ke `main`, lalu hapus branch `fitur-menu`.
+starter: |
+  git init
+  echo "beranda" > index.html
+  git add index.html
+  git commit -m "Tambah beranda"
+  git switch -c fitur-menu
+  echo "nasi goreng" > menu.html
+  git add menu.html
+  git commit -m "Tambah menu"
+  git switch main
+  echo "lisensi MIT" > LICENSE
+  git add LICENSE
+  git commit -m "Tambah lisensi"
+solution: |
+  git merge fitur-menu
+  git branch -d fitur-menu
+hints:
+  - "Pastikan kamu sedang di `main`, lalu `git merge fitur-menu`."
+  - "Hapus branch yang sudah tergabung dengan `git branch -d`."

@@ -1,0 +1,24 @@
+title: Selesaikan konflik
+lesson: konflik
+kind: git
+prompt: |
+  Gabungkan `promo` ke `main`. Keduanya mengubah harga. Keputusan tim: harga akhirnya `Harga: 9000`. Selesaikan konfliknya sampai merge tuntas.
+starter: |
+  git init
+  echo "Harga: 10000" > harga.txt
+  git add harga.txt
+  git commit -m "Tambah harga"
+  git switch -c promo
+  echo "Harga: 8000" > harga.txt
+  git commit -am "Diskon promo"
+  git switch main
+  echo "Harga: 12000" > harga.txt
+  git commit -am "Sesuaikan harga"
+solution: |
+  git merge promo
+  echo "Harga: 9000" > harga.txt
+  git add harga.txt
+  git commit -m "Gabungkan promo"
+hints:
+  - "Mulai dengan `git merge promo`, lalu lihat `cat harga.txt`."
+  - "Tulis ulang: `echo \"Harga: 9000\" > harga.txt`, lalu `git add` dan `git commit`."

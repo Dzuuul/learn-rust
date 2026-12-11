@@ -1,0 +1,34 @@
+---
+title: Tiga area
+description: Working tree, staging area, dan repository.
+duration: 8
+---
+
+## Perjalanan sebuah perubahan
+
+Setiap perubahan melewati tiga tempat:
+
+1. **Working tree**: berkas di foldermu, yang kamu edit.
+2. **Staging area** (disebut juga *index*): daftar perubahan yang akan masuk commit berikutnya.
+3. **Repository**: riwayat commit yang sudah tersimpan.
+
+<Visual id="git-tiga-area" />
+
+## Kenapa ada staging area?
+
+Karena yang kamu ubah belum tentu semuanya layak disimpan bersama. Misalnya kamu memperbaiki bug dan,
+di sela-sela itu, membuat catatan pribadi. Dengan staging area kamu bisa memasukkan perbaikan bug
+saja:
+
+```bash
+git add perbaikan.js
+git commit -m "Perbaiki total belanja yang salah"
+```
+
+`git add .` memasukkan **semua** perubahan di folder. Praktis, tetapi periksa `git status` dulu agar
+berkas rahasia atau berkas sampah tidak ikut.
+
+<Callout type="warning" title="Rahasia jangan pernah di-commit">
+  Kata sandi dan kunci API yang sudah masuk commit tetap ada di riwayat meskipun berkasnya dihapus.
+  Daftarkan berkas seperti `.env` di `.gitignore` sebelum commit pertama.
+</Callout>

@@ -1,0 +1,44 @@
+---
+title: Apa itu Git?
+description: Kenapa riwayat perubahan penting, apa bedanya Git dan GitHub, dan cara menyiapkannya.
+duration: 8
+---
+
+## Version control
+
+Version control mencatat perubahan pada berkas dari waktu ke waktu. Dengan catatan itu kamu bisa:
+
+- melihat apa yang berubah dan kapan,
+- kembali ke keadaan sebelumnya saat sesuatu rusak,
+- mencoba ide tanpa mengganggu versi yang sudah jalan,
+- menggabungkan pekerjaan beberapa orang.
+
+Git menyimpan riwayat sebagai rangkaian **snapshot**. Setiap kali kamu melakukan *commit*, Git
+memotret keadaan berkas yang kamu pilih. Berkas yang tidak berubah tidak disalin ulang.
+
+## Git dan GitHub
+
+**Git** adalah program yang berjalan di komputermu. Seluruh riwayat tersimpan lokal, jadi kamu bisa
+commit tanpa internet.
+
+**GitHub** adalah layanan untuk menyimpan repository Git di internet, lengkap dengan fitur kolaborasi
+seperti pull request dan issue. Ada layanan serupa, misalnya GitLab dan Bitbucket.
+
+## Memasang Git
+
+- **Windows:** unduh pemasang dari `git-scm.com`.
+- **Ubuntu/Debian:** `sudo apt install git`
+- **macOS:** `xcode-select --install`
+
+Setelah terpasang, beri tahu Git siapa kamu. Nama dan email ini menempel di setiap commit.
+
+```bash
+git --version
+git config --global user.name "Nama Kamu"
+git config --global user.email "kamu@example.com"
+```
+
+<Callout type="note" title="Email terlihat di riwayat">
+  Siapa pun yang bisa melihat repository bisa melihat email di commit. Di GitHub tersedia alamat
+  `noreply` kalau kamu tidak ingin email asli tampil.
+</Callout>

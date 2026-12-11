@@ -1,0 +1,7 @@
+title: Alat bantu saat bermasalah
+summary: Menyimpan pekerjaan sementara dan menelusuri asal bug.
+status: draft
+outline:
+  - Stash
+  - Blame dan bisect
+  - Reflog

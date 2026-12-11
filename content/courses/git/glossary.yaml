@@ -1,0 +1,23 @@
+terms:
+  - term: Repository
+    definition: Folder proyek beserta seluruh riwayatnya, yang disimpan di folder `.git`.
+  - term: Commit
+    definition: Snapshot proyek yang disimpan beserta pesan dan penunjuk ke commit sebelumnya.
+  - term: Staging area
+    english: index
+    definition: Daftar perubahan yang akan masuk commit berikutnya.
+  - term: Working tree
+    definition: Berkas di folder proyek yang sedang kamu kerjakan.
+  - term: Branch
+    definition: Nama yang menunjuk sebuah commit dan maju setiap kali kamu commit di atasnya.
+  - term: HEAD
+    definition: Penunjuk ke branch yang sedang aktif.
+  - term: Merge
+    definition: Menggabungkan riwayat satu branch ke branch lain.
+  - term: Fast-forward
+    definition: Merge yang cukup memajukan penunjuk branch, tanpa commit baru.
+  - term: Konflik
+    english: merge conflict
+    definition: Keadaan saat Git tidak bisa memilih sendiri di antara dua perubahan pada bagian yang sama.
+  - term: Remote
+    definition: Salinan repository di tempat lain, misalnya di GitHub.

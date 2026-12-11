@@ -1,0 +1,19 @@
+title: Dua perubahan, dua commit
+lesson: commit-yang-baik
+kind: git
+prompt: |
+  Ada dua berkas baru yang tidak berhubungan. Buat **dua commit terpisah**: `style.css` lebih dulu, lalu `README.md`.
+starter: |
+  git init
+  echo "halaman utama" > index.html
+  git add index.html
+  git commit -m "Tambah halaman utama"
+  echo "tombol hijau" > style.css
+  echo "buka index.html" > README.md
+solution: |
+  git add style.css
+  git commit -m "Beri warna tombol"
+  git add README.md
+  git commit -m "Jelaskan cara membuka"
+hints:
+  - "Stage satu berkas, commit, lalu ulangi untuk berkas kedua."

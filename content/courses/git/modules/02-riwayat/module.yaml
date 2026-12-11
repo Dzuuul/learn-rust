@@ -1,0 +1,43 @@
+title: Riwayat perubahan
+summary: Menulis commit yang jelas, membaca perubahan, dan membatalkan kesalahan dengan aman.
+quiz:
+  - question: Mana pesan commit yang paling berguna?
+    options:
+      - "`update`"
+      - "`perbaikan`"
+      - "`Perbaiki diskon yang dihitung dua kali`"
+      - "`asdf`"
+    answer: 2
+    explanation: "Pesan yang baik menjelaskan perubahannya, sehingga riwayat bisa dibaca tanpa membuka isi tiap commit."
+  - question: "Perintah mana yang menampilkan perubahan yang **sudah** di-stage?"
+    options:
+      - "`git diff`"
+      - "`git diff --staged`"
+      - "`git log`"
+      - "`git status --all`"
+    answer: 1
+    explanation: "`git diff` membandingkan working tree dengan staging. `git diff --staged` membandingkan staging dengan commit terakhir."
+  - question: "Apa efek `git restore laporan.txt` pada berkas yang sudah diubah tetapi belum di-stage?"
+    options:
+      - "Perubahan yang belum di-stage dibuang"
+      - "Berkasnya dihapus dari riwayat"
+      - "Perubahannya dimasukkan ke staging"
+      - "Git membuat commit baru"
+    answer: 0
+    explanation: "Isi berkas dikembalikan ke versi di staging area. Perubahan yang dibuang tidak bisa diambil lagi lewat Git."
+  - question: "Kamu tidak sengaja `git add` sebuah berkas. Bagaimana mengeluarkannya dari staging tanpa menghapus isinya?"
+    options:
+      - "`rm berkas`"
+      - "`git restore --staged berkas`"
+      - "`git restore berkas`"
+      - "`git init`"
+    answer: 1
+    explanation: "`--staged` hanya mengubah staging area; berkas di folder tidak tersentuh."
+  - question: "`git log --oneline` menampilkan apa?"
+    options:
+      - "Daftar berkas yang berubah"
+      - "Riwayat commit, satu baris per commit"
+      - "Isi staging area"
+      - "Daftar branch"
+    answer: 1
+    explanation: "Tiap baris berisi potongan hash commit dan baris pertama pesannya."

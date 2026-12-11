@@ -1,0 +1,46 @@
+---
+title: Cheatsheet Git
+description: Perintah Git yang paling sering dipakai.
+---
+
+## Memulai
+
+```bash
+git init
+git config --global user.name "Nama"
+git config --global user.email "kamu@example.com"
+```
+
+## Menyimpan
+
+```bash
+git status
+git add <berkas>
+git commit -m "pesan"
+```
+
+## Melihat
+
+```bash
+git diff
+git diff --staged
+git log --oneline
+```
+
+## Membatalkan
+
+```bash
+git restore <berkas>            # buang perubahan yang belum di-stage
+git restore --staged <berkas>   # keluarkan dari staging
+```
+
+## Branch
+
+```bash
+git branch
+git switch -c <nama>
+git switch <nama>
+git merge <nama>
+git merge --abort
+git branch -d <nama>
+```

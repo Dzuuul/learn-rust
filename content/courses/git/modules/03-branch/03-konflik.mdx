@@ -1,0 +1,36 @@
+---
+title: Konflik
+description: Saat dua branch mengubah bagian yang sama, kamulah yang memutuskan.
+duration: 12
+---
+
+## Kapan terjadi?
+
+Git bisa menggabungkan perubahan di berkas atau baris yang berbeda secara otomatis. Kalau dua branch
+mengubah bagian yang **sama**, Git berhenti dan memintamu memilih.
+
+```text
+<<<<<<< HEAD
+Harga: 12000
+=======
+Harga: 8000
+>>>>>>> promo
+```
+
+Bagian atas adalah versi branch aktif, bagian bawah versi branch yang digabungkan.
+
+## Menyelesaikannya
+
+1. Buka berkas yang berkonflik (`git status` menyebutkannya).
+2. Tulis isi akhir yang benar dan hapus semua penanda `<<<<<<<`, `=======`, `>>>>>>>`.
+3. Tandai selesai dengan `git add`.
+4. Selesaikan merge dengan `git commit`.
+
+Kalau ragu, `git merge --abort` mengembalikan keadaan seperti sebelum merge.
+
+<Callout type="tip">
+  Konflik bukan error. Itu pertanyaan dari Git: dua orang mengubah hal yang sama, mana yang benar?
+</Callout>
+
+Di terminal latihan, tulis ulang isi berkas dengan `echo`, misalnya
+`echo "Harga: 9000" > harga.txt`. Di komputermu sendiri, kamu cukup mengeditnya di editor.

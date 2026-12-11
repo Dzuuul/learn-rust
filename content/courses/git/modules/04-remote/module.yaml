@@ -1,0 +1,7 @@
+title: Remote dan GitHub
+summary: Menyambungkan repository lokal ke GitHub dan menjaga keduanya selaras.
+status: draft
+outline:
+  - Clone dan remote
+  - Push, fetch, dan pull
+  - Autentikasi dengan SSH

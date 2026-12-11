@@ -372,4 +372,44 @@ export const VISUALS: Record<string, VisualSpec> = {
       { when: "Banyak menunggu jaringan atau disk", then: "async", tone: "borrow" },
     ],
   },
+  "git-tiga-area": {
+    kind: "chain",
+    title: "Dari folder ke riwayat",
+    caption: "git restore --staged memindahkan perubahan kembali satu langkah.",
+    steps: [
+      { label: "working tree", note: "yang kamu edit", tone: "warn" },
+      { label: "git add", tone: "idle" },
+      { label: "staging area", note: "calon commit", tone: "active" },
+      { label: "git commit", tone: "idle" },
+      { label: "repository", note: "riwayat tersimpan", tone: "own" },
+    ],
+  },
+  "git-head": {
+    kind: "chain",
+    title: "HEAD menunjuk branch, branch menunjuk commit",
+    caption: "Commit baru memajukan branch yang ditunjuk HEAD.",
+    steps: [
+      { label: "HEAD", note: "kamu di sini", tone: "active" },
+      { label: "fitur-kontak", note: "branch aktif", tone: "borrow" },
+      { label: "commit terbaru", tone: "own" },
+      { label: "commit induk", tone: "idle" },
+    ],
+  },
+  "git-merge": {
+    kind: "lanes",
+    title: "Dua jalur bertemu di merge commit",
+    caption: "Merge commit punya dua induk: ujung main dan ujung fitur-menu.",
+    axis: ["awal", "bercabang", "maju", "merge"],
+    lanes: [
+      {
+        label: "main",
+        bars: [
+          { from: 1, to: 1, text: "beranda", tone: "own" },
+          { from: 3, to: 3, text: "lisensi", tone: "own" },
+          { from: 4, to: 4, text: "merge", tone: "active" },
+        ],
+      },
+      { label: "fitur-menu", bars: [{ from: 2, to: 3, text: "menu", tone: "borrow" }] },
+    ],
+  },
 };

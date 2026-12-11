@@ -1,0 +1,7 @@
+title: GitHub Actions
+summary: Menjalankan test otomatis setiap ada perubahan.
+status: draft
+outline:
+  - Workflow pertama
+  - Test otomatis
+  - Rahasia dan izin

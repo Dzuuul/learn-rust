@@ -136,6 +136,12 @@ Lalu deploy.
 bentuk: `memory` (siapa memiliki atau meminjam data), `branch`, `chain`, dan `lanes` (lini waktu).
 Test integritas konten memastikan setiap id dipakai dan terdefinisi.
 
+### Latihan Git
+
+Latihan dengan `kind: git` memakai simulator di `src/features/git-sim` (dipakai browser dan server).
+`starter` berisi perintah penyiapan, `solution` perintah contoh. Penilaian membandingkan keadaan
+akhir repo, bukan teks perintahnya. Test memastikan setiap solusi berjalan tanpa error.
+
 ## Skor, rank, dan papan peringkat
 
 XP tidak disimpan: selalu dihitung ulang dari progres (`lesson_progress`, `exercise_submissions`,

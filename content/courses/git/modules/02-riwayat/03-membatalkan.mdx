@@ -1,0 +1,31 @@
+---
+title: Membatalkan perubahan
+description: git restore untuk membuang perubahan atau mengeluarkannya dari staging.
+duration: 10
+---
+
+## Membuang perubahan di working tree
+
+```bash
+git restore index.html
+```
+
+Berkas dikembalikan ke versi di staging area (atau commit terakhir kalau belum ada yang di-stage).
+
+<Callout type="warning" title="Tidak bisa diurungkan">
+  Perubahan yang belum pernah di-stage atau di-commit tidak tersimpan di mana pun. Setelah dibuang
+  dengan `git restore`, Git tidak bisa mengembalikannya.
+</Callout>
+
+## Mengeluarkan dari staging
+
+```bash
+git restore --staged debug.log
+```
+
+Berkasnya tetap ada dengan isi yang sama. Ia hanya tidak ikut commit berikutnya.
+
+## Sudah terlanjur di-commit?
+
+Untuk membatalkan commit ada `git revert` (membuat commit baru yang membalik perubahan) dan
+`git reset` (memindahkan branch). Keduanya dibahas di modul menulis ulang riwayat.

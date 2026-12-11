@@ -1,0 +1,19 @@
+title: Kerja di branch sendiri
+lesson: branch
+kind: git
+prompt: |
+  Buat branch `fitur-kontak` dan pindah ke sana. Buat berkas dengan `echo "kontak kami" > kontak.html`, commit, lalu kembali ke `main`.
+starter: |
+  git init
+  echo "beranda" > index.html
+  git add index.html
+  git commit -m "Tambah beranda"
+solution: |
+  git switch -c fitur-kontak
+  echo "kontak kami" > kontak.html
+  git add kontak.html
+  git commit -m "Tambah halaman kontak"
+  git switch main
+hints:
+  - "`git switch -c fitur-kontak` membuat sekaligus pindah."
+  - "Setelah kembali ke `main`, `kontak.html` memang menghilang dari folder."

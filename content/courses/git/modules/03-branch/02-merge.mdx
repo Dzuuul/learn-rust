@@ -1,0 +1,30 @@
+---
+title: Merge
+description: Menggabungkan pekerjaan dari satu branch ke branch lain.
+duration: 10
+---
+
+## Menggabungkan
+
+Pindah dulu ke branch **tujuan**, lalu sebut branch yang mau diambil:
+
+```bash
+git switch main
+git merge fitur-menu
+```
+
+## Dua kemungkinan hasil
+
+- **Fast-forward:** `main` tidak punya commit baru, jadi Git cukup memajukan penunjuknya.
+- **Merge commit:** kedua branch sama-sama maju. Git membuat commit baru yang punya dua induk.
+
+<Visual id="git-merge" />
+
+Setelah tergabung, branch fitur boleh dihapus. Commit-nya tidak hilang karena sudah menjadi bagian
+riwayat `main`.
+
+```bash
+git branch -d fitur-menu
+```
+
+`-d` menolak menghapus branch yang belum tergabung, sehingga pekerjaanmu tidak hilang tanpa sengaja.

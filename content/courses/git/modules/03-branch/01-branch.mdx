@@ -1,0 +1,27 @@
+---
+title: Branch
+description: Jalur terpisah untuk mencoba sesuatu tanpa mengganggu yang sudah jalan.
+duration: 10
+---
+
+## Penunjuk yang bergerak
+
+Branch adalah nama yang menunjuk sebuah commit. Setiap kali kamu commit, branch aktif maju ke commit
+yang baru. **HEAD** menunjukkan branch mana yang sedang aktif.
+
+<Visual id="git-head" />
+
+## Membuat dan berpindah
+
+```bash
+git branch                  # daftar branch, yang aktif diberi *
+git switch -c fitur-kontak  # buat lalu pindah
+git switch main             # kembali
+```
+
+Saat pindah branch, isi folder ikut berubah mengikuti commit yang ditunjuk. Berkas yang kamu buat di
+`fitur-kontak` tidak terlihat di `main` sampai keduanya digabungkan.
+
+<Callout type="note" title="git checkout">
+  Banyak tutorial lama memakai `git checkout -b nama`. Hasilnya sama dengan `git switch -c nama`.
+</Callout>

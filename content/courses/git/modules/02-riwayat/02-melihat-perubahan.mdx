@@ -1,0 +1,28 @@
+---
+title: Melihat perubahan
+description: git status, git diff, dan git log.
+duration: 8
+---
+
+## Apa yang berubah?
+
+```bash
+git status            # berkas mana saja
+git diff              # isi yang berubah tetapi belum di-stage
+git diff --staged     # isi yang akan masuk commit berikutnya
+```
+
+Di keluaran `diff`, baris berawalan `-` dihapus dan baris berawalan `+` ditambahkan.
+
+## Membaca riwayat
+
+```bash
+git log
+git log --oneline
+```
+
+Setiap commit punya **hash**, deretan karakter unik yang dihitung dari isinya. Biasanya cukup tujuh
+karakter pertama untuk menyebut sebuah commit.
+
+Di Git sungguhan, `git show <hash>` menampilkan isi satu commit, dan `git log --graph --oneline --all`
+menggambar semua branch. Grafik di samping terminal latihan menampilkan hal yang sama.

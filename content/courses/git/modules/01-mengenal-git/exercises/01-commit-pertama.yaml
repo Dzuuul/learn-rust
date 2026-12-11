@@ -1,0 +1,14 @@
+title: Commit pertama
+lesson: repository-pertama
+kind: git
+prompt: |
+  Folder ini berisi `README.md` tetapi belum menjadi repository. Jadikan repository, lalu simpan `README.md` dalam satu commit.
+starter: |
+  echo "# Resep Sambal" > README.md
+solution: |
+  git init
+  git add README.md
+  git commit -m "Tambah README"
+hints:
+  - "Mulai dengan `git init`."
+  - "Masukkan berkas ke staging dengan `git add README.md`, lalu `git commit -m \"pesan\"`."

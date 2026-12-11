@@ -1,0 +1,7 @@
+title: Menulis ulang riwayat
+summary: Merapikan commit dan membatalkan dengan aman.
+status: draft
+outline:
+  - Amend dan revert
+  - Reset
+  - Rebase

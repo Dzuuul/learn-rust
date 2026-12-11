@@ -126,17 +126,26 @@ const exercises = defineCollection({
   directory: COURSES,
   include: "*/modules/*/exercises/*.yaml",
   parser: "yaml",
-  schema: z.object({
-    title: z.string(),
-    /** Slug pelajaran (tanpa nomor) di modul yang sama. */
-    lesson: z.string(),
-    prompt: z.string(),
-    starter: z.string(),
-    /** Modul #[cfg(test)] yang ditempel di belakang kode pengguna. Tidak pernah dikirim ke browser. */
-    tests: z.string(),
-    solution: z.string(),
-    hints: z.array(z.string()).default([]),
-  }),
+  schema: z
+    .object({
+      title: z.string(),
+      /** Slug pelajaran (tanpa nomor) di modul yang sama. */
+      lesson: z.string(),
+      prompt: z.string(),
+      /**
+       * "rust": kode diuji dengan `cargo test`.
+       * "git": `starter` berisi perintah penyiapan, `solution` perintah contoh; dinilai simulator.
+       */
+      kind: z.enum(["rust", "git"]).default("rust"),
+      starter: z.string().default(""),
+      /** Modul #[cfg(test)] yang ditempel di belakang kode pengguna. Tidak pernah dikirim ke browser. */
+      tests: z.string().default(""),
+      solution: z.string(),
+      hints: z.array(z.string()).default([]),
+    })
+    .refine((e) => e.kind !== "rust" || (e.starter && e.tests), {
+      message: "Latihan Rust wajib punya `starter` dan `tests`.",
+    }),
   transform: async (doc, context) => {
     const { courseSlug, moduleDir, moduleSlug, moduleId } = locate(doc._meta.directory);
     const { order, slug } = parseOrderedName(doc._meta.fileName.replace(/\.ya?ml$/, ""));
@@ -161,6 +170,7 @@ const exercises = defineCollection({
       lessonId: `${moduleId}/${doc.lesson}`,
       title: doc.title,
       prompt: doc.prompt,
+      kind: doc.kind,
       starter: doc.starter,
       tests: doc.tests,
       solution: doc.solution,

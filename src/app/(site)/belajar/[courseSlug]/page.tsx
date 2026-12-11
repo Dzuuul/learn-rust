@@ -28,6 +28,7 @@ import { CountUp } from "@/features/motion/components/count-up";
 import { KineticText } from "@/features/motion/components/kinetic-text";
 import { Magnetic } from "@/features/motion/components/magnetic";
 import { Reveal } from "@/features/motion/components/reveal";
+import { cn } from "@/lib/utils";
 
 type Props = PageProps<"/belajar/[courseSlug]">;
 
@@ -89,7 +90,13 @@ export default async function CoursePage({ params }: Props) {
                 text={course.title}
                 variant="drop"
                 delay={200}
-                className="mt-5 font-stencil text-[clamp(6rem,30vw,15rem)] leading-[0.8] font-black uppercase"
+                // Judul pendek ("Rust") dibuat raksasa; judul panjang butuh huruf lebih kecil dan jarak baris.
+                className={cn(
+                  "mt-5 font-stencil font-black uppercase",
+                  course.title.length <= 6
+                    ? "text-[clamp(6rem,30vw,15rem)] leading-[0.8]"
+                    : "text-[clamp(3.5rem,13vw,8rem)] leading-[0.9]",
+                )}
               />
               <p className="animate-line-in mt-6 max-w-[50ch] text-xl leading-relaxed [--i:14]">
                 {course.summary}

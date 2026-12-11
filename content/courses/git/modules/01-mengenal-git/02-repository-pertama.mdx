@@ -1,0 +1,42 @@
+---
+title: Repository pertama
+description: git init, git status, git add, dan git commit.
+duration: 10
+---
+
+## Membuat repository
+
+Repository adalah folder proyek yang riwayatnya dicatat Git. Jalankan sekali di dalam folder proyek:
+
+```bash
+git init
+```
+
+Git membuat folder tersembunyi `.git`. Seluruh riwayat ada di situ. Menghapus folder `.git` berarti
+menghapus riwayatnya.
+
+## Melihat keadaan
+
+`git status` adalah perintah yang paling sering kamu pakai. Ia memberi tahu branch aktif, berkas mana
+yang berubah, dan apa yang akan masuk commit berikutnya.
+
+```bash
+git status
+```
+
+## Menyimpan perubahan
+
+Menyimpan di Git terdiri dari dua langkah. Pertama pilih perubahannya, lalu catat:
+
+```bash
+git add README.md
+git commit -m "Tambah README"
+```
+
+- `git add` memasukkan perubahan ke **staging area**.
+- `git commit` menyimpan isi staging area sebagai satu snapshot, dengan pesan yang menjelaskannya.
+
+<Callout type="tip">
+  Jalankan `git status` sebelum dan sesudah `git add`. Cara tercepat memahami Git adalah melihat
+  keadaannya berubah.
+</Callout>

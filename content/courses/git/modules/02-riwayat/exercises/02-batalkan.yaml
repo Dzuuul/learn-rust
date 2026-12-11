@@ -1,0 +1,19 @@
+title: Batalkan yang salah
+lesson: membatalkan
+kind: git
+prompt: |
+  Dua hal keliru: `index.html` tertimpa tulisan `RUSAK`, dan `debug.log` terlanjur di-stage. Kembalikan `index.html` seperti commit terakhir, lalu keluarkan `debug.log` dari staging **tanpa menghapus berkasnya**.
+starter: |
+  git init
+  echo "<h1>Toko Kami</h1>" > index.html
+  git add index.html
+  git commit -m "Tambah halaman toko"
+  echo "RUSAK" > index.html
+  echo "catatan sementara" > debug.log
+  git add debug.log
+solution: |
+  git restore index.html
+  git restore --staged debug.log
+hints:
+  - "`git restore <berkas>` membuang perubahan di working tree."
+  - "Tambahkan `--staged` untuk mengeluarkan berkas dari staging."

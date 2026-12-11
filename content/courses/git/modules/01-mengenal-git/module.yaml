@@ -1,0 +1,43 @@
+title: Mengenal Git
+summary: Apa yang disimpan Git, cara membuat repository, dan tiga area yang dilewati setiap perubahan.
+quiz:
+  - question: Apa hubungan Git dan GitHub?
+    options:
+      - "Git dan GitHub adalah dua nama untuk alat yang sama"
+      - "Git adalah alat version control; GitHub adalah layanan untuk menyimpan repository Git"
+      - "GitHub adalah alat version control; Git hanya antarmuka grafisnya"
+      - "Git hanya bisa dipakai kalau punya akun GitHub"
+    answer: 1
+    explanation: "Git berjalan sepenuhnya di komputermu. GitHub adalah salah satu tempat menyimpan salinan repository di internet."
+  - question: Perintah mana yang menjadikan sebuah folder sebagai repository Git?
+    options:
+      - "`git start`"
+      - "`git new`"
+      - "`git init`"
+      - "`git commit`"
+    answer: 2
+    explanation: "`git init` membuat folder `.git` tempat Git menyimpan seluruh riwayat."
+  - question: Kamu mengubah sebuah berkas lalu langsung menjalankan `git commit -m \"ubah\"`. Berkas itu sudah dilacak tetapi belum di-`add`. Apa yang terjadi?
+    options:
+      - "Perubahan itu ikut di-commit"
+      - "Perubahan itu tidak ikut, karena belum ada di staging area"
+      - "Git menghapus perubahanmu"
+      - "Git otomatis menjalankan `git add` lebih dulu"
+    answer: 1
+    explanation: "Commit hanya mengambil isi staging area. (Opsi `-a` bisa men-stage otomatis berkas yang sudah dilacak, tetapi harus diminta.)"
+  - question: Apa yang disimpan sebuah commit?
+    options:
+      - "Hanya berkas yang namanya berubah"
+      - "Snapshot isi proyek yang ada di staging area, beserta pesan dan induknya"
+      - "Salinan seluruh hard disk"
+      - "Hanya pesan yang kamu tulis"
+    answer: 1
+    explanation: "Setiap commit adalah snapshot proyek. Git menghemat tempat dengan memakai ulang isi berkas yang tidak berubah."
+  - question: "`git status` menampilkan berkas di bagian *Untracked files*. Artinya?"
+    options:
+      - "Berkasnya sudah di-commit"
+      - "Berkasnya rusak"
+      - "Git belum melacak berkas itu karena belum pernah di-`add`"
+      - "Berkasnya ada di GitHub saja"
+    answer: 2
+    explanation: "Berkas baru tidak dilacak sampai kamu memasukkannya ke staging dengan `git add`."
