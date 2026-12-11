@@ -1,0 +1,43 @@
+title: Tipe data dan integritas
+summary: Membuat database menolak data yang salah.
+quiz:
+  - question: "Tipe mana yang tepat untuk menyimpan uang?"
+    options:
+      - "`real`"
+      - "`numeric` atau bilangan bulat satuan terkecil"
+      - "`text`"
+      - "`double precision`"
+    answer: 1
+    explanation: "Bilangan pecahan biner menimbulkan galat pembulatan."
+  - question: "Untuk waktu kejadian lintas zona waktu, gunakan …"
+    options:
+      - "`timestamp`"
+      - "`timestamptz`"
+      - "`text`"
+      - "`date`"
+    answer: 1
+    explanation: "`timestamptz` menyimpan satu titik waktu yang pasti."
+  - question: "Apa gunanya constraint `CHECK`?"
+    options:
+      - "Menolak baris yang melanggar syarat"
+      - "Mempercepat query"
+      - "Membuat indeks"
+      - "Mengenkripsi kolom"
+    answer: 0
+    explanation: "Aturan ditegakkan database, siapa pun yang menulis datanya."
+  - question: "Apa yang dilakukan `ON DELETE CASCADE` pada foreign key?"
+    options:
+      - "Menolak penghapusan induk"
+      - "Ikut menghapus baris anak saat induk dihapus"
+      - "Mengisi NULL"
+      - "Menyalin baris"
+    answer: 1
+    explanation: "Pilih dengan sadar; kadang `RESTRICT` lebih aman."
+  - question: "`UNIQUE` pada kolom `email` menjamin …"
+    options:
+      - "tidak ada dua baris dengan email sama"
+      - "email berformat benar"
+      - "email tidak kosong"
+      - "email terenkripsi"
+    answer: 0
+    explanation: "Untuk wajib isi, tambahkan `NOT NULL`."

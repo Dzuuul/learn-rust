@@ -1,0 +1,43 @@
+title: Transaksi dan hak akses
+summary: Perubahan yang utuh, dan akses seperlunya.
+quiz:
+  - question: "Apa yang dijamin atomicity?"
+    options:
+      - "Semua perubahan dalam transaksi berhasil, atau tidak sama sekali"
+      - "Query selalu cepat"
+      - "Data terenkripsi"
+      - "Tidak ada konflik"
+    answer: 0
+    explanation: "`ROLLBACK` membatalkan seluruhnya."
+  - question: "Di MVCC PostgreSQL, apakah pembaca menghalangi penulis?"
+    options:
+      - "Ya"
+      - "Tidak, pembaca melihat versi baris yang konsisten"
+      - "Hanya malam hari"
+      - "Hanya di replika"
+    answer: 1
+    explanation: "Setiap perubahan membuat versi baris baru."
+  - question: "Apa tugas `VACUUM`?"
+    options:
+      - "Menghapus tabel"
+      - "Membersihkan versi baris lama yang tak terpakai"
+      - "Membuat backup"
+      - "Menambah indeks"
+    answer: 1
+    explanation: "Autovacuum melakukannya otomatis; jangan dimatikan sembarangan."
+  - question: "Prinsip hak akses yang baik untuk aplikasi?"
+    options:
+      - "Pakai superuser"
+      - "Beri hanya hak yang dibutuhkan"
+      - "Satu akun untuk semua"
+      - "Tanpa password"
+    answer: 1
+    explanation: "Least privilege membatasi dampak bila kredensial bocor."
+  - question: "Perintah memberi hak baca tabel `produk` kepada peran `pelapor`?"
+    options:
+      - "`GRANT SELECT ON produk TO pelapor`"
+      - "`ALLOW pelapor READ produk`"
+      - "`GIVE SELECT pelapor`"
+      - "`REVOKE SELECT ON produk`"
+    answer: 0
+    explanation: "`REVOKE` mencabutnya."

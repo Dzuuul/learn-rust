@@ -1,0 +1,23 @@
+---
+title: Constraint
+description: Aturan yang ditegakkan database.
+duration: 10
+---
+
+## Empat yang utama
+
+```sql
+CREATE TABLE akun (
+  id int PRIMARY KEY,
+  email text NOT NULL UNIQUE,
+  saldo int NOT NULL CHECK (saldo >= 0)
+);
+```
+
+## Menambahkan ke tabel yang sudah ada
+
+```sql
+ALTER TABLE akun ADD CONSTRAINT email_berbentuk CHECK (email LIKE '%@%');
+```
+
+Penambahan gagal bila data lama melanggar. Itu informasi berharga: bersihkan datanya dulu.

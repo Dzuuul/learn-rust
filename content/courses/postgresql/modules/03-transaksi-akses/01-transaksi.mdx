@@ -1,0 +1,24 @@
+---
+title: Transaksi
+description: BEGIN, COMMIT, ROLLBACK.
+duration: 10
+---
+
+## Satu kesatuan
+
+```sql
+BEGIN;
+UPDATE rekening SET saldo = saldo - 50000 WHERE id = 1;
+UPDATE rekening SET saldo = saldo + 50000 WHERE id = 2;
+COMMIT;
+```
+
+Bila terjadi kegagalan di tengah, tidak ada perubahan yang tersimpan.
+
+## Mengunci baris
+
+```sql
+SELECT saldo FROM rekening WHERE id = 1 FOR UPDATE;
+```
+
+Transaksi lain yang ingin mengubah baris itu menunggu sampai transaksimu selesai.

@@ -1,0 +1,22 @@
+---
+title: MVCC dan VACUUM
+description: Bagaimana banyak transaksi bekerja bersamaan.
+duration: 10
+---
+
+## Banyak versi baris
+
+`UPDATE` tidak menimpa baris; ia membuat versi baru. Transaksi lain tetap membaca versi yang berlaku
+baginya.
+
+## Sisa versi lama
+
+Versi lama yang tak terlihat siapa pun disebut *dead tuple*. `VACUUM` membebaskan ruangnya.
+
+```sql
+SELECT relname, n_dead_tup, last_autovacuum
+FROM pg_stat_user_tables
+ORDER BY n_dead_tup DESC;
+```
+
+Transaksi yang dibiarkan terbuka lama menghalangi pembersihan.

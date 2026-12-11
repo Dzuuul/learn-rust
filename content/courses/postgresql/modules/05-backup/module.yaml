@@ -1,0 +1,7 @@
+title: Backup dan pemulihan
+summary: Memastikan data bisa kembali.
+status: draft
+outline:
+  - "pg_dump"
+  - "WAL dan PITR"
+  - "Menguji pemulihan"

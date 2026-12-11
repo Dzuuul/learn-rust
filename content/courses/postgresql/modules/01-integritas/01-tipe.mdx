@@ -1,0 +1,25 @@
+---
+title: Memilih tipe data
+description: Tipe yang tepat mencegah masalah sejak awal.
+duration: 10
+---
+
+## Pilihan yang sering dipakai
+
+| Kebutuhan | Tipe |
+|---|---|
+| Pengenal otomatis | `bigint GENERATED ALWAYS AS IDENTITY` |
+| Teks | `text` |
+| Uang | `numeric(12,2)` atau `bigint` (sen) |
+| Titik waktu | `timestamptz` |
+| Benar/salah | `boolean` |
+| Data semi-terstruktur | `jsonb` |
+
+```sql
+CREATE TABLE produk (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nama text NOT NULL,
+  harga numeric(12,2) NOT NULL,
+  dibuat timestamptz NOT NULL DEFAULT now()
+);
+```

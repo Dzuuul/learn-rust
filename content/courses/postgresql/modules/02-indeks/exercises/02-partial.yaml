@@ -1,0 +1,23 @@
+title: Hanya pesanan baru
+lesson: partial
+kind: sql
+prompt: |
+  Antrean kerja hanya membaca pesanan berstatus `baru`, diurutkan menurut `dibuat`. Buat partial index pada `dibuat`.
+starter: |
+  CREATE TABLE pesanan (
+    id int PRIMARY KEY,
+    pelanggan_id int NOT NULL,
+    status text NOT NULL,
+    dibuat date NOT NULL
+  );
+check: |
+  SELECT regexp_replace(indexdef, '^.* USING ', '') AS indeks
+  FROM pg_indexes
+  WHERE tablename = 'pesanan' AND indexname NOT LIKE '%\_pkey'
+  ORDER BY 1;
+tests: |
+  {"ordered": true, "columns": ["indeks"], "rows": [["btree (dibuat) WHERE (status = 'baru'::text)"]]}
+solution: |
+  CREATE INDEX ON pesanan (dibuat) WHERE status = 'baru';
+hints:
+  - "Tambahkan `WHERE` pada `CREATE INDEX`."

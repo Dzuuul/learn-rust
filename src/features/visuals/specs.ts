@@ -468,4 +468,15 @@ export const VISUALS: Record<string, VisualSpec> = {
       { when: "Ya", then: "'use client' pada bagian itu saja", tone: "borrow" },
     ],
   },
+  "pg-indeks": {
+    kind: "branch",
+    title: "Indeks (pelanggan_id, dibuat)",
+    caption: "Urutan kolom menentukan query mana yang terbantu.",
+    input: "CREATE INDEX ON pesanan (pelanggan_id, dibuat)",
+    arms: [
+      { when: "WHERE pelanggan_id = 7", then: "terbantu", tone: "own" },
+      { when: "WHERE pelanggan_id = 7 ORDER BY dibuat", then: "paling cocok", tone: "own" },
+      { when: "WHERE dibuat = '2026-01-01'", then: "kurang terbantu", tone: "warn" },
+    ],
+  },
 };

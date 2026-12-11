@@ -1,0 +1,34 @@
+---
+title: Cheatsheet PostgreSQL DBA
+description: Perintah yang sering dipakai.
+---
+
+## Struktur
+
+```sql
+ALTER TABLE t ADD CHECK (x >= 0);
+ALTER TABLE t ADD UNIQUE (email);
+```
+
+## Indeks
+
+```sql
+CREATE INDEX CONCURRENTLY ON t (a, b);
+CREATE INDEX ON t (a) WHERE status = 'baru';
+EXPLAIN ANALYZE SELECT ...;
+```
+
+## Pemantauan
+
+```sql
+SELECT * FROM pg_stat_activity;
+SELECT relname, n_dead_tup FROM pg_stat_user_tables;
+```
+
+## Akses
+
+```sql
+CREATE ROLE pelapor;
+GRANT SELECT ON t TO pelapor;
+REVOKE SELECT ON t FROM pelapor;
+```

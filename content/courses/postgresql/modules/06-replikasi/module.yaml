@@ -1,0 +1,7 @@
+title: Replikasi
+summary: Salinan yang siap mengambil alih.
+status: draft
+outline:
+  - "Streaming replication"
+  - "Replica baca"
+  - "Failover"

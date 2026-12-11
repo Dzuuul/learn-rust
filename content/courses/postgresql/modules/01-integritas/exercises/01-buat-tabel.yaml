@@ -1,0 +1,23 @@
+title: Tabel yang benar
+lesson: tipe
+kind: sql
+prompt: |
+  Buat tabel `acara` dengan kolom `id` (bigint identity, primary key), `judul` (text, wajib), dan `mulai` (timestamptz, wajib).
+starter: |
+  SELECT 1;
+check: |
+  SELECT column_name, data_type, is_nullable, is_identity
+  FROM information_schema.columns
+  WHERE table_name = 'acara'
+  ORDER BY ordinal_position;
+tests: |
+  {"ordered": true, "columns": ["column_name", "data_type", "is_nullable", "is_identity"], "rows": [["id", "bigint", "NO", "YES"], ["judul", "text", "NO", "NO"], ["mulai", "timestamp with time zone", "NO", "NO"]]}
+solution: |
+  CREATE TABLE acara (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    judul text NOT NULL,
+    mulai timestamptz NOT NULL
+  );
+hints:
+  - "Pengenal: `bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY`."
+  - "Kolom wajib diberi `NOT NULL`."

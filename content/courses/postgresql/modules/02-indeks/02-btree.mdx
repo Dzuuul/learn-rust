@@ -1,0 +1,23 @@
+---
+title: Indeks B-tree
+description: Indeks bawaan dan indeks komposit.
+duration: 12
+---
+
+## Membuat indeks
+
+```sql
+CREATE INDEX ON pesanan (pelanggan_id);
+```
+
+## Komposit
+
+```sql
+CREATE INDEX ON pesanan (pelanggan_id, dibuat);
+```
+
+<Visual id="pg-indeks" />
+
+Taruh kolom yang disaring dengan `=` di depan, lalu kolom untuk rentang atau urutan.
+
+Di produksi, `CREATE INDEX CONCURRENTLY` membangun indeks tanpa menahan penulisan.

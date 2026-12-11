@@ -8,7 +8,11 @@ import { BrowserWorkspace, RunError, type BrowserRun } from "./browser-workspace
 
 export function SqlWorkspace({ exercise }: { exercise: PublicExercise }) {
   async function run(sql: string): Promise<BrowserRun> {
-    const result = await runSqlInBrowser({ setup: exercise.starter, query: sql });
+    const result = await runSqlInBrowser({
+      setup: exercise.starter,
+      query: sql,
+      check: exercise.check,
+    });
     return {
       view: <ResultTable result={result} />,
       submission: result.ok
@@ -32,6 +36,8 @@ export function SqlWorkspace({ exercise }: { exercise: PublicExercise }) {
           </summary>
           <pre className="max-h-72 overflow-auto border-t px-4 py-3 font-mono text-[0.8125rem] leading-relaxed">
             {exercise.starter}
+            {exercise.check &&
+              `\n\n-- Dijalankan sesudah jawabanmu; hasilnya yang dinilai:\n${exercise.check}`}
           </pre>
         </details>
       }

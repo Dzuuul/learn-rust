@@ -1,0 +1,20 @@
+title: Transfer yang utuh
+lesson: transaksi
+kind: sql
+prompt: |
+  Pindahkan 30000 dari rekening 1 ke rekening 2 **dalam satu transaksi**, lalu simpan.
+starter: |
+  CREATE TABLE rekening (id int PRIMARY KEY, saldo int NOT NULL CHECK (saldo >= 0));
+  INSERT INTO rekening VALUES (1, 100000), (2, 5000);
+check: |
+  SELECT id, saldo FROM rekening ORDER BY id;
+tests: |
+  {"ordered": true, "columns": ["id", "saldo"], "rows": [["1", "70000"], ["2", "35000"]]}
+solution: |
+  BEGIN;
+  UPDATE rekening SET saldo = saldo - 30000 WHERE id = 1;
+  UPDATE rekening SET saldo = saldo + 30000 WHERE id = 2;
+  COMMIT;
+hints:
+  - "Mulai dengan `BEGIN`, akhiri dengan `COMMIT`."
+  - "Tanpa `COMMIT`, perubahan dibatalkan."

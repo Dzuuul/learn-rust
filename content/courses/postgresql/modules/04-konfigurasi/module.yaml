@@ -1,0 +1,7 @@
+title: Konfigurasi dan pemantauan
+summary: Parameter penting dan tampilan statistik.
+status: draft
+outline:
+  - "Memory dan koneksi"
+  - "pg_stat_activity"
+  - "pg_stat_statements"

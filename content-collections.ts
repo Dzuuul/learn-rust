@@ -143,7 +143,7 @@ const exercises = defineCollection({
       starter: z.string().default(""),
       /** Modul #[cfg(test)] yang ditempel di belakang kode pengguna. Tidak pernah dikirim ke browser. */
       tests: z.string().default(""),
-      /** Latihan TypeScript: pemanggilan dan pemeriksaan tipe. Terlihat oleh pelajar. */
+      /** Dijalankan sesudah jawaban (wajib untuk ts/react, opsional untuk sql). Terlihat pelajar. */
       check: z.string().default(""),
       solution: z.string(),
       hints: z.array(z.string()).default([]),

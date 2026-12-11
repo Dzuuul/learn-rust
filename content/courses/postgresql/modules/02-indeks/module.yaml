@@ -1,0 +1,43 @@
+title: Indeks dan rencana query
+summary: Memahami mengapa query lambat dan memperbaikinya.
+quiz:
+  - question: "Apa yang dilakukan indeks?"
+    options:
+      - "Mempercepat pencarian dengan biaya tambahan saat menulis"
+      - "Mempercepat semua operasi tanpa biaya"
+      - "Mengurangi ukuran tabel"
+      - "Menjamin urutan hasil"
+    answer: 0
+    explanation: "Setiap indeks harus ikut diperbarui saat data berubah."
+  - question: "Apa arti `Seq Scan` di hasil `EXPLAIN`?"
+    options:
+      - "Seluruh tabel dibaca"
+      - "Indeks dipakai"
+      - "Query gagal"
+      - "Data diurutkan"
+    answer: 0
+    explanation: "Untuk tabel kecil atau sebagian besar baris, itu justru pilihan wajar."
+  - question: "Beda `EXPLAIN` dan `EXPLAIN ANALYZE`?"
+    options:
+      - "`ANALYZE` benar-benar menjalankan query"
+      - "Tidak ada"
+      - "`ANALYZE` hanya memperkirakan"
+      - "`EXPLAIN` menghapus data"
+    answer: 0
+    explanation: "Hati-hati menjalankan `EXPLAIN ANALYZE` pada `DELETE` atau `UPDATE`."
+  - question: "Indeks `(pelanggan_id, dibuat)` paling berguna untuk …"
+    options:
+      - "`WHERE dibuat = ...` saja"
+      - "`WHERE pelanggan_id = ... ORDER BY dibuat`"
+      - "`WHERE total > ...`"
+      - "semua query"
+    answer: 1
+    explanation: "Urutan kolom indeks komposit menentukan kegunaannya."
+  - question: "Apa itu partial index?"
+    options:
+      - "Indeks yang rusak"
+      - "Indeks hanya untuk baris yang memenuhi syarat"
+      - "Indeks setengah kolom"
+      - "Indeks sementara"
+    answer: 1
+    explanation: "Lebih kecil dan murah dirawat."

@@ -1,0 +1,20 @@
+---
+title: Partial dan expression index
+description: Indeks yang pas dengan query-nya.
+duration: 10
+---
+
+## Sebagian baris saja
+
+```sql
+CREATE INDEX ON pesanan (dibuat) WHERE status = 'baru';
+```
+
+## Atas sebuah ekspresi
+
+```sql
+CREATE INDEX ON akun (lower(email));
+SELECT * FROM akun WHERE lower(email) = 'ayu@x.id';
+```
+
+Indeks hanya dipakai bila query menulis ekspresi yang sama.

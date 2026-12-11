@@ -1,0 +1,20 @@
+---
+title: Foreign key
+description: Menjaga hubungan antar tabel.
+duration: 10
+---
+
+## REFERENCES
+
+```sql
+CREATE TABLE pesanan (
+  id int PRIMARY KEY,
+  akun_id int NOT NULL REFERENCES akun (id) ON DELETE RESTRICT
+);
+```
+
+- `RESTRICT` menolak penghapusan induk yang masih dipakai.
+- `CASCADE` ikut menghapus anaknya.
+- `SET NULL` mengosongkan penunjuknya.
+
+PostgreSQL **tidak** otomatis membuat indeks pada kolom foreign key.

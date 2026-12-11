@@ -1,0 +1,21 @@
+title: Akses baca saja
+lesson: peran
+kind: sql
+prompt: |
+  Buat peran `pelapor` yang hanya boleh **membaca** tabel `produk`, tidak boleh mengubahnya, dan tidak boleh membaca `gaji`.
+starter: |
+  DROP ROLE IF EXISTS pelapor;
+  CREATE TABLE produk (id int);
+  CREATE TABLE gaji (id int);
+check: |
+  SELECT has_table_privilege('pelapor', 'produk', 'SELECT') AS baca_produk,
+         has_table_privilege('pelapor', 'produk', 'UPDATE') AS ubah_produk,
+         has_table_privilege('pelapor', 'gaji', 'SELECT') AS baca_gaji;
+tests: |
+  {"ordered": true, "columns": ["baca_produk", "ubah_produk", "baca_gaji"], "rows": [["true", "false", "false"]]}
+solution: |
+  CREATE ROLE pelapor;
+  GRANT SELECT ON produk TO pelapor;
+hints:
+  - "`CREATE ROLE pelapor;`"
+  - "`GRANT SELECT ON produk TO pelapor;`"

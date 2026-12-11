@@ -18,12 +18,27 @@ function toText(value: unknown): string {
   return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
 
-/** Mengosongkan database, menyiapkan data latihan, lalu menjalankan SQL pelajar. */
-export async function runSql(db: PGlite, setup: string, query: string): Promise<SqlResult> {
+/**
+ * Mengosongkan database, menyiapkan data latihan, lalu menjalankan SQL pelajar. Bila ada `check`,
+ * hasil `check` yang dikembalikan (untuk latihan yang jawabannya tidak menghasilkan baris).
+ */
+export async function runSql(
+  db: PGlite,
+  setup: string,
+  query: string,
+  check = "",
+): Promise<SqlResult> {
   // ROLLBACK membereskan transaksi yang mungkin ditinggalkan percobaan sebelumnya.
-  await db.exec("ROLLBACK; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; RESET ALL;");
+  await db.exec(
+    "ROLLBACK; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; RESET ROLE; RESET ALL;",
+  );
   await db.exec(setup);
-  const results = await db.exec(query, { rowMode: "array" });
+  let results = await db.exec(query, { rowMode: "array" });
+  if (check) {
+    // Pemeriksaan berjalan di luar transaksi atau peran yang mungkin ditinggalkan jawaban.
+    await db.exec("ROLLBACK; RESET ROLE;");
+    results = await db.exec(check, { rowMode: "array" });
+  }
   const last = results.findLast((result) => result.fields.length > 0);
   return {
     columns: last?.fields.map((field) => field.name) ?? [],

@@ -1,0 +1,21 @@
+---
+title: Peran dan hak akses
+description: GRANT dan least privilege.
+duration: 10
+---
+
+## Peran
+
+```sql
+CREATE ROLE pelapor LOGIN PASSWORD 'ganti-dengan-password-kuat';
+GRANT USAGE ON SCHEMA public TO pelapor;
+GRANT SELECT ON produk TO pelapor;
+```
+
+## Mencabut
+
+```sql
+REVOKE SELECT ON produk FROM pelapor;
+```
+
+Aplikasi sebaiknya punya peran sendiri, bukan superuser.

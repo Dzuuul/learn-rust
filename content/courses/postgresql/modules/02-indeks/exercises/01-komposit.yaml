@@ -1,0 +1,24 @@
+title: Indeks untuk riwayat pelanggan
+lesson: btree
+kind: sql
+prompt: |
+  Query yang sering dipakai: `WHERE pelanggan_id = ? ORDER BY dibuat`. Buat satu indeks yang pas.
+starter: |
+  CREATE TABLE pesanan (
+    id int PRIMARY KEY,
+    pelanggan_id int NOT NULL,
+    status text NOT NULL,
+    dibuat date NOT NULL
+  );
+check: |
+  SELECT regexp_replace(indexdef, '^.* USING ', '') AS indeks
+  FROM pg_indexes
+  WHERE tablename = 'pesanan' AND indexname NOT LIKE '%\_pkey'
+  ORDER BY 1;
+tests: |
+  {"ordered": true, "columns": ["indeks"], "rows": [["btree (pelanggan_id, dibuat)"]]}
+solution: |
+  CREATE INDEX ON pesanan (pelanggan_id, dibuat);
+hints:
+  - "Satu indeks dua kolom."
+  - "Kolom yang disaring dengan `=` di depan."

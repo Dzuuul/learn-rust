@@ -1,0 +1,23 @@
+---
+title: Membaca EXPLAIN
+description: Melihat apa yang akan dilakukan database.
+duration: 10
+---
+
+## Rencana query
+
+```sql
+EXPLAIN SELECT * FROM pesanan WHERE pelanggan_id = 42;
+```
+
+```text
+Seq Scan on pesanan  (cost=0.00..189.00 rows=10 width=24)
+  Filter: (pelanggan_id = 42)
+```
+
+- `Seq Scan`: membaca seluruh tabel.
+- `Index Scan`: lewat indeks.
+- `rows`: perkiraan jumlah baris. Perkiraan yang jauh meleset sering berarti statistik usang
+  (`ANALYZE nama_tabel`).
+
+`EXPLAIN ANALYZE` menjalankan query dan menampilkan waktu sebenarnya.

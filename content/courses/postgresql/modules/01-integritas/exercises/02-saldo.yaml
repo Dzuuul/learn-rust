@@ -1,0 +1,33 @@
+title: Saldo tidak boleh minus
+lesson: constraint
+kind: sql
+prompt: |
+  Tambahkan aturan pada tabel `akun`: `saldo` tidak boleh negatif, dan `email` harus unik.
+starter: |
+  CREATE TABLE akun (id int PRIMARY KEY, email text NOT NULL, saldo int NOT NULL);
+  INSERT INTO akun VALUES (1, 'ayu@x.id', 100);
+check: |
+  CREATE TEMP TABLE IF NOT EXISTS hasil (urut int, kasus text, hasil text);
+  TRUNCATE hasil;
+  CREATE OR REPLACE FUNCTION pg_temp.coba(urut int, kasus text, perintah text) RETURNS void
+  LANGUAGE plpgsql AS $$
+  BEGIN
+    BEGIN
+      EXECUTE perintah;
+      INSERT INTO hasil VALUES (urut, kasus, 'diterima');
+    EXCEPTION WHEN integrity_constraint_violation THEN
+      INSERT INTO hasil VALUES (urut, kasus, 'ditolak');
+    END;
+  END $$;
+  SELECT pg_temp.coba(1, 'saldo minus', $q$INSERT INTO akun VALUES (2, 'bima@x.id', -1)$q$);
+  SELECT pg_temp.coba(2, 'email kembar', $q$INSERT INTO akun VALUES (3, 'ayu@x.id', 5)$q$);
+  SELECT pg_temp.coba(3, 'data sah', $q$INSERT INTO akun VALUES (4, 'citra@x.id', 0)$q$);
+  SELECT kasus, hasil FROM hasil ORDER BY urut;
+tests: |
+  {"ordered": true, "columns": ["kasus", "hasil"], "rows": [["saldo minus", "ditolak"], ["email kembar", "ditolak"], ["data sah", "diterima"]]}
+solution: |
+  ALTER TABLE akun ADD CHECK (saldo >= 0);
+  ALTER TABLE akun ADD UNIQUE (email);
+hints:
+  - "`ALTER TABLE akun ADD CHECK (...)`"
+  - "`ALTER TABLE akun ADD UNIQUE (email)`"
