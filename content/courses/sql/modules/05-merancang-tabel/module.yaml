@@ -1,0 +1,7 @@
+title: Merancang tabel
+summary: Tipe data, constraint, dan relasi antar tabel.
+status: draft
+outline:
+  - CREATE TABLE dan tipe
+  - Constraint
+  - Normalisasi

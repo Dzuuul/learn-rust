@@ -1,0 +1,28 @@
+---
+title: ORDER BY dan LIMIT
+description: Mengurutkan hasil dan mengambil sebagian.
+duration: 8
+---
+
+## Mengurutkan
+
+```sql
+SELECT nama, harga
+FROM produk
+ORDER BY harga DESC, nama;
+```
+
+`ASC` (naik) adalah bawaan, `DESC` menurun. Kolom kedua dipakai saat kolom pertama sama.
+
+## Membatasi
+
+```sql
+SELECT nama, harga
+FROM produk
+ORDER BY harga DESC
+LIMIT 3;
+```
+
+<Callout type="warning" title="LIMIT tanpa ORDER BY">
+  Tanpa `ORDER BY`, baris mana yang terambil tidak dijamin. Hasilnya bisa berubah sewaktu-waktu.
+</Callout>

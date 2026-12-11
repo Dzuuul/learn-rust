@@ -1,0 +1,36 @@
+title: Termasuk yang belum memesan
+lesson: left-join
+kind: sql
+prompt: |
+  Tampilkan `nama` dan `jumlah_pesanan` (semua status) untuk **semua** pelanggan. Urutkan dari jumlah terbanyak, lalu nama.
+starter: |
+  CREATE TABLE pelanggan (
+    id int PRIMARY KEY,
+    nama text NOT NULL,
+    kota text NOT NULL
+  );
+  CREATE TABLE pesanan (
+    id int PRIMARY KEY,
+    pelanggan_id int NOT NULL REFERENCES pelanggan (id),
+    total int NOT NULL,
+    status text NOT NULL
+  );
+  
+  INSERT INTO pelanggan VALUES
+    (1, 'Ayu', 'Bandung'), (2, 'Bima', 'Surabaya'),
+    (3, 'Citra', 'Bandung'), (4, 'Dedi', 'Medan');
+  INSERT INTO pesanan VALUES
+    (101, 1, 60000, 'selesai'), (102, 2, 45000, 'selesai'),
+    (103, 1, 28000, 'batal'), (104, 3, 90000, 'selesai'),
+    (105, 1, 15000, 'selesai');
+tests: |
+  {"ordered": true, "columns": ["nama", "jumlah_pesanan"], "rows": [["Ayu", "3"], ["Bima", "1"], ["Citra", "1"], ["Dedi", "0"]]}
+solution: |
+  SELECT pl.nama, COUNT(p.id) AS jumlah_pesanan
+  FROM pelanggan AS pl
+  LEFT JOIN pesanan AS p ON p.pelanggan_id = pl.id
+  GROUP BY pl.id, pl.nama
+  ORDER BY jumlah_pesanan DESC, pl.nama;
+hints:
+  - "Mulai dari tabel `pelanggan`, lalu `LEFT JOIN`."
+  - "Hitung `COUNT(p.id)`, bukan `COUNT(*)`."

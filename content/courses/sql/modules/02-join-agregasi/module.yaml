@@ -1,0 +1,43 @@
+title: Join dan agregasi
+summary: Menggabungkan tabel dan meringkas banyak baris menjadi angka.
+quiz:
+  - question: "Apa yang dikembalikan `INNER JOIN`?"
+    options:
+      - "Semua baris tabel kiri"
+      - "Hanya pasangan baris yang memenuhi syarat join"
+      - "Semua kemungkinan pasangan"
+      - "Hanya baris tanpa pasangan"
+    answer: 1
+    explanation: "Baris yang tidak punya pasangan tidak ikut."
+  - question: "Pelanggan tanpa pesanan tetap ingin ditampilkan. Join apa yang dipakai dari tabel pelanggan?"
+    options:
+      - "`INNER JOIN`"
+      - "`LEFT JOIN`"
+      - "Tidak bisa"
+      - "`UNION`"
+    answer: 1
+    explanation: "`LEFT JOIN` mempertahankan semua baris kiri; kolom kanan berisi NULL bila tanpa pasangan."
+  - question: "Apa beda `COUNT(*)` dan `COUNT(p.id)` setelah `LEFT JOIN`?"
+    options:
+      - "Tidak ada bedanya"
+      - "`COUNT(*)` menghitung semua baris; `COUNT(p.id)` melewati NULL"
+      - "`COUNT(p.id)` selalu lebih besar"
+      - "`COUNT(*)` melewati NULL"
+    answer: 1
+    explanation: "Pelanggan tanpa pesanan tetap punya satu baris hasil join, tetapi `p.id`-nya NULL."
+  - question: "Klausa mana yang menyaring hasil kelompok?"
+    options:
+      - "`WHERE`"
+      - "`HAVING`"
+      - "`ORDER BY`"
+      - "`LIMIT`"
+    answer: 1
+    explanation: "`WHERE` menyaring baris sebelum dikelompokkan; `HAVING` menyaring kelompoknya."
+  - question: "Kolom di `SELECT` yang tidak berada di dalam fungsi agregat harus …"
+    options:
+      - "ditulis di `GROUP BY` (atau ditentukan oleh primary key yang dikelompokkan)"
+      - "diberi alias"
+      - "bertipe angka"
+      - "ditulis di `HAVING`"
+    answer: 0
+    explanation: "Tanpa itu database tidak tahu nilai mana yang ditampilkan untuk satu kelompok."

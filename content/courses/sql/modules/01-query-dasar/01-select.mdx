@@ -1,0 +1,33 @@
+---
+title: SELECT
+description: Mengambil kolom dari tabel.
+duration: 8
+---
+
+## Tabel, baris, dan kolom
+
+Database relasional menyimpan data dalam **tabel**. Setiap **kolom** punya nama dan tipe, setiap
+**baris** adalah satu catatan.
+
+## Mengambil data
+
+```sql
+SELECT nama, harga
+FROM produk;
+```
+
+`SELECT` menyebut kolom yang diinginkan, `FROM` menyebut tabelnya. `SELECT *` mengambil semua kolom:
+praktis saat menjelajah, tetapi di kode aplikasi sebaiknya sebutkan kolomnya.
+
+## Memberi nama kolom hasil
+
+```sql
+SELECT nama, harga * stok AS nilai_stok
+FROM produk;
+```
+
+Kolom hasil boleh berupa hitungan. `AS` memberinya nama.
+
+<Callout type="note">
+  Teks ditulis dengan kutip tunggal (`'bumbu'`). Kutip ganda dipakai untuk nama tabel atau kolom.
+</Callout>

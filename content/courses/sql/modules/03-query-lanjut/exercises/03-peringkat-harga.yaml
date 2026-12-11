@@ -1,0 +1,30 @@
+title: Peringkat harga
+lesson: window
+kind: sql
+prompt: |
+  Tampilkan `nama`, `kategori`, dan `peringkat` harga tiap produk **di dalam kategorinya** (1 = termahal).
+starter: |
+  CREATE TABLE produk (
+    id int PRIMARY KEY,
+    nama text NOT NULL,
+    kategori text NOT NULL,
+    harga int NOT NULL,
+    stok int NOT NULL
+  );
+  
+  INSERT INTO produk VALUES
+    (1, 'Kopi Gayo', 'minuman', 45000, 12),
+    (2, 'Teh Melati', 'minuman', 18000, 0),
+    (3, 'Keripik Tempe', 'camilan', 15000, 30),
+    (4, 'Sambal Bawang', 'bumbu', 28000, 8),
+    (5, 'Gula Aren', 'bumbu', 22000, 20),
+    (6, 'Dodol Garut', 'camilan', 35000, 5);
+tests: |
+  {"ordered": false, "columns": ["nama", "kategori", "peringkat"], "rows": [["Kopi Gayo", "minuman", "1"], ["Teh Melati", "minuman", "2"], ["Dodol Garut", "camilan", "1"], ["Keripik Tempe", "camilan", "2"], ["Sambal Bawang", "bumbu", "1"], ["Gula Aren", "bumbu", "2"]]}
+solution: |
+  SELECT nama, kategori,
+         RANK() OVER (PARTITION BY kategori ORDER BY harga DESC) AS peringkat
+  FROM produk;
+hints:
+  - "Gunakan `RANK() OVER (...)`."
+  - "Di dalam `OVER`: `PARTITION BY kategori ORDER BY harga DESC`."

@@ -135,16 +135,17 @@ const exercises = defineCollection({
       /**
        * "rust": kode diuji dengan `cargo test`.
        * "git": `starter` berisi perintah penyiapan, `solution` perintah contoh; dinilai simulator.
+       * "sql": `starter` berisi tabel dan data awal, `tests` hasil yang diharapkan (JSON).
        */
-      kind: z.enum(["rust", "git"]).default("rust"),
+      kind: z.enum(["rust", "git", "sql"]).default("rust"),
       starter: z.string().default(""),
       /** Modul #[cfg(test)] yang ditempel di belakang kode pengguna. Tidak pernah dikirim ke browser. */
       tests: z.string().default(""),
       solution: z.string(),
       hints: z.array(z.string()).default([]),
     })
-    .refine((e) => e.kind !== "rust" || (e.starter && e.tests), {
-      message: "Latihan Rust wajib punya `starter` dan `tests`.",
+    .refine((e) => e.kind === "git" || (e.starter && e.tests), {
+      message: "Latihan Rust dan SQL wajib punya `starter` dan `tests`.",
     }),
   transform: async (doc, context) => {
     const { courseSlug, moduleDir, moduleSlug, moduleId } = locate(doc._meta.directory);

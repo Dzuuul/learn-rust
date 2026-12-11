@@ -1,0 +1,43 @@
+title: Query dasar
+summary: Memilih kolom, menyaring baris, dan mengurutkan hasil.
+quiz:
+  - question: "Apa fungsi klausa `WHERE`?"
+    options:
+      - "Memilih kolom yang ditampilkan"
+      - "Menyaring baris berdasarkan syarat"
+      - "Mengurutkan hasil"
+      - "Membuat tabel baru"
+    answer: 1
+    explanation: "`WHERE` menentukan baris mana yang lolos. Kolom dipilih di `SELECT`."
+  - question: "Bagaimana mencari baris yang kolom `telepon`-nya NULL?"
+    options:
+      - "`WHERE telepon = NULL`"
+      - "`WHERE telepon == ''`"
+      - "`WHERE telepon IS NULL`"
+      - "`WHERE NOT telepon`"
+    answer: 2
+    explanation: "NULL berarti tidak diketahui, sehingga `= NULL` tidak pernah bernilai benar. Pakai `IS NULL`."
+  - question: "Tanpa `ORDER BY`, bagaimana urutan baris hasil query?"
+    options:
+      - "Selalu sesuai urutan data dimasukkan"
+      - "Selalu menurut primary key"
+      - "Tidak dijamin"
+      - "Selalu alfabetis"
+    answer: 2
+    explanation: "Database bebas mengembalikan baris dalam urutan apa pun."
+  - question: "Apa hasil `ORDER BY harga DESC LIMIT 1`?"
+    options:
+      - "Produk termurah"
+      - "Produk termahal"
+      - "Semua produk"
+      - "Satu produk acak"
+    answer: 1
+    explanation: "`DESC` mengurutkan dari besar ke kecil, lalu `LIMIT 1` mengambil baris pertama."
+  - question: "Kondisi mana yang setara dengan `kategori = 'bumbu' OR kategori = 'camilan'`?"
+    options:
+      - "`kategori IN ('bumbu', 'camilan')`"
+      - "`kategori = 'bumbu' AND kategori = 'camilan'`"
+      - "`kategori BETWEEN 'bumbu' OR 'camilan'`"
+      - "`kategori LIKE 'bumbu camilan'`"
+    answer: 0
+    explanation: "`IN` memeriksa apakah nilainya ada di dalam daftar."

@@ -1,0 +1,25 @@
+---
+title: Subquery
+description: Memakai hasil satu query di query lain.
+duration: 8
+---
+
+## Query di dalam query
+
+Produk mana yang lebih mahal dari rata-rata? Rata-ratanya harus dihitung dulu:
+
+```sql
+SELECT nama, harga
+FROM produk
+WHERE harga > (SELECT AVG(harga) FROM produk);
+```
+
+Query di dalam kurung menghasilkan satu nilai, yang dipakai sebagai pembanding.
+
+## Subquery berisi daftar
+
+```sql
+SELECT nama
+FROM pelanggan
+WHERE id IN (SELECT pelanggan_id FROM pesanan WHERE status = 'batal');
+```

@@ -1,0 +1,7 @@
+title: Transaksi
+summary: Menjaga data tetap benar saat banyak perubahan terjadi bersamaan.
+status: draft
+outline:
+  - BEGIN, COMMIT, ROLLBACK
+  - ACID
+  - Tingkat isolasi

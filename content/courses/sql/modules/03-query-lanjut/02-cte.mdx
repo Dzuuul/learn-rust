@@ -1,0 +1,21 @@
+---
+title: CTE dengan WITH
+description: Memecah query panjang menjadi langkah bernama.
+duration: 10
+---
+
+## Memberi nama pada langkah
+
+```sql
+WITH belanja AS (
+  SELECT pelanggan_id, SUM(total) AS total_belanja
+  FROM pesanan
+  GROUP BY pelanggan_id
+)
+SELECT pl.nama, b.total_belanja
+FROM belanja AS b
+JOIN pelanggan AS pl ON pl.id = b.pelanggan_id
+WHERE b.total_belanja > 50000;
+```
+
+CTE hanya hidup selama query itu. Manfaat utamanya keterbacaan: tiap langkah punya nama.

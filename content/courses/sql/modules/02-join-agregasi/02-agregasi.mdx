@@ -1,0 +1,33 @@
+---
+title: GROUP BY dan HAVING
+description: Menghitung total, jumlah, dan rata-rata per kelompok.
+duration: 12
+---
+
+## Fungsi agregat
+
+`COUNT`, `SUM`, `AVG`, `MIN`, dan `MAX` meringkas banyak baris menjadi satu nilai.
+
+```sql
+SELECT status, COUNT(*) AS jumlah, SUM(total) AS nilai
+FROM pesanan
+GROUP BY status;
+```
+
+## Menyaring kelompok
+
+```sql
+SELECT pelanggan_id, SUM(total) AS total_belanja
+FROM pesanan
+WHERE status = 'selesai'
+GROUP BY pelanggan_id
+HAVING SUM(total) > 50000;
+```
+
+## Urutan kerja query
+
+Query ditulis mulai dari `SELECT`, tetapi secara logis dikerjakan dengan urutan lain:
+
+<Visual id="sql-urutan" />
+
+Karena itu alias dari `SELECT` belum bisa dipakai di `WHERE`.

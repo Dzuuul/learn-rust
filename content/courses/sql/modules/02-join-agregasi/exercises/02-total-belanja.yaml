@@ -1,0 +1,36 @@
+title: Total belanja
+lesson: agregasi
+kind: sql
+prompt: |
+  Tampilkan `nama` dan `total_belanja` tiap pelanggan yang punya pesanan `selesai`, hanya menghitung pesanan itu.
+starter: |
+  CREATE TABLE pelanggan (
+    id int PRIMARY KEY,
+    nama text NOT NULL,
+    kota text NOT NULL
+  );
+  CREATE TABLE pesanan (
+    id int PRIMARY KEY,
+    pelanggan_id int NOT NULL REFERENCES pelanggan (id),
+    total int NOT NULL,
+    status text NOT NULL
+  );
+  
+  INSERT INTO pelanggan VALUES
+    (1, 'Ayu', 'Bandung'), (2, 'Bima', 'Surabaya'),
+    (3, 'Citra', 'Bandung'), (4, 'Dedi', 'Medan');
+  INSERT INTO pesanan VALUES
+    (101, 1, 60000, 'selesai'), (102, 2, 45000, 'selesai'),
+    (103, 1, 28000, 'batal'), (104, 3, 90000, 'selesai'),
+    (105, 1, 15000, 'selesai');
+tests: |
+  {"ordered": false, "columns": ["nama", "total_belanja"], "rows": [["Ayu", "75000"], ["Bima", "45000"], ["Citra", "90000"]]}
+solution: |
+  SELECT pl.nama, SUM(p.total) AS total_belanja
+  FROM pelanggan AS pl
+  JOIN pesanan AS p ON p.pelanggan_id = pl.id
+  WHERE p.status = 'selesai'
+  GROUP BY pl.id, pl.nama;
+hints:
+  - "Pakai `SUM(...) AS total_belanja`."
+  - "Kelompokkan per pelanggan dengan `GROUP BY`."

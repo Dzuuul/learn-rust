@@ -1,0 +1,43 @@
+title: Subquery, CTE, dan window function
+summary: Menyusun query bertingkat dan menghitung tanpa kehilangan baris.
+quiz:
+  - question: "Apa itu subquery?"
+    options:
+      - "Query di dalam query lain"
+      - "Query yang gagal"
+      - "Tabel sementara permanen"
+      - "Indeks tambahan"
+    answer: 0
+    explanation: "Hasil query dalam dipakai oleh query luar."
+  - question: "Apa gunanya `WITH nama AS (...)`?"
+    options:
+      - "Menyimpan tabel secara permanen"
+      - "Memberi nama pada hasil query agar bisa dipakai di query utama"
+      - "Menghapus data"
+      - "Membuat indeks"
+    answer: 1
+    explanation: "Itu Common Table Expression (CTE). Berlaku hanya selama query tersebut."
+  - question: "Apa beda window function dan `GROUP BY`?"
+    options:
+      - "Window function mempertahankan setiap baris"
+      - "Window function selalu lebih lambat"
+      - "`GROUP BY` mempertahankan setiap baris"
+      - "Tidak ada bedanya"
+    answer: 0
+    explanation: "`GROUP BY` meringkas baris menjadi satu per kelompok; window function menambah kolom hitungan di tiap baris."
+  - question: "Apa arti `PARTITION BY kategori` di dalam `OVER`?"
+    options:
+      - "Memecah tabel secara fisik"
+      - "Menghitung terpisah untuk tiap kategori"
+      - "Mengurutkan hasil akhir"
+      - "Menyaring kategori"
+    answer: 1
+    explanation: "Setiap kategori menjadi jendela hitungannya sendiri."
+  - question: "Dua baris bernilai sama di peringkat 1. Apa peringkat berikutnya dengan `RANK()`?"
+    options:
+      - "1"
+      - "2"
+      - "3"
+      - "Acak"
+    answer: 2
+    explanation: "`RANK` melompati nomor sesudah nilai kembar. `DENSE_RANK` memberi 2."

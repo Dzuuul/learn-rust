@@ -1,0 +1,29 @@
+---
+title: JOIN
+description: Menggabungkan baris dari dua tabel.
+duration: 10
+---
+
+## Kenapa data dipisah?
+
+Nama pelanggan disimpan sekali di tabel `pelanggan`. Tabel `pesanan` cukup menyimpan `pelanggan_id`.
+Kolom penunjuk seperti ini disebut **foreign key**.
+
+## Menggabungkan kembali
+
+```sql
+SELECT pesanan.id, pelanggan.nama
+FROM pesanan
+JOIN pelanggan ON pelanggan.id = pesanan.pelanggan_id;
+```
+
+`ON` menyatakan baris mana yang berpasangan. `JOIN` sama dengan `INNER JOIN`.
+
+## Alias tabel
+
+```sql
+SELECT p.id, pl.nama
+FROM pesanan AS p
+JOIN pelanggan AS pl ON pl.id = p.pelanggan_id
+WHERE p.status = 'selesai';
+```

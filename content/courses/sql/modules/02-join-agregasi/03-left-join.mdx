@@ -1,0 +1,29 @@
+---
+title: LEFT JOIN
+description: Mempertahankan baris yang tidak punya pasangan.
+duration: 10
+---
+
+## Baris tanpa pasangan
+
+Dedi belum pernah memesan. Dengan `JOIN` biasa, Dedi hilang dari hasil. `LEFT JOIN` mempertahankan
+semua baris tabel di sebelah kiri:
+
+```sql
+SELECT pl.nama, p.id AS pesanan_id
+FROM pelanggan AS pl
+LEFT JOIN pesanan AS p ON p.pelanggan_id = pl.id;
+```
+
+<Visual id="sql-left-join" />
+
+## Menghitung dengan benar
+
+```sql
+SELECT pl.nama, COUNT(p.id) AS jumlah_pesanan
+FROM pelanggan AS pl
+LEFT JOIN pesanan AS p ON p.pelanggan_id = pl.id
+GROUP BY pl.id, pl.nama;
+```
+
+`COUNT(p.id)` melewati NULL, jadi Dedi mendapat 0. `COUNT(*)` akan menghitungnya 1.

@@ -412,4 +412,28 @@ export const VISUALS: Record<string, VisualSpec> = {
       { label: "fitur-menu", bars: [{ from: 2, to: 3, text: "menu", tone: "borrow" }] },
     ],
   },
+  "sql-urutan": {
+    kind: "chain",
+    title: "Urutan logis sebuah query",
+    caption: "WHERE menyaring baris, HAVING menyaring kelompok.",
+    steps: [
+      { label: "FROM / JOIN", tone: "idle" },
+      { label: "WHERE", tone: "borrow" },
+      { label: "GROUP BY", tone: "active" },
+      { label: "HAVING", tone: "borrow" },
+      { label: "SELECT", tone: "own" },
+      { label: "ORDER BY / LIMIT", tone: "idle" },
+    ],
+  },
+  "sql-left-join": {
+    kind: "branch",
+    title: "LEFT JOIN tidak membuang baris kiri",
+    caption: "Pelanggan tanpa pesanan tetap muncul, dengan kolom pesanan berisi NULL.",
+    input: "pelanggan LEFT JOIN pesanan",
+    arms: [
+      { when: "Ayu (3 pesanan)", then: "tiga baris", tone: "own" },
+      { when: "Bima (1 pesanan)", then: "satu baris", tone: "own" },
+      { when: "Dedi (tanpa pesanan)", then: "satu baris, pesanan_id NULL", tone: "warn" },
+    ],
+  },
 };

@@ -1,0 +1,19 @@
+terms:
+  - term: Tabel
+    definition: Kumpulan baris dengan kolom yang sama.
+  - term: Primary key
+    definition: Kolom yang membedakan setiap baris secara unik.
+  - term: Foreign key
+    definition: Kolom yang menunjuk ke primary key tabel lain.
+  - term: "NULL"
+    definition: Penanda bahwa sebuah nilai tidak diketahui atau tidak ada.
+  - term: Join
+    definition: Menggabungkan baris dari dua tabel berdasarkan sebuah syarat.
+  - term: Agregat
+    english: aggregate function
+    definition: Fungsi yang meringkas banyak baris menjadi satu nilai, misalnya SUM atau COUNT.
+  - term: CTE
+    english: Common Table Expression
+    definition: Hasil query yang diberi nama dengan WITH, berlaku selama satu query.
+  - term: Window function
+    definition: Hitungan atas sekumpulan baris yang tidak meringkas barisnya.

@@ -13,6 +13,7 @@ import { trackReward } from "@/features/rewards/queries";
 import { allowExecution, codeSchema, RATE_LIMIT_MESSAGE } from "@/features/runner/guard";
 import { parseTestOutput } from "@/features/runner/lib/parse-test-output";
 import { executeRust, RunnerUnavailableError } from "@/features/runner/rust-playground";
+import { gradeSql, submissionSchema } from "@/features/sql/grade";
 import type { ActionResult } from "@/lib/action-result";
 import type { CheckedExercise, ExerciseCheck } from "./types";
 
@@ -29,9 +30,8 @@ async function checkRust(exercise: Exercise, code: string): Promise<ExerciseChec
   };
 }
 
-/** Perintah git pelajar dijalankan ulang di simulator, lalu keadaan akhirnya dibandingkan. */
-function checkGit(exercise: Exercise, commands: string): ExerciseCheck {
-  const tests = gradeGit(exercise.starter, exercise.solution, commands);
+/** Laporan untuk latihan yang dinilai tanpa kompilator (git dan SQL). */
+function toReport(tests: ExerciseCheck["tests"]): ExerciseCheck {
   const failedCount = tests.filter((t) => !t.passed).length;
   return {
     compiled: true,
@@ -42,6 +42,18 @@ function checkGit(exercise: Exercise, commands: string): ExerciseCheck {
     passed: failedCount === 0,
     compilerOutput: "",
   };
+}
+
+/**
+ * SQL dijalankan di browser pelajar (VPS tidak menjalankan SQL siapa pun). Server hanya
+ * membandingkan hasilnya dengan hasil yang diharapkan, yang tidak pernah dikirim ke browser.
+ */
+function checkSql(exercise: Exercise, payload: string): ExerciseCheck | null {
+  try {
+    return toReport(gradeSql(exercise.tests, submissionSchema.parse(JSON.parse(payload))));
+  } catch {
+    return null;
+  }
 }
 
 export async function checkExercise(
@@ -59,16 +71,22 @@ export async function checkExercise(
 
   if (!(await allowExecution())) return { ok: false, error: RATE_LIMIT_MESSAGE };
 
-  let report: ExerciseCheck;
+  let report: ExerciseCheck | null;
   try {
-    report =
-      exercise.kind === "git"
-        ? checkGit(exercise, parsed.data)
-        : await checkRust(exercise, parsed.data);
+    // Perintah git dijalankan ulang di simulator, lalu keadaan akhirnya dibandingkan.
+    if (exercise.kind === "git") {
+      report = toReport(gradeGit(exercise.starter, exercise.solution, parsed.data));
+    } else if (exercise.kind === "sql") {
+      report = checkSql(exercise, parsed.data);
+    } else {
+      report = await checkRust(exercise, parsed.data);
+    }
   } catch (error) {
     if (error instanceof RunnerUnavailableError) return { ok: false, error: error.message };
     throw error;
   }
+  if (!report) return { ok: false, error: "Jawaban tidak bisa dibaca. Jalankan lagi query-mu." };
+  const passed = report.passed;
 
   const user = await getCurrentUser();
   let reward: RewardGain | null = null;
@@ -76,7 +94,7 @@ export async function checkExercise(
     reward = await trackReward(user.id, async () => {
       await getDb()
         .insert(exerciseSubmissions)
-        .values({ userId: user.id, exerciseId, code: parsed.data, passed: report.passed });
+        .values({ userId: user.id, exerciseId, code: parsed.data, passed });
       await recordActivity(user.id);
     });
     // Chip XP di header ikut diperbarui.

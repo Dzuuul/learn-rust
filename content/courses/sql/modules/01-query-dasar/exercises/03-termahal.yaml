@@ -1,0 +1,28 @@
+title: Tiga termahal
+lesson: order-limit
+kind: sql
+prompt: |
+  Tampilkan `nama` dan `harga` tiga produk termahal, diurutkan dari yang paling mahal.
+starter: |
+  CREATE TABLE produk (
+    id int PRIMARY KEY,
+    nama text NOT NULL,
+    kategori text NOT NULL,
+    harga int NOT NULL,
+    stok int NOT NULL
+  );
+  
+  INSERT INTO produk VALUES
+    (1, 'Kopi Gayo', 'minuman', 45000, 12),
+    (2, 'Teh Melati', 'minuman', 18000, 0),
+    (3, 'Keripik Tempe', 'camilan', 15000, 30),
+    (4, 'Sambal Bawang', 'bumbu', 28000, 8),
+    (5, 'Gula Aren', 'bumbu', 22000, 20),
+    (6, 'Dodol Garut', 'camilan', 35000, 5);
+tests: |
+  {"ordered": true, "columns": ["nama", "harga"], "rows": [["Kopi Gayo", "45000"], ["Dodol Garut", "35000"], ["Sambal Bawang", "28000"]]}
+solution: |
+  SELECT nama, harga FROM produk ORDER BY harga DESC LIMIT 3;
+hints:
+  - "Urutkan dengan `ORDER BY harga DESC`."
+  - "Ambil tiga baris dengan `LIMIT 3`."

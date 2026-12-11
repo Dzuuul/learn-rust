@@ -1,0 +1,7 @@
+title: Indeks dan kecepatan
+summary: Membaca rencana query dan membuatnya lebih cepat.
+status: draft
+outline:
+  - Cara kerja indeks
+  - EXPLAIN
+  - Indeks komposit

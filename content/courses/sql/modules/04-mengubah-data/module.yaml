@@ -1,0 +1,7 @@
+title: Mengubah data
+summary: Menambah, memperbarui, dan menghapus baris dengan aman.
+status: draft
+outline:
+  - INSERT dan RETURNING
+  - UPDATE dan DELETE
+  - Upsert

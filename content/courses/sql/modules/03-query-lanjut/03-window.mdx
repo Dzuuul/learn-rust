@@ -1,0 +1,26 @@
+---
+title: Window function
+description: Peringkat dan hitungan per kelompok tanpa meringkas baris.
+duration: 12
+---
+
+## Menghitung tanpa menggabung baris
+
+```sql
+SELECT nama, kategori, harga,
+       AVG(harga) OVER (PARTITION BY kategori) AS rata_kategori
+FROM produk;
+```
+
+Setiap produk tetap tampil, ditambah rata-rata kategorinya.
+
+## Peringkat
+
+```sql
+SELECT nama, kategori,
+       RANK() OVER (PARTITION BY kategori ORDER BY harga DESC) AS peringkat
+FROM produk;
+```
+
+`ROW_NUMBER` selalu memberi nomor unik, `RANK` memberi nomor sama untuk nilai kembar lalu melompat,
+`DENSE_RANK` tidak melompat.

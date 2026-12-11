@@ -1,0 +1,29 @@
+title: Camilan dan bumbu terjangkau
+lesson: where
+kind: sql
+prompt: |
+  Tampilkan `nama` produk berkategori `camilan` atau `bumbu` yang stoknya masih ada dan harganya di bawah 30000.
+starter: |
+  CREATE TABLE produk (
+    id int PRIMARY KEY,
+    nama text NOT NULL,
+    kategori text NOT NULL,
+    harga int NOT NULL,
+    stok int NOT NULL
+  );
+  
+  INSERT INTO produk VALUES
+    (1, 'Kopi Gayo', 'minuman', 45000, 12),
+    (2, 'Teh Melati', 'minuman', 18000, 0),
+    (3, 'Keripik Tempe', 'camilan', 15000, 30),
+    (4, 'Sambal Bawang', 'bumbu', 28000, 8),
+    (5, 'Gula Aren', 'bumbu', 22000, 20),
+    (6, 'Dodol Garut', 'camilan', 35000, 5);
+tests: |
+  {"ordered": false, "columns": ["nama"], "rows": [["Keripik Tempe"], ["Sambal Bawang"], ["Gula Aren"]]}
+solution: |
+  SELECT nama FROM produk
+  WHERE kategori IN ('camilan', 'bumbu') AND stok > 0 AND harga < 30000;
+hints:
+  - "Ada tiga syarat; hubungkan dengan `AND`."
+  - "Dua kategori sekaligus: `kategori IN (...)`."

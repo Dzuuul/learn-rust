@@ -1,0 +1,32 @@
+---
+title: WHERE
+description: Menyaring baris dengan syarat.
+duration: 10
+---
+
+## Menyaring
+
+```sql
+SELECT nama, harga
+FROM produk
+WHERE harga < 30000;
+```
+
+Operator yang sering dipakai: `=`, `<>`, `<`, `<=`, `>`, `>=`, `IN`, `BETWEEN`, dan `LIKE`.
+
+## Menggabungkan syarat
+
+```sql
+SELECT nama
+FROM produk
+WHERE kategori IN ('camilan', 'bumbu')
+  AND stok > 0;
+```
+
+`AND` dikerjakan lebih dulu daripada `OR`. Kalau keduanya dipakai bersama, beri tanda kurung supaya
+maksudnya jelas.
+
+## NULL
+
+`NULL` berarti nilainya tidak diketahui. Membandingkan apa pun dengan `NULL` memakai `=` tidak pernah
+bernilai benar. Gunakan `IS NULL` atau `IS NOT NULL`.

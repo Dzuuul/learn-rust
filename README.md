@@ -142,6 +142,13 @@ Latihan dengan `kind: git` memakai simulator di `src/features/git-sim` (dipakai 
 `starter` berisi perintah penyiapan, `solution` perintah contoh. Penilaian membandingkan keadaan
 akhir repo, bukan teks perintahnya. Test memastikan setiap solusi berjalan tanpa error.
 
+### Latihan SQL
+
+Latihan dengan `kind: sql` menjalankan PostgreSQL (PGlite, WASM) di web worker browser, sehingga VPS
+tidak menjalankan SQL siapa pun. `starter` berisi tabel dan data awal, `tests` berisi hasil yang
+diharapkan (`ordered`, `columns`, `rows` sebagai teks), `solution` contoh query. Server hanya
+membandingkan baris hasil yang dikirim browser. Test menjalankan setiap solusi.
+
 ## Skor, rank, dan papan peringkat
 
 XP tidak disimpan: selalu dihitung ulang dari progres (`lesson_progress`, `exercise_submissions`,

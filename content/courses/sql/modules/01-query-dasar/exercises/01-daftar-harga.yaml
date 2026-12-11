@@ -1,0 +1,27 @@
+title: Daftar harga
+lesson: select
+kind: sql
+prompt: |
+  Tampilkan kolom `nama` dan `harga` dari semua produk.
+starter: |
+  CREATE TABLE produk (
+    id int PRIMARY KEY,
+    nama text NOT NULL,
+    kategori text NOT NULL,
+    harga int NOT NULL,
+    stok int NOT NULL
+  );
+  
+  INSERT INTO produk VALUES
+    (1, 'Kopi Gayo', 'minuman', 45000, 12),
+    (2, 'Teh Melati', 'minuman', 18000, 0),
+    (3, 'Keripik Tempe', 'camilan', 15000, 30),
+    (4, 'Sambal Bawang', 'bumbu', 28000, 8),
+    (5, 'Gula Aren', 'bumbu', 22000, 20),
+    (6, 'Dodol Garut', 'camilan', 35000, 5);
+tests: |
+  {"ordered": false, "columns": ["nama", "harga"], "rows": [["Kopi Gayo", "45000"], ["Teh Melati", "18000"], ["Keripik Tempe", "15000"], ["Sambal Bawang", "28000"], ["Gula Aren", "22000"], ["Dodol Garut", "35000"]]}
+solution: |
+  SELECT nama, harga FROM produk;
+hints:
+  - "Sebut kedua kolomnya, dipisah koma, lalu `FROM produk`."

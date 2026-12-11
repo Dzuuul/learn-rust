@@ -1,6 +1,7 @@
 "use client";
 
 import { rust } from "@codemirror/lang-rust";
+import { PostgreSQL, sql } from "@codemirror/lang-sql";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { EditorView } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
@@ -63,10 +64,12 @@ export type CodeEditorProps = {
   label: string;
   minHeight?: string;
   height?: string;
+  language?: "rust" | "sql";
 };
 
+const languages = { rust: rust(), sql: sql({ dialect: PostgreSQL }) };
+
 const baseExtensions = [
-  rust(),
   editorTheme,
   syntaxHighlighting(highlightStyle),
   indentUnit.of("    "),
@@ -80,10 +83,15 @@ export function CodeEditor({
   label,
   minHeight = "12rem",
   height,
+  language = "rust",
 }: CodeEditorProps) {
   const extensions = useMemo(
-    () => [...baseExtensions, EditorView.contentAttributes.of({ "aria-label": label })],
-    [label],
+    () => [
+      languages[language],
+      ...baseExtensions,
+      EditorView.contentAttributes.of({ "aria-label": label }),
+    ],
+    [label, language],
   );
 
   /** Ditangkap di fase capture agar CodeMirror tidak ikut menyisipkan baris baru. */

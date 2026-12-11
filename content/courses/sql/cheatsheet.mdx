@@ -1,0 +1,38 @@
+---
+title: Cheatsheet SQL
+description: Pola query yang paling sering dipakai.
+---
+
+## Mengambil data
+
+```sql
+SELECT kolom FROM tabel
+WHERE syarat
+ORDER BY kolom DESC
+LIMIT 10;
+```
+
+## Menggabungkan
+
+```sql
+SELECT a.nama, b.total
+FROM pelanggan AS a
+LEFT JOIN pesanan AS b ON b.pelanggan_id = a.id;
+```
+
+## Meringkas
+
+```sql
+SELECT kategori, COUNT(*), SUM(harga)
+FROM produk
+GROUP BY kategori
+HAVING COUNT(*) > 1;
+```
+
+## CTE dan window
+
+```sql
+WITH ringkasan AS (SELECT ...)
+SELECT *, RANK() OVER (PARTITION BY kategori ORDER BY harga DESC)
+FROM ringkasan;
+```
