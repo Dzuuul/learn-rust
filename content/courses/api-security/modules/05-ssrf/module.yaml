@@ -1,0 +1,7 @@
+title: SSRF dan integrasi
+summary: Hati-hati saat server memanggil keluar.
+status: draft
+outline:
+  - "SSRF"
+  - "Webhook"
+  - "API pihak ketiga"

@@ -1,0 +1,7 @@
+title: Graph
+summary: Simpul dan hubungan.
+status: draft
+outline:
+  - "Representasi"
+  - "BFS dan DFS"
+  - "Jalur terpendek"

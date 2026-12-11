@@ -1,0 +1,7 @@
+title: Sistem terdistribusi
+summary: Saat aplikasi menjadi banyak layanan.
+status: draft
+outline:
+  - "Monolit dan microservices"
+  - "Event-driven"
+  - "Konsistensi"

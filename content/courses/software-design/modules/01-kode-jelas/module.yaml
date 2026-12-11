@@ -1,0 +1,43 @@
+title: Kode yang jelas
+summary: Fondasi sebelum arsitektur.
+quiz:
+  - question: "Apa guna guard clause?"
+    options:
+      - "Menangani kasus tidak sah lebih awal agar alur utama datar"
+      - "Mengamankan jaringan"
+      - "Mempercepat loop"
+      - "Menyembunyikan error"
+    answer: 0
+    explanation: "Mengurangi `if` bertingkat."
+  - question: "Apa itu fungsi murni?"
+    options:
+      - "Hasilnya hanya bergantung pada masukan dan tanpa efek samping"
+      - "Fungsi tanpa parameter"
+      - "Fungsi async"
+      - "Fungsi di class"
+    answer: 0
+    explanation: "Mudah diuji dan dipahami."
+  - question: "Nama yang baik sebaiknya …"
+    options:
+      - "menjelaskan maksud"
+      - "sependek mungkin"
+      - "memakai singkatan"
+      - "mengandung tipe data"
+    answer: 0
+    explanation: "Pembaca tidak perlu menebak."
+  - question: "Prinsip DRY paling tepat diterapkan pada …"
+    options:
+      - "pengetahuan yang sama dan berubah bersamaan"
+      - "setiap baris yang mirip"
+      - "semua nama variabel"
+      - "komentar"
+    answer: 0
+    explanation: "Kemiripan kebetulan tidak perlu disatukan."
+  - question: "YAGNI menyarankan …"
+    options:
+      - "tidak membangun yang belum dibutuhkan"
+      - "selalu membuat interface"
+      - "menulis dokumentasi dulu"
+      - "memakai microservices"
+    answer: 0
+    explanation: "You Aren't Gonna Need It."

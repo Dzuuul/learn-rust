@@ -1,0 +1,33 @@
+title: Suntikkan pengirim
+lesson: inversi
+kind: ts
+prompt: |
+  Ubah `daftar` agar menerima `Pengirim` sebagai parameter kedua dan mengirim `Selamat bergabung` ke email itu. Email tanpa `@` tidak dikirimi apa pun dan hasilnya `false`.
+starter: |
+  interface Pengirim {
+    kirim(ke: string, pesan: string): void;
+  }
+  
+  function daftar(email: string): boolean {
+    return true;
+  }
+check: |
+  const terkirim: string[] = [];
+  const tiruan: Pengirim = { kirim: (ke, pesan) => terkirim.push(ke + ": " + pesan) };
+  console.log(daftar("a@x.id", tiruan), daftar("salah", tiruan));
+  console.log(terkirim);
+tests: |
+  true false
+  ["a@x.id: Selamat bergabung"]
+solution: |
+  interface Pengirim {
+    kirim(ke: string, pesan: string): void;
+  }
+  
+  function daftar(email: string, pengirim: Pengirim): boolean {
+    if (!email.includes("@")) return false;
+    pengirim.kirim(email, "Selamat bergabung");
+    return true;
+  }
+hints:
+  - "Tambahkan parameter `pengirim: Pengirim`."

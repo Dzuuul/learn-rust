@@ -1,0 +1,17 @@
+---
+title: Sesi dan cookie
+description: Menyimpan identitas dengan aman.
+duration: 10
+---
+
+## Cookie sesi
+
+```text
+Set-Cookie: sesi=<acak>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600
+```
+
+- `HttpOnly`: tidak terbaca JavaScript.
+- `Secure`: hanya lewat HTTPS.
+- `SameSite`: membatasi pengiriman dari situs lain.
+
+Nilai sesi harus acak dan panjang, bukan id pengguna.

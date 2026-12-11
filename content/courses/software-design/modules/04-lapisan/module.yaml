@@ -1,0 +1,7 @@
+title: Arsitektur berlapis
+summary: Memisahkan tampilan, bisnis, dan data.
+status: draft
+outline:
+  - "Layered"
+  - "Hexagonal"
+  - "Clean architecture"

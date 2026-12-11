@@ -1,0 +1,16 @@
+---
+title: Open/Closed
+description: Menambah tanpa membongkar.
+duration: 10
+---
+
+## Peta alih-alih if yang terus bertambah
+
+```ts
+const tarif: Record<Metode, (n: number) => number> = {
+  transfer: () => 0,
+  kartu: (n) => n * 0.02,
+};
+```
+
+Metode baru cukup menambah satu entri. TypeScript mengingatkan bila ada yang terlewat.

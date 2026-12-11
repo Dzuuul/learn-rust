@@ -1,0 +1,30 @@
+title: Hanya field yang diizinkan
+lesson: properti
+kind: ts
+prompt: |
+  `perbarui` hanya boleh mengubah `nama` dan `kota` (bila bertipe string). Field lain dari klien diabaikan.
+starter: |
+  type User = { nama: string; kota: string; role: string };
+  
+  function perbarui(user: User, body: Record<string, unknown>): User {
+    return { ...user, ...body } as User;
+  }
+check: |
+  const u = { nama: "Ayu", kota: "Bandung", role: "user" };
+  console.log(perbarui(u, { kota: "Medan", role: "admin" }));
+  console.log(perbarui(u, { nama: 42 }));
+tests: |
+  {"nama":"Ayu","kota":"Medan","role":"user"}
+  {"nama":"Ayu","kota":"Bandung","role":"user"}
+solution: |
+  type User = { nama: string; kota: string; role: string };
+  
+  function perbarui(user: User, body: Record<string, unknown>): User {
+    const hasil = { ...user };
+    if (typeof body.nama === "string") hasil.nama = body.nama;
+    if (typeof body.kota === "string") hasil.kota = body.kota;
+    return hasil;
+  }
+hints:
+  - "Salin `user`, lalu isi hanya dua field itu."
+  - "Periksa `typeof` sebelum mengisi."

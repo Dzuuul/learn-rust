@@ -1,0 +1,43 @@
+title: Prinsip SOLID
+summary: Mengatur tanggung jawab dan ketergantungan.
+quiz:
+  - question: "Single Responsibility berarti satu modul …"
+    options:
+      - "punya satu alasan untuk berubah"
+      - "hanya satu fungsi"
+      - "hanya satu file"
+      - "tanpa dependensi"
+    answer: 0
+    explanation: "Pisahkan hal yang berubah karena alasan berbeda."
+  - question: "Open/Closed menyarankan …"
+    options:
+      - "menambah perilaku tanpa mengubah kode yang sudah stabil"
+      - "kode sumber terbuka"
+      - "class selalu publik"
+      - "tidak ada test"
+    answer: 0
+    explanation: "Biasanya lewat polimorfisme atau peta strategi."
+  - question: "Dependency Inversion berarti …"
+    options:
+      - "logika inti bergantung pada kontrak, bukan detail konkret"
+      - "membalik urutan import"
+      - "tanpa interface"
+      - "database memanggil UI"
+    answer: 0
+    explanation: "Detail (database, email) menyesuaikan kontrak."
+  - question: "Liskov Substitution menyatakan …"
+    options:
+      - "turunan bisa menggantikan induknya tanpa merusak perilaku"
+      - "semua class harus final"
+      - "satu class satu interface"
+      - "dilarang mewarisi"
+    answer: 0
+    explanation: "Pemanggil tidak boleh terkejut."
+  - question: "Interface Segregation menyarankan …"
+    options:
+      - "interface kecil sesuai kebutuhan pemakai"
+      - "satu interface besar"
+      - "tanpa tipe"
+      - "interface per fungsi privat"
+    answer: 0
+    explanation: "Pemakai tidak dipaksa bergantung pada yang tidak dipakai."

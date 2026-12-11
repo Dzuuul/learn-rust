@@ -1,0 +1,19 @@
+title: Cookie yang aman
+lesson: sesi
+kind: ts
+prompt: |
+  Lengkapi `cookieSesi(nilai)` dengan atribut `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, dan `Max-Age=3600`, dipisah `; ` dalam urutan itu.
+starter: |
+  function cookieSesi(nilai: string): string {
+    return `sesi=${nilai}`;
+  }
+check: |
+  console.log(cookieSesi("abc"));
+tests: |
+  sesi=abc; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600
+solution: |
+  function cookieSesi(nilai: string): string {
+    return `sesi=${nilai}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600`;
+  }
+hints:
+  - "Sambungkan atributnya setelah nilai."

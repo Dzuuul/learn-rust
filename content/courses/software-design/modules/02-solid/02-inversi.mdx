@@ -1,0 +1,21 @@
+---
+title: Dependency Inversion
+description: Menyuntikkan ketergantungan.
+duration: 12
+---
+
+## Kontrak, bukan detail
+
+```ts
+interface Pengirim {
+  kirim(ke: string, pesan: string): void;
+}
+
+function daftar(email: string, pengirim: Pengirim) {
+  pengirim.kirim(email, "Selamat bergabung");
+}
+```
+
+<Visual id="design-inversi" />
+
+Di test, cukup berikan pengirim tiruan.

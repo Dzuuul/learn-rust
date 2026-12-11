@@ -1,0 +1,43 @@
+title: Otorisasi
+summary: Memastikan pemanggil boleh melakukan itu.
+quiz:
+  - question: "Apa itu BOLA (Broken Object Level Authorization)?"
+    options:
+      - "Pengguna bisa mengakses objek milik orang lain dengan mengganti id"
+      - "Password lemah"
+      - "Server kehabisan memori"
+      - "CORS salah"
+    answer: 0
+    explanation: "Risiko nomor satu di OWASP API Top 10."
+  - question: "Apakah id acak (UUID) cukup untuk mencegah BOLA?"
+    options:
+      - "Ya"
+      - "Tidak, kepemilikan tetap harus diperiksa"
+      - "Hanya di HTTPS"
+      - "Ya bila panjang"
+    answer: 1
+    explanation: "Id bisa bocor lewat log, tautan, atau respons lain."
+  - question: "Apa itu mass assignment?"
+    options:
+      - "Menerima semua field kiriman klien ke data, termasuk yang terlarang"
+      - "Mengirim email massal"
+      - "Menghapus banyak baris"
+      - "Cache berlebih"
+    answer: 0
+    explanation: "Contoh: klien menambahkan `role: \"admin\"`."
+  - question: "Di mana pemeriksaan hak akses wajib dilakukan?"
+    options:
+      - "Di tombol tampilan"
+      - "Di server pada setiap permintaan"
+      - "Di CSS"
+      - "Di dokumentasi"
+    answer: 1
+    explanation: "Tampilan bisa dilewati."
+  - question: "Respons API sebaiknya …"
+    options:
+      - "hanya memuat field yang dibutuhkan"
+      - "seluruh baris database"
+      - "termasuk hash password"
+      - "acak"
+    answer: 0
+    explanation: "Data berlebih adalah kebocoran."

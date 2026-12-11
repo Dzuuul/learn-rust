@@ -510,4 +510,46 @@ export const VISUALS: Record<string, VisualSpec> = {
       { label: "$limit", tone: "own" },
     ],
   },
+  "dsa-linked-list": {
+    kind: "chain",
+    title: "Linked list",
+    caption: "Setiap node hanya tahu node berikutnya.",
+    steps: [
+      { label: "kepala: 1", tone: "active" },
+      { label: "2", tone: "own" },
+      { label: "3", tone: "own" },
+      { label: "null", tone: "idle" },
+    ],
+  },
+  "dsa-merge": {
+    kind: "chain",
+    title: "Merge sort pada [5, 2, 4, 1]",
+    caption: "Dibagi sampai satu elemen, lalu digabung terurut.",
+    steps: [
+      { label: "[5,2,4,1]", tone: "idle" },
+      { label: "[5,2] [4,1]", tone: "borrow" },
+      { label: "[2,5] [1,4]", tone: "active" },
+      { label: "[1,2,4,5]", tone: "own" },
+    ],
+  },
+  "api-bola": {
+    kind: "branch",
+    title: "Periksa kepemilikan, bukan hanya login",
+    caption: "Login membuktikan identitas, belum hak atas objek ini.",
+    input: "GET /pesanan/1002",
+    arms: [
+      { when: "pemilik atau admin", then: "200 dengan data", tone: "own" },
+      { when: "orang lain", then: "404", tone: "error" },
+    ],
+  },
+  "design-inversi": {
+    kind: "branch",
+    title: "Inti bergantung pada kontrak",
+    caption: "Detail bisa ditukar tanpa mengubah fungsi daftar.",
+    input: "daftar() memakai Pengirim",
+    arms: [
+      { when: "produksi", then: "pengirim email sungguhan", tone: "own" },
+      { when: "test", then: "pengirim tiruan", tone: "borrow" },
+    ],
+  },
 };

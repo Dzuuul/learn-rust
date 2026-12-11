@@ -1,0 +1,13 @@
+---
+title: Batas pemakaian
+description: Rate limit dan ukuran maksimum.
+duration: 10
+---
+
+## Jendela tetap
+
+Hitung permintaan per kunci (IP atau pengguna) dalam satu jendela waktu; tolak setelah melewati
+batas. Di produksi hitungannya disimpan bersama, misalnya di Redis, agar berlaku untuk semua
+instance.
+
+Batasi juga ukuran body, jumlah hasil, dan lama proses.

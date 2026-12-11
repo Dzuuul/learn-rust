@@ -1,0 +1,42 @@
+title: Papan kejadian
+lesson: observer
+kind: ts
+prompt: |
+  Lengkapi `buatPapan`: `langganan(fn)` mengembalikan fungsi untuk berhenti, dan `terbitkan(pesan)` memanggil semua pelanggan.
+starter: |
+  function buatPapan() {
+    return {
+      langganan(fn: (pesan: string) => void): () => void {
+        return () => {};
+      },
+      terbitkan(pesan: string): void {},
+    };
+  }
+check: |
+  const papan = buatPapan();
+  const log: string[] = [];
+  const stop = papan.langganan((p) => log.push("A:" + p));
+  papan.langganan((p) => log.push("B:" + p));
+  papan.terbitkan("1");
+  stop();
+  papan.terbitkan("2");
+  console.log(log);
+tests: |
+  ["A:1","B:1","B:2"]
+solution: |
+  function buatPapan() {
+    const pelanggan = new Set<(pesan: string) => void>();
+    return {
+      langganan(fn: (pesan: string) => void): () => void {
+        pelanggan.add(fn);
+        return () => {
+          pelanggan.delete(fn);
+        };
+      },
+      terbitkan(pesan: string): void {
+        for (const fn of pelanggan) fn(pesan);
+      },
+    };
+  }
+hints:
+  - "Simpan pelanggan di sebuah `Set`."

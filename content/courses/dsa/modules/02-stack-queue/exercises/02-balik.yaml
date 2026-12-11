@@ -1,0 +1,41 @@
+title: Balik linked list
+lesson: linked-list
+kind: ts
+prompt: |
+  Tulis `balik(kepala)` yang membalik arah linked list dan mengembalikan kepala barunya.
+starter: |
+  type Simpul = { nilai: number; berikut: Simpul | null };
+  
+  function balik(kepala: Simpul | null): Simpul | null {
+    return kepala;
+  }
+check: |
+  const buat = (a: number[]) =>
+    a.reduceRight<Simpul | null>((berikut, nilai) => ({ nilai, berikut }), null);
+  const baca = (s: Simpul | null) => {
+    const hasil: number[] = [];
+    for (; s; s = s.berikut) hasil.push(s.nilai);
+    return hasil;
+  };
+  console.log(baca(balik(buat([1, 2, 3]))));
+  console.log(baca(balik(null)));
+tests: |
+  [3,2,1]
+  []
+solution: |
+  type Simpul = { nilai: number; berikut: Simpul | null };
+  
+  function balik(kepala: Simpul | null): Simpul | null {
+    let sebelum: Simpul | null = null;
+    let kini = kepala;
+    while (kini) {
+      const berikut: Simpul | null = kini.berikut;
+      kini.berikut = sebelum;
+      sebelum = kini;
+      kini = berikut;
+    }
+    return sebelum;
+  }
+hints:
+  - "Simpan `berikut` sebelum mengubah penunjuk."
+  - "Perlu dua variabel: node sebelumnya dan node saat ini."

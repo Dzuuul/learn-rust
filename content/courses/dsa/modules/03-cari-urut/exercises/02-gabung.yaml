@@ -1,0 +1,28 @@
+title: Gabungkan dua yang terurut
+lesson: merge-sort
+kind: ts
+prompt: |
+  Tulis `gabung(a, b)`: dua array terurut menjadi satu array terurut, tanpa memanggil `sort`.
+starter: |
+  function gabung(a: number[], b: number[]): number[] {
+    return [...a, ...b];
+  }
+check: |
+  console.log(gabung([1, 4, 9], [2, 3, 10, 12]));
+  console.log(gabung([], [5]));
+tests: |
+  [1,2,3,4,9,10,12]
+  [5]
+solution: |
+  function gabung(a: number[], b: number[]): number[] {
+    const hasil: number[] = [];
+    let i = 0;
+    let j = 0;
+    while (i < a.length && j < b.length) {
+      hasil.push(a[i] <= b[j] ? a[i++] : b[j++]);
+    }
+    return [...hasil, ...a.slice(i), ...b.slice(j)];
+  }
+hints:
+  - "Pakai dua indeks."
+  - "Setelah satu array habis, sambungkan sisa yang lain."

@@ -1,0 +1,43 @@
+title: Autentikasi
+summary: Memastikan siapa yang memanggil.
+quiz:
+  - question: "Bagaimana password sebaiknya disimpan?"
+    options:
+      - "Teks asli"
+      - "Hash lambat bersalt, misalnya Argon2 atau bcrypt"
+      - "Base64"
+      - "MD5 tanpa salt"
+    answer: 1
+    explanation: "Hash khusus password sengaja lambat agar tebakan mahal."
+  - question: "Apa guna atribut cookie `HttpOnly`?"
+    options:
+      - "Cookie tidak bisa dibaca JavaScript"
+      - "Cookie hanya lewat HTTP"
+      - "Cookie terenkripsi"
+      - "Cookie permanen"
+    answer: 0
+    explanation: "Membatasi pencurian sesi lewat XSS."
+  - question: "Pesan saat login gagal sebaiknya …"
+    options:
+      - "menyebut email tidak terdaftar"
+      - "umum: email atau password salah"
+      - "menampilkan hash"
+      - "kosong"
+    answer: 1
+    explanation: "Agar penyerang tidak bisa mendata akun yang ada."
+  - question: "Apa risiko token tanpa masa berlaku?"
+    options:
+      - "Token curian berlaku selamanya"
+      - "Server lambat"
+      - "Tidak ada"
+      - "Cookie hilang"
+    answer: 0
+    explanation: "Beri masa berlaku dan cara mencabutnya."
+  - question: "Endpoint login perlu …"
+    options:
+      - "pembatasan percobaan"
+      - "dibiarkan tanpa batas"
+      - "disembunyikan saja"
+      - "memakai GET"
+    answer: 0
+    explanation: "Tanpa batas, password bisa ditebak beruntun."

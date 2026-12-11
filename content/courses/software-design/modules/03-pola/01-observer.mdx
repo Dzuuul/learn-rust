@@ -1,0 +1,20 @@
+---
+title: Observer
+description: Berlangganan kejadian.
+duration: 10
+---
+
+## Penerbit dan pelanggan
+
+```ts
+const pendengar = new Set<(data: string) => void>();
+
+function berlangganan(fn: (data: string) => void) {
+  pendengar.add(fn);
+  return () => pendengar.delete(fn); // berhenti berlangganan
+}
+
+function terbitkan(data: string) {
+  for (const fn of pendengar) fn(data);
+}
+```

@@ -1,0 +1,14 @@
+---
+title: Pisahkan hitungan dari efek
+description: Inti yang mudah diuji.
+duration: 10
+---
+
+## Inti murni, tepi kotor
+
+```ts
+const total = hitungTotal(keranjang, pajak); // murni
+await simpan(total); // efek samping
+```
+
+Logika bisnis yang murni bisa diuji tanpa database dan jaringan.

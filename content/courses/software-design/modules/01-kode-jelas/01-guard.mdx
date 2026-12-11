@@ -1,0 +1,23 @@
+---
+title: Guard clause
+description: Meratakan alur.
+duration: 8
+---
+
+## Sebelum
+
+```ts
+if (user) {
+  if (user.aktif) {
+    return proses(user);
+  }
+}
+return null;
+```
+
+## Sesudah
+
+```ts
+if (!user || !user.aktif) return null;
+return proses(user);
+```

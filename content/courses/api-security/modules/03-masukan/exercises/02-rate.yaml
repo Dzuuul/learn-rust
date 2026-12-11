@@ -1,0 +1,34 @@
+title: Rate limiter
+lesson: batas
+kind: ts
+prompt: |
+  Buat `pembatas(maks, jendelaMs)` yang mengembalikan fungsi `(kunci, sekarang) => boolean`: `true` bila masih di bawah `maks` dalam jendela berjalan.
+starter: |
+  function pembatas(maks: number, jendelaMs: number) {
+    return (kunci: string, sekarang: number): boolean => true;
+  }
+check: |
+  const boleh = pembatas(2, 1000);
+  console.log(boleh("a", 0), boleh("a", 10), boleh("a", 20));
+  console.log(boleh("b", 20));
+  console.log(boleh("a", 1000));
+tests: |
+  true true false
+  true
+  true
+solution: |
+  function pembatas(maks: number, jendelaMs: number) {
+    const catatan = new Map<string, { mulai: number; jumlah: number }>();
+    return (kunci: string, sekarang: number): boolean => {
+      let c = catatan.get(kunci);
+      if (!c || sekarang - c.mulai >= jendelaMs) {
+        c = { mulai: sekarang, jumlah: 0 };
+        catatan.set(kunci, c);
+      }
+      c.jumlah++;
+      return c.jumlah <= maks;
+    };
+  }
+hints:
+  - "Simpan waktu mulai jendela dan jumlah per kunci di `Map`."
+  - "Mulai jendela baru bila `sekarang - mulai >= jendelaMs`."

@@ -1,0 +1,28 @@
+title: Diskon tanpa if bertingkat
+lesson: open-closed
+kind: ts
+prompt: |
+  Buat peta `diskon` untuk `"biasa"` (0%), `"perak"` (5%), dan `"emas"` (10%), lalu `bayar` memakainya. Tipe `Level` sudah ditentukan.
+starter: |
+  type Level = "biasa" | "perak" | "emas";
+  
+  const diskon: Partial<Record<Level, number>> = {};
+  
+  function bayar(total: number, level: Level): number {
+    return total;
+  }
+check: |
+  type _cek = Expect<Equal<typeof diskon, Record<Level, number>>>;
+  console.log(bayar(100000, "biasa"), bayar(100000, "perak"), bayar(100000, "emas"));
+tests: |
+  100000 95000 90000
+solution: |
+  type Level = "biasa" | "perak" | "emas";
+  
+  const diskon: Record<Level, number> = { biasa: 0, perak: 0.05, emas: 0.1 };
+  
+  function bayar(total: number, level: Level): number {
+    return total - total * diskon[level];
+  }
+hints:
+  - "Ganti tipenya menjadi `Record<Level, number>`."

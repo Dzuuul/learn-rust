@@ -1,0 +1,43 @@
+title: Masukan dan sumber daya
+summary: Jangan percaya masukan, dan batasi pemakaian.
+quiz:
+  - question: "Cara utama mencegah SQL injection?"
+    options:
+      - "Query berparameter"
+      - "Menyembunyikan error"
+      - "Memakai GET"
+      - "Memeriksa panjang saja"
+    answer: 0
+    explanation: "Nilai dikirim terpisah dari perintah SQL."
+  - question: "Apa tujuan rate limiting?"
+    options:
+      - "Membatasi jumlah permintaan per kurun waktu"
+      - "Mempercepat query"
+      - "Mengenkripsi data"
+      - "Membuat log"
+    answer: 0
+    explanation: "Menahan tebakan password dan pemakaian berlebihan."
+  - question: "Status HTTP untuk terlalu banyak permintaan?"
+    options:
+      - "401"
+      - "403"
+      - "429"
+      - "500"
+    answer: 2
+    explanation: "429 Too Many Requests."
+  - question: "API mengambil URL kiriman pengguna. Risiko utamanya?"
+    options:
+      - "SSRF: server dipaksa mengakses alamat internal"
+      - "XSS"
+      - "CSRF"
+      - "Tidak ada"
+    answer: 0
+    explanation: "Batasi host dan skema yang diizinkan."
+  - question: "Parameter `limit` pada daftar sebaiknya …"
+    options:
+      - "diberi batas maksimum di server"
+      - "dipercaya apa adanya"
+      - "dihapus"
+      - "negatif"
+    answer: 0
+    explanation: "`limit=1000000` bisa melumpuhkan layanan."

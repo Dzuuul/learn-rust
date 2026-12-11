@@ -1,0 +1,30 @@
+title: Cari posisi
+lesson: binary-search
+kind: ts
+prompt: |
+  Tulis `cari(a, x)` dengan binary search; kembalikan indeksnya atau `-1`.
+starter: |
+  function cari(a: number[], x: number): number {
+    return 0;
+  }
+check: |
+  const a = [1, 3, 5, 7, 9, 11];
+  console.log(cari(a, 7), cari(a, 1), cari(a, 11), cari(a, 4));
+  console.log(cari([], 1));
+tests: |
+  3 0 5 -1
+  -1
+solution: |
+  function cari(a: number[], x: number): number {
+    let bawah = 0;
+    let atas = a.length - 1;
+    while (bawah <= atas) {
+      const tengah = Math.floor((bawah + atas) / 2);
+      if (a[tengah] === x) return tengah;
+      if (a[tengah] < x) bawah = tengah + 1;
+      else atas = tengah - 1;
+    }
+    return -1;
+  }
+hints:
+  - "Perulangan berjalan selama `bawah <= atas`."

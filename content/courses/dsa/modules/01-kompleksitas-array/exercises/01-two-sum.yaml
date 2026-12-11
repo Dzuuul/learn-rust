@@ -1,0 +1,30 @@
+title: Dua angka yang pas
+lesson: hash-map
+kind: ts
+prompt: |
+  Tulis `duaJumlah(angka, target)` yang mengembalikan indeks dua angka berjumlah `target`, atau `null`. Usahakan O(n).
+starter: |
+  function duaJumlah(angka: number[], target: number): [number, number] | null {
+    return null;
+  }
+check: |
+  console.log(duaJumlah([2, 7, 11, 15], 9));
+  console.log(duaJumlah([3, 3], 6));
+  console.log(duaJumlah([1, 2], 10));
+tests: |
+  [0,1]
+  [0,1]
+  null
+solution: |
+  function duaJumlah(angka: number[], target: number): [number, number] | null {
+    const posisi = new Map<number, number>();
+    for (let i = 0; i < angka.length; i++) {
+      const j = posisi.get(target - angka[i]);
+      if (j !== undefined) return [j, i];
+      posisi.set(angka[i], i);
+    }
+    return null;
+  }
+hints:
+  - "Simpan angka yang sudah dilihat beserta indeksnya di `Map`."
+  - "Cari `target - angka[i]`."

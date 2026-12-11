@@ -1,0 +1,20 @@
+---
+title: Two pointers
+description: Dua penunjuk pada data terurut.
+duration: 10
+---
+
+## Mencari pasangan
+
+```ts
+let kiri = 0;
+let kanan = a.length - 1;
+while (kiri < kanan) {
+  const jumlah = a[kiri] + a[kanan];
+  if (jumlah === target) return [kiri, kanan];
+  if (jumlah < target) kiri++;
+  else kanan--;
+}
+```
+
+Karena array terurut, setiap langkah aman membuang satu kemungkinan.

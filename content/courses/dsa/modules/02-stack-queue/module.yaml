@@ -1,0 +1,43 @@
+title: Stack, queue, dan linked list
+summary: Urutan masuk dan keluar menentukan kegunaannya.
+quiz:
+  - question: "Stack mengikuti aturan …"
+    options:
+      - "LIFO"
+      - "FIFO"
+      - "acak"
+      - "prioritas"
+    answer: 0
+    explanation: "Yang terakhir masuk keluar pertama."
+  - question: "Queue cocok untuk …"
+    options:
+      - "antrean pekerjaan sesuai urutan datang"
+      - "undo"
+      - "evaluasi kurung"
+      - "rekursi"
+    answer: 0
+    explanation: "FIFO: pertama masuk, pertama keluar."
+  - question: "Operasi `push` dan `pop` pada array JavaScript rata-rata …"
+    options:
+      - "O(1)"
+      - "O(n)"
+      - "O(log n)"
+      - "O(n²)"
+    answer: 0
+    explanation: "`shift` di awal array berbiaya O(n)."
+  - question: "Kelebihan linked list dibanding array?"
+    options:
+      - "Menyisipkan di posisi yang sudah dipegang cukup O(1)"
+      - "Akses indeks lebih cepat"
+      - "Lebih hemat memori"
+      - "Selalu terurut"
+    answer: 0
+    explanation: "Cukup mengubah penunjuk; tetapi mencari posisi tetap O(n)."
+  - question: "Struktur apa yang dipakai memeriksa pasangan kurung?"
+    options:
+      - "Stack"
+      - "Queue"
+      - "Set"
+      - "Heap"
+    answer: 0
+    explanation: "Kurung penutup harus cocok dengan pembuka terakhir."

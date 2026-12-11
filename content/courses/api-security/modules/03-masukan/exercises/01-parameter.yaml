@@ -1,0 +1,21 @@
+title: Query berparameter
+lesson: injeksi
+kind: ts
+prompt: |
+  Ubah `cariAkun` agar mengembalikan `{ teks, nilai }` dengan placeholder `$1`.
+starter: |
+  function cariAkun(email: string): { teks: string; nilai: string[] } {
+    return { teks: `SELECT id FROM akun WHERE email = '${email}'`, nilai: [] };
+  }
+check: |
+  console.log(cariAkun("a@x.id"));
+  console.log(cariAkun("' OR 1=1 --").teks);
+tests: |
+  {"teks":"SELECT id FROM akun WHERE email = $1","nilai":["a@x.id"]}
+  SELECT id FROM akun WHERE email = $1
+solution: |
+  function cariAkun(email: string): { teks: string; nilai: string[] } {
+    return { teks: "SELECT id FROM akun WHERE email = $1", nilai: [email] };
+  }
+hints:
+  - "Teks query tidak boleh bergantung pada `email`."

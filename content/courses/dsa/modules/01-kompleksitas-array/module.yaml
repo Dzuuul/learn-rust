@@ -1,0 +1,43 @@
+title: Kompleksitas dan array
+summary: Mengukur pertumbuhan biaya, lalu memangkasnya.
+quiz:
+  - question: "Apa yang digambarkan notasi Big O?"
+    options:
+      - "Waktu dalam detik"
+      - "Bagaimana biaya tumbuh seiring ukuran data"
+      - "Jumlah baris kode"
+      - "Ukuran file"
+    answer: 1
+    explanation: "Big O membandingkan pertumbuhan, bukan waktu pasti."
+  - question: "Dua perulangan bersarang atas n data umumnya …"
+    options:
+      - "O(1)"
+      - "O(n)"
+      - "O(n²)"
+      - "O(log n)"
+    answer: 2
+    explanation: "Setiap elemen dipasangkan dengan setiap elemen."
+  - question: "Rata-rata biaya mencari key di `Map`?"
+    options:
+      - "O(1)"
+      - "O(n)"
+      - "O(n²)"
+      - "O(n log n)"
+    answer: 0
+    explanation: "Hash map menukar memori dengan kecepatan."
+  - question: "Teknik two pointers pada array terurut biasanya …"
+    options:
+      - "O(n)"
+      - "O(n²)"
+      - "O(2ⁿ)"
+      - "O(1)"
+    answer: 0
+    explanation: "Setiap penunjuk bergerak satu arah."
+  - question: "Menyisipkan di awal array berukuran n biayanya …"
+    options:
+      - "O(1)"
+      - "O(log n)"
+      - "O(n)"
+      - "O(n²)"
+    answer: 2
+    explanation: "Semua elemen harus digeser."

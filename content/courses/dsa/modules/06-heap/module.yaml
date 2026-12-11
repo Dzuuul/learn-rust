@@ -1,0 +1,7 @@
+title: Heap dan antrean prioritas
+summary: Selalu mengambil yang terpenting.
+status: draft
+outline:
+  - "Heap"
+  - "Top K"
+  - "Penjadwalan"

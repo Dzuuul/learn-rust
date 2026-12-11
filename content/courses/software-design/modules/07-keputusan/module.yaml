@@ -1,0 +1,7 @@
+title: Keputusan arsitektur
+summary: Menimbang dan mencatat pilihan.
+status: draft
+outline:
+  - "Trade-off"
+  - "ADR"
+  - "Evolusi bertahap"

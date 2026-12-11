@@ -1,0 +1,7 @@
+title: Domain-Driven Design
+summary: Model yang mengikuti bahasa bisnis.
+status: draft
+outline:
+  - "Ubiquitous language"
+  - "Entity dan value object"
+  - "Bounded context"

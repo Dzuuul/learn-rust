@@ -1,0 +1,7 @@
+title: Transport dan header
+summary: HTTPS, CORS, dan header keamanan.
+status: draft
+outline:
+  - "TLS"
+  - "CORS"
+  - "Header keamanan"

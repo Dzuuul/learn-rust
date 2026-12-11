@@ -1,0 +1,13 @@
+terms:
+  - term: "Kopling"
+    definition: "Seberapa erat satu bagian bergantung pada bagian lain."
+  - term: "Kohesi"
+    definition: "Seberapa erat isi sebuah modul berkaitan."
+  - term: "Fungsi murni"
+    definition: "Fungsi tanpa efek samping yang hasilnya hanya bergantung pada masukan."
+  - term: "SOLID"
+    definition: "Lima prinsip desain berorientasi objek."
+  - term: "Dependency injection"
+    definition: "Ketergantungan diberikan dari luar."
+  - term: "Pola desain"
+    definition: "Solusi bernama untuk masalah desain yang berulang."

@@ -1,0 +1,19 @@
+---
+title: Binary search
+description: Membagi dua terus-menerus.
+duration: 10
+---
+
+## Menyempitkan rentang
+
+```ts
+let bawah = 0;
+let atas = a.length - 1;
+while (bawah <= atas) {
+  const tengah = Math.floor((bawah + atas) / 2);
+  if (a[tengah] === dicari) return tengah;
+  if (a[tengah] < dicari) bawah = tengah + 1;
+  else atas = tengah - 1;
+}
+return -1;
+```

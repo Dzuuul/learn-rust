@@ -1,0 +1,7 @@
+title: Dynamic programming
+summary: Mengingat hasil submasalah.
+status: draft
+outline:
+  - "Memoisasi"
+  - "Tabulasi"
+  - "Soal klasik"

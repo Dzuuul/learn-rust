@@ -1,0 +1,27 @@
+title: Ratakan ongkos kirim
+lesson: guard
+kind: ts
+prompt: |
+  Tulis ulang `ongkir` dengan benar: berat 0 atau kurang → `0`; member dengan total minimal 100000 → `0`; selain itu 10000 per kg (dibulatkan ke atas).
+starter: |
+  function ongkir(berat: number, total: number, member: boolean): number {
+    if (berat > 0) {
+      return berat * 10000;
+    }
+    return 0;
+  }
+check: |
+  console.log(ongkir(0, 5, false), ongkir(1.2, 5000, false));
+  console.log(ongkir(2, 100000, true), ongkir(2, 100000, false));
+tests: |
+  0 20000
+  0 20000
+solution: |
+  function ongkir(berat: number, total: number, member: boolean): number {
+    if (berat <= 0) return 0;
+    if (member && total >= 100000) return 0;
+    return Math.ceil(berat) * 10000;
+  }
+hints:
+  - "Tangani dua kasus gratis lebih dulu."
+  - "`Math.ceil` membulatkan ke atas."

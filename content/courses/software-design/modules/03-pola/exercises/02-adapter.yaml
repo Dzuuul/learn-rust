@@ -1,0 +1,43 @@
+title: Adapter pembayaran
+lesson: adapter
+kind: ts
+prompt: |
+  Buat `adaptasi(lama)` yang memenuhi `Pembayaran`: panggil `lama.charge` dengan sen (rupiah × 100) dan kembalikan `true` bila statusnya `"OK"`.
+starter: |
+  interface Lama {
+    charge(amountCents: number): { status: string };
+  }
+  interface Pembayaran {
+    bayar(rupiah: number): boolean;
+  }
+  
+  function adaptasi(lama: Lama): Pembayaran {
+    return { bayar: () => false };
+  }
+check: |
+  const dicatat: number[] = [];
+  const lama: Lama = {
+    charge: (c) => {
+      dicatat.push(c);
+      return { status: c > 0 ? "OK" : "FAIL" };
+    },
+  };
+  const p = adaptasi(lama);
+  console.log(p.bayar(5000), p.bayar(0));
+  console.log(dicatat);
+tests: |
+  true false
+  [500000,0]
+solution: |
+  interface Lama {
+    charge(amountCents: number): { status: string };
+  }
+  interface Pembayaran {
+    bayar(rupiah: number): boolean;
+  }
+  
+  function adaptasi(lama: Lama): Pembayaran {
+    return { bayar: (rupiah) => lama.charge(rupiah * 100).status === "OK" };
+  }
+hints:
+  - "Satu method yang menerjemahkan masukan dan keluaran."

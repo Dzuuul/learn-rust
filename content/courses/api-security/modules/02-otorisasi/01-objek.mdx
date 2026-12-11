@@ -1,0 +1,18 @@
+---
+title: Akses per objek
+description: Selalu periksa kepemilikan.
+duration: 10
+---
+
+## Masalahnya
+
+```text
+GET /pesanan/1001   (milikmu)
+GET /pesanan/1002   (milik orang lain)
+```
+
+Bila server hanya memeriksa "sudah login", pesanan orang lain ikut terbuka.
+
+<Visual id="api-bola" />
+
+Untuk objek yang bukan milik pemanggil, membalas 404 tidak membocorkan bahwa objeknya ada.

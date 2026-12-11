@@ -1,0 +1,43 @@
+title: Pencarian dan pengurutan
+summary: Membagi masalah menjadi bagian yang lebih kecil.
+quiz:
+  - question: "Syarat binary search?"
+    options:
+      - "Data terurut"
+      - "Data unik"
+      - "Data berupa angka"
+      - "Data sedikit"
+    answer: 0
+    explanation: "Tanpa urutan, separuh data tidak bisa dibuang."
+  - question: "Biaya binary search?"
+    options:
+      - "O(n)"
+      - "O(log n)"
+      - "O(n log n)"
+      - "O(1)"
+    answer: 1
+    explanation: "Setiap langkah membuang separuh kemungkinan."
+  - question: "Apa yang wajib dimiliki fungsi rekursif?"
+    options:
+      - "Kasus dasar yang menghentikannya"
+      - "Perulangan for"
+      - "Variabel global"
+      - "Dua parameter"
+    answer: 0
+    explanation: "Tanpa kasus dasar, pemanggilan tidak berhenti."
+  - question: "Biaya merge sort?"
+    options:
+      - "O(n)"
+      - "O(n log n)"
+      - "O(n²)"
+      - "O(log n)"
+    answer: 1
+    explanation: "log n tingkat pembagian, tiap tingkat menggabungkan n elemen."
+  - question: "Hasil `[10, 2, 1].sort()` di JavaScript?"
+    options:
+      - "`[1, 2, 10]`"
+      - "`[1, 10, 2]`"
+      - "`[10, 2, 1]`"
+      - "Error"
+    answer: 1
+    explanation: "Tanpa pembanding, elemen dibandingkan sebagai teks. Pakai `sort((a, b) => a - b)`."

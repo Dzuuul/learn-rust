@@ -1,0 +1,30 @@
+title: Palindrom
+lesson: two-pointers
+kind: ts
+prompt: |
+  Tulis `palindrom(teks)` yang mengabaikan spasi dan huruf besar-kecil.
+starter: |
+  function palindrom(teks: string): boolean {
+    return false;
+  }
+check: |
+  console.log(palindrom("Kasur rusak"));
+  console.log(palindrom("Rust"));
+  console.log(palindrom(""));
+tests: |
+  true
+  false
+  true
+solution: |
+  function palindrom(teks: string): boolean {
+    const s = teks.toLowerCase().replaceAll(" ", "");
+    let kiri = 0;
+    let kanan = s.length - 1;
+    while (kiri < kanan) {
+      if (s[kiri++] !== s[kanan--]) return false;
+    }
+    return true;
+  }
+hints:
+  - "Bersihkan teksnya dulu."
+  - "Bandingkan dari kedua ujung menuju tengah."

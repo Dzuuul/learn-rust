@@ -1,0 +1,17 @@
+---
+title: Injection
+description: Pisahkan perintah dari data.
+duration: 10
+---
+
+## Jangan menyambung string
+
+```ts
+// Berbahaya
+db.query("SELECT * FROM akun WHERE email = '" + email + "'");
+
+// Aman
+db.query("SELECT * FROM akun WHERE email = $1", [email]);
+```
+
+Prinsip yang sama berlaku untuk perintah shell, query NoSQL, dan template HTML.

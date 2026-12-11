@@ -1,0 +1,43 @@
+title: Pola desain
+summary: Nama untuk solusi yang sering berulang.
+quiz:
+  - question: "Pola Strategy dipakai untuk …"
+    options:
+      - "menukar algoritma lewat kontrak yang sama"
+      - "membuat satu instance"
+      - "menyalin objek"
+      - "menyimpan cache"
+    answer: 0
+    explanation: "Di TypeScript sering cukup berupa fungsi."
+  - question: "Pola Observer …"
+    options:
+      - "memberi tahu para pelanggan saat sesuatu terjadi"
+      - "mengamati performa"
+      - "membuat factory"
+      - "mengunci data"
+    answer: 0
+    explanation: "Penerbit tidak perlu mengenal pelanggannya."
+  - question: "Pola Factory berguna saat …"
+    options:
+      - "cara membuat objek bergantung pada kondisi"
+      - "hanya ada satu objek tetap"
+      - "ingin warisan dalam"
+      - "tanpa tipe"
+    answer: 0
+    explanation: "Pembuatan dikumpulkan di satu tempat."
+  - question: "Pola Adapter …"
+    options:
+      - "menyesuaikan antarmuka yang ada ke antarmuka yang diharapkan"
+      - "mengurutkan data"
+      - "mengenkripsi"
+      - "menghapus dependensi"
+    answer: 0
+    explanation: "Cocok untuk membungkus pustaka pihak ketiga."
+  - question: "Kapan pola desain sebaiknya dipakai?"
+    options:
+      - "Saat masalah yang dipecahkannya memang ada"
+      - "Selalu di awal"
+      - "Sebanyak mungkin"
+      - "Hanya di Java"
+    answer: 0
+    explanation: "Pola tanpa masalah menjadi beban."

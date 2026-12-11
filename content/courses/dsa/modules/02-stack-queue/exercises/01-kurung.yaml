@@ -1,0 +1,35 @@
+title: Kurung seimbang
+lesson: stack
+kind: ts
+prompt: |
+  Tulis `seimbang(teks)` untuk karakter `()[]{}`.
+starter: |
+  function seimbang(teks: string): boolean {
+    return true;
+  }
+check: |
+  console.log(seimbang("([]{})"));
+  console.log(seimbang("(]"));
+  console.log(seimbang("(("));
+  console.log(seimbang(")("));
+tests: |
+  true
+  false
+  false
+  false
+solution: |
+  function seimbang(teks: string): boolean {
+    const pasangan: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+    const tumpukan: string[] = [];
+    for (const c of teks) {
+      if (c in pasangan) {
+        if (tumpukan.pop() !== pasangan[c]) return false;
+      } else {
+        tumpukan.push(c);
+      }
+    }
+    return tumpukan.length === 0;
+  }
+hints:
+  - "Dorong kurung pembuka ke stack."
+  - "Saat bertemu penutup, `pop` harus menghasilkan pasangannya."

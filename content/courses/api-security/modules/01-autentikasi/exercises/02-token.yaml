@@ -1,0 +1,28 @@
+title: Masih berlaku?
+lesson: token
+kind: ts
+prompt: |
+  `bolehMasuk` hanya `true` bila token belum kedaluwarsa (`exp` lebih besar dari `sekarang`) **dan** `id`-nya tidak ada di daftar yang dicabut.
+starter: |
+  type Token = { id: string; exp: number };
+  
+  function bolehMasuk(token: Token, sekarang: number, dicabut: Set<string>): boolean {
+    return true;
+  }
+check: |
+  const x = new Set(["b"]);
+  console.log(bolehMasuk({ id: "a", exp: 200 }, 100, x));
+  console.log(bolehMasuk({ id: "a", exp: 100 }, 100, x));
+  console.log(bolehMasuk({ id: "b", exp: 200 }, 100, x));
+tests: |
+  true
+  false
+  false
+solution: |
+  type Token = { id: string; exp: number };
+  
+  function bolehMasuk(token: Token, sekarang: number, dicabut: Set<string>): boolean {
+    return token.exp > sekarang && !dicabut.has(token.id);
+  }
+hints:
+  - "Dua syarat digabung dengan `&&`."

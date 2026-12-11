@@ -1,0 +1,45 @@
+title: Pesanan siapa?
+lesson: objek
+kind: ts
+prompt: |
+  `ambilPesanan` mengembalikan `{ status: 200, data }` hanya bila pesanan milik `userId` atau pemanggilnya admin. Selain itu (termasuk id tak ada) `{ status: 404 }`.
+starter: |
+  type User = { id: string; admin: boolean };
+  type Pesanan = { id: number; pemilik: string };
+  
+  const data: Pesanan[] = [
+    { id: 1, pemilik: "ayu" },
+    { id: 2, pemilik: "bima" },
+  ];
+  
+  function ambilPesanan(user: User, id: number) {
+    const pesanan = data.find((p) => p.id === id);
+    return { status: 200, data: pesanan };
+  }
+check: |
+  const ayu = { id: "ayu", admin: false };
+  console.log(ambilPesanan(ayu, 1));
+  console.log(ambilPesanan(ayu, 2));
+  console.log(ambilPesanan(ayu, 9));
+  console.log(ambilPesanan({ id: "x", admin: true }, 2));
+tests: |
+  {"status":200,"data":{"id":1,"pemilik":"ayu"}}
+  {"status":404}
+  {"status":404}
+  {"status":200,"data":{"id":2,"pemilik":"bima"}}
+solution: |
+  type User = { id: string; admin: boolean };
+  type Pesanan = { id: number; pemilik: string };
+  
+  const data: Pesanan[] = [
+    { id: 1, pemilik: "ayu" },
+    { id: 2, pemilik: "bima" },
+  ];
+  
+  function ambilPesanan(user: User, id: number) {
+    const pesanan = data.find((p) => p.id === id);
+    if (!pesanan || (pesanan.pemilik !== user.id && !user.admin)) return { status: 404 };
+    return { status: 200, data: pesanan };
+  }
+hints:
+  - "Periksa dua hal: pesanannya ada, dan pemanggil berhak."

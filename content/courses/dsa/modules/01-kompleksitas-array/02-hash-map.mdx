@@ -1,0 +1,21 @@
+---
+title: Hash map
+description: Mengingat apa yang sudah dilihat.
+duration: 10
+---
+
+## Dari O(n²) ke O(n)
+
+Mencari angka kembar dengan perulangan bersarang membandingkan semua pasangan. Dengan `Set`, cukup
+sekali jalan:
+
+```ts
+function adaKembar(angka: number[]): boolean {
+  const sudah = new Set<number>();
+  for (const n of angka) {
+    if (sudah.has(n)) return true;
+    sudah.add(n);
+  }
+  return false;
+}
+```
