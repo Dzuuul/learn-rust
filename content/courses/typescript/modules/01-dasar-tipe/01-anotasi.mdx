@@ -1,0 +1,25 @@
+---
+title: Anotasi dan inferensi
+description: Memberi tipe, dan kapan tidak perlu.
+duration: 8
+---
+
+## Anotasi
+
+```ts
+const nama: string = "Ayu";
+const umur: number = 24;
+const aktif: boolean = true;
+```
+
+## Inferensi
+
+TypeScript bisa menyimpulkan tipe dari nilainya, jadi anotasi di atas sebenarnya tidak perlu:
+
+```ts
+let kota = "Bandung"; // string
+kota = 10; // error: Type 'number' is not assignable to type 'string'.
+```
+
+Tulis anotasi pada parameter fungsi dan di tempat yang tidak punya nilai awal. Selebihnya, biarkan
+compiler menyimpulkan.

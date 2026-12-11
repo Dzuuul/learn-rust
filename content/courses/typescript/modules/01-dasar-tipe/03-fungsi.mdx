@@ -1,0 +1,27 @@
+---
+title: Tipe fungsi
+description: Parameter, nilai kembali, dan callback.
+duration: 10
+---
+
+## Parameter dan nilai kembali
+
+```ts
+function sapa(nama: string, sapaan = "Halo"): string {
+  return `${sapaan}, ${nama}!`;
+}
+```
+
+## Fungsi sebagai nilai
+
+```ts
+type Hitung = (a: number, b: number) => number;
+
+const tambah: Hitung = (a, b) => a + b;
+```
+
+Karena `tambah` bertipe `Hitung`, tipe `a` dan `b` tidak perlu ditulis lagi.
+
+## void
+
+Fungsi yang tidak mengembalikan apa pun bertipe `void`.

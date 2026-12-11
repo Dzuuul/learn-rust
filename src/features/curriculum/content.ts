@@ -18,7 +18,7 @@ export type CourseLevel = Course["level"];
 /** Bentuk latihan yang aman dikirim ke browser: tanpa test tersembunyi dan solusi. */
 export type PublicExercise = Pick<
   Exercise,
-  "id" | "kind" | "title" | "prompt" | "starter" | "hints"
+  "id" | "kind" | "title" | "prompt" | "starter" | "check" | "hints"
 >;
 
 const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order;
@@ -145,6 +145,6 @@ export function getCheatsheet(courseSlug: string) {
 }
 
 export function toPublicExercise(exercise: Exercise): PublicExercise {
-  const { id, kind, title, prompt, starter, hints } = exercise;
-  return { id, kind, title, prompt, starter, hints };
+  const { id, kind, title, prompt, starter, check, hints } = exercise;
+  return { id, kind, title, prompt, starter, check, hints };
 }

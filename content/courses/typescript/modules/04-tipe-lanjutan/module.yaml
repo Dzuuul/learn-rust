@@ -1,0 +1,7 @@
+title: Tipe lanjutan
+summary: Mapped type, conditional type, dan template literal.
+status: draft
+outline:
+  - "Mapped type"
+  - "Conditional type"
+  - "Template literal type"

@@ -1,0 +1,33 @@
+---
+title: Cheatsheet TypeScript
+description: Sintaks tipe yang paling sering dipakai.
+---
+
+## Dasar
+
+```ts
+let n: number = 1;
+let daftar: string[] = [];
+type Produk = { nama: string; diskon?: number };
+type Hitung = (a: number, b: number) => number;
+```
+
+## Union dan narrowing
+
+```ts
+type Status = "baru" | "selesai";
+if (typeof x === "string") x.toUpperCase();
+const nama = user?.nama ?? "tamu";
+```
+
+## Generic dan utility
+
+```ts
+function pertama<T>(a: T[]): T | undefined {
+  return a[0];
+}
+type A = Pick<User, "id">;
+type B = Omit<User, "id">;
+type C = Partial<User>;
+type D = Record<string, number>;
+```

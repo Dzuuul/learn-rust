@@ -436,4 +436,15 @@ export const VISUALS: Record<string, VisualSpec> = {
       { when: "Dedi (tanpa pesanan)", then: "satu baris, pesanan_id NULL", tone: "warn" },
     ],
   },
+  "ts-union": {
+    kind: "branch",
+    title: "Penanda menentukan bentuknya",
+    caption: "Setelah status diperiksa, compiler tahu properti mana yang ada.",
+    input: "hasil.status",
+    arms: [
+      { when: '"memuat"', then: "tanpa data tambahan", tone: "idle" },
+      { when: '"berhasil"', then: "boleh membaca hasil.data", tone: "own" },
+      { when: '"gagal"', then: "boleh membaca hasil.pesan", tone: "warn" },
+    ],
+  },
 };

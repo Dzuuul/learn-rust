@@ -1,0 +1,36 @@
+title: Total keranjang
+lesson: objek
+kind: ts
+prompt: |
+  Lengkapi tipe `Produk` (`nama`, `harga`, dan `jumlah`) lalu buat `total` mengembalikan jumlah `harga * jumlah`.
+starter: |
+  type Produk = {
+    nama: string;
+  };
+  
+  function total(keranjang: Produk[]): number {
+    return 0;
+  }
+check: |
+  const isi: Produk[] = [
+    { nama: "Kopi", harga: 45000, jumlah: 2 },
+    { nama: "Teh", harga: 18000, jumlah: 1 },
+  ];
+  console.log(total(isi));
+  console.log(total([]));
+tests: |
+  108000
+  0
+solution: |
+  type Produk = {
+    nama: string;
+    harga: number;
+    jumlah: number;
+  };
+  
+  function total(keranjang: Produk[]): number {
+    return keranjang.reduce((jumlah, p) => jumlah + p.harga * p.jumlah, 0);
+  }
+hints:
+  - "Tambahkan `harga: number` dan `jumlah: number`."
+  - "`reduce` cocok untuk menjumlahkan."

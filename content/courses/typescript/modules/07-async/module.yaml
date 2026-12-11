@@ -1,0 +1,7 @@
+title: Async dan Promise
+summary: Tipe untuk operasi yang butuh waktu.
+status: draft
+outline:
+  - "Promise"
+  - "async/await"
+  - "Menangani kegagalan"

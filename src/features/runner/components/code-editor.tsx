@@ -1,5 +1,6 @@
 "use client";
 
+import { javascript } from "@codemirror/lang-javascript";
 import { rust } from "@codemirror/lang-rust";
 import { PostgreSQL, sql } from "@codemirror/lang-sql";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
@@ -64,10 +65,14 @@ export type CodeEditorProps = {
   label: string;
   minHeight?: string;
   height?: string;
-  language?: "rust" | "sql";
+  language?: "rust" | "sql" | "ts";
 };
 
-const languages = { rust: rust(), sql: sql({ dialect: PostgreSQL }) };
+const languages = {
+  rust: rust(),
+  sql: sql({ dialect: PostgreSQL }),
+  ts: javascript({ typescript: true }),
+};
 
 const baseExtensions = [
   editorTheme,

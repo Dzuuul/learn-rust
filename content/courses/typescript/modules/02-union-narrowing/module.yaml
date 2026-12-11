@@ -1,0 +1,43 @@
+title: Union dan narrowing
+summary: Nilai yang bisa berupa beberapa tipe, dan cara menanganinya dengan aman.
+quiz:
+  - question: "Apa arti `string | number`?"
+    options:
+      - "Gabungan teks dan angka"
+      - "Nilainya bertipe string atau number"
+      - "Harus keduanya"
+      - "Array dua elemen"
+    answer: 1
+    explanation: "Itu union type."
+  - question: "Apa itu narrowing?"
+    options:
+      - "Mengecilkan ukuran bundle"
+      - "Mempersempit tipe union lewat pemeriksaan di kode"
+      - "Menghapus properti"
+      - "Mengubah angka jadi teks"
+    answer: 1
+    explanation: "Setelah `typeof x === \"string\"`, TypeScript tahu `x` adalah string di cabang itu."
+  - question: "Apa tipe `\"naik\" | \"turun\"`?"
+    options:
+      - "Sembarang string"
+      - "Hanya dua nilai string tersebut"
+      - "Boolean"
+      - "Error"
+    answer: 1
+    explanation: "Literal type membatasi pilihan nilai."
+  - question: "Apa yang membuat sebuah discriminated union?"
+    options:
+      - "Setiap anggota punya properti penanda bernilai literal berbeda"
+      - "Semua anggota identik"
+      - "Memakai `any`"
+      - "Memakai class"
+    answer: 0
+    explanation: "Properti seperti `jenis` memberi tahu compiler anggota mana yang sedang dipegang."
+  - question: "Fungsi `cari` bertipe kembali `User | undefined`. Apa yang harus dilakukan sebelum membaca `.nama`?"
+    options:
+      - "Tidak ada"
+      - "Memeriksa bahwa hasilnya bukan `undefined`"
+      - "Mengubahnya jadi `any`"
+      - "Memanggilnya dua kali"
+    answer: 1
+    explanation: "Mode strict memaksa kasus kosong ditangani."

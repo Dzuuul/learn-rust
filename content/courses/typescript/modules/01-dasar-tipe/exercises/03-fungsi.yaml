@@ -1,0 +1,22 @@
+title: Fungsi sebagai parameter
+lesson: fungsi
+kind: ts
+prompt: |
+  Tulis `terapkan(angka, ubah)` yang mengembalikan array hasil `ubah` pada setiap angka. Beri tipe yang tepat pada kedua parameternya.
+starter: |
+  function terapkan(angka: number[], ubah: unknown): number[] {
+    return angka;
+  }
+check: |
+  console.log(terapkan([1, 2, 3], (n) => n * 10));
+  console.log(terapkan([], (n) => n));
+tests: |
+  [10,20,30]
+  []
+solution: |
+  function terapkan(angka: number[], ubah: (n: number) => number): number[] {
+    return angka.map(ubah);
+  }
+hints:
+  - "Tipe fungsi ditulis `(n: number) => number`."
+  - "`angka.map(ubah)`."

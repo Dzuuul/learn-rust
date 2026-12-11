@@ -1,0 +1,21 @@
+---
+title: Fungsi generic
+description: Tipe sebagai parameter.
+duration: 10
+---
+
+## Masalahnya
+
+Fungsi yang mengembalikan elemen pertama berlaku untuk array apa pun. Dengan `any`, tipe hasilnya
+hilang. Generic mempertahankannya:
+
+```ts
+function pertama<T>(daftar: T[]): T | undefined {
+  return daftar[0];
+}
+
+const a = pertama([1, 2, 3]); // number | undefined
+const b = pertama(["x"]); // string | undefined
+```
+
+`T` diisi otomatis dari argumen.

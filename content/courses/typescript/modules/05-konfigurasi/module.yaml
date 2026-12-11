@@ -1,0 +1,7 @@
+title: Konfigurasi proyek
+summary: tsconfig dan alur kerja sehari-hari.
+status: draft
+outline:
+  - "tsconfig.json"
+  - "Mode strict"
+  - "Build dan type check"

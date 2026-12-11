@@ -1,0 +1,43 @@
+title: Generic
+summary: Menulis kode yang berlaku untuk banyak tipe tanpa kehilangan informasi.
+quiz:
+  - question: "Apa kegunaan generic `<T>`?"
+    options:
+      - "Membuat kode berlaku untuk banyak tipe sambil mempertahankan tipenya"
+      - "Mematikan pemeriksaan tipe"
+      - "Mempercepat program"
+      - "Membuat class"
+    answer: 0
+    explanation: "`T` diisi sesuai pemakaian, sehingga hasilnya tetap bertipe jelas."
+  - question: "`function pertama<T>(a: T[]): T | undefined`. Apa tipe `pertama([\"a\"])`?"
+    options:
+      - "`any`"
+      - "`string | undefined`"
+      - "`unknown`"
+      - "`T`"
+    answer: 1
+    explanation: "`T` disimpulkan sebagai `string`."
+  - question: "Apa arti `<T extends { id: number }>`?"
+    options:
+      - "`T` harus punya `id` bertipe number"
+      - "`T` adalah number"
+      - "`T` tidak boleh punya `id`"
+      - "`T` mewarisi class"
+    answer: 0
+    explanation: "Itu constraint: syarat minimal bagi `T`."
+  - question: "Apa hasil `Pick<User, \"nama\">`?"
+    options:
+      - "`User` tanpa `nama`"
+      - "Tipe berisi hanya properti `nama`"
+      - "Array nama"
+      - "Error"
+    answer: 1
+    explanation: "`Omit` adalah kebalikannya."
+  - question: "Apa yang dilakukan `Partial<User>`?"
+    options:
+      - "Membuat semua properti opsional"
+      - "Menghapus semua properti"
+      - "Membuat semua properti readonly"
+      - "Menyalin objek"
+    answer: 0
+    explanation: "Berguna untuk data pembaruan sebagian."

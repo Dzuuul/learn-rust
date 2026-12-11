@@ -14,6 +14,7 @@ import { allowExecution, codeSchema, RATE_LIMIT_MESSAGE } from "@/features/runne
 import { parseTestOutput } from "@/features/runner/lib/parse-test-output";
 import { executeRust, RunnerUnavailableError } from "@/features/runner/rust-playground";
 import { gradeSql, submissionSchema } from "@/features/sql/grade";
+import { gradeTs, tsSubmissionSchema } from "@/features/ts-run/grade";
 import type { ActionResult } from "@/lib/action-result";
 import type { CheckedExercise, ExerciseCheck } from "./types";
 
@@ -45,12 +46,17 @@ function toReport(tests: ExerciseCheck["tests"]): ExerciseCheck {
 }
 
 /**
- * SQL dijalankan di browser pelajar (VPS tidak menjalankan SQL siapa pun). Server hanya
- * membandingkan hasilnya dengan hasil yang diharapkan, yang tidak pernah dikirim ke browser.
+ * SQL dan TypeScript dijalankan di browser pelajar (VPS tidak menjalankan kode mereka). Server
+ * hanya membandingkan hasilnya dengan hasil yang diharapkan, yang tidak pernah dikirim ke browser.
  */
-function checkSql(exercise: Exercise, payload: string): ExerciseCheck | null {
+function checkBrowserRun(exercise: Exercise, payload: string): ExerciseCheck | null {
   try {
-    return toReport(gradeSql(exercise.tests, submissionSchema.parse(JSON.parse(payload))));
+    const data: unknown = JSON.parse(payload);
+    return toReport(
+      exercise.kind === "ts"
+        ? gradeTs(exercise.tests, tsSubmissionSchema.parse(data))
+        : gradeSql(exercise.tests, submissionSchema.parse(data)),
+    );
   } catch {
     return null;
   }
@@ -76,8 +82,8 @@ export async function checkExercise(
     // Perintah git dijalankan ulang di simulator, lalu keadaan akhirnya dibandingkan.
     if (exercise.kind === "git") {
       report = toReport(gradeGit(exercise.starter, exercise.solution, parsed.data));
-    } else if (exercise.kind === "sql") {
-      report = checkSql(exercise, parsed.data);
+    } else if (exercise.kind === "sql" || exercise.kind === "ts") {
+      report = checkBrowserRun(exercise, parsed.data);
     } else {
       report = await checkRust(exercise, parsed.data);
     }
@@ -85,7 +91,7 @@ export async function checkExercise(
     if (error instanceof RunnerUnavailableError) return { ok: false, error: error.message };
     throw error;
   }
-  if (!report) return { ok: false, error: "Jawaban tidak bisa dibaca. Jalankan lagi query-mu." };
+  if (!report) return { ok: false, error: "Jawaban tidak bisa dibaca. Jalankan lagi kodemu." };
   const passed = report.passed;
 
   const user = await getCurrentUser();

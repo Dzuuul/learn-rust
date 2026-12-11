@@ -1,0 +1,32 @@
+title: Ambil satu properti
+lesson: constraint
+kind: ts
+prompt: |
+  Tulis `petik(daftar, kunci)` yang mengembalikan array nilai properti `kunci`. Nama properti yang tidak ada harus ditolak compiler, dan tipe hasilnya mengikuti propertinya.
+starter: |
+  function petik(daftar: any[], kunci: string): any[] {
+    return [];
+  }
+check: |
+  const orang = [
+    { nama: "Ayu", umur: 24 },
+    { nama: "Bima", umur: 30 },
+  ];
+  const nama = petik(orang, "nama");
+  const umur = petik(orang, "umur");
+  type _a = Expect<Equal<typeof nama, string[]>>;
+  type _b = Expect<Equal<typeof umur, number[]>>;
+  // @ts-expect-error: properti ini tidak ada
+  petik(orang, "alamat");
+  console.log(nama);
+  console.log(umur);
+tests: |
+  ["Ayu","Bima"]
+  [24,30]
+solution: |
+  function petik<T, K extends keyof T>(daftar: T[], kunci: K): T[K][] {
+    return daftar.map((item) => item[kunci]);
+  }
+hints:
+  - "Dua parameter tipe: `T` dan `K extends keyof T`."
+  - "Tipe hasilnya `T[K][]`."

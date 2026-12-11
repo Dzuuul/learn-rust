@@ -1,0 +1,18 @@
+---
+title: Utility type
+description: Membentuk tipe baru dari tipe yang sudah ada.
+duration: 8
+---
+
+## Yang sering dipakai
+
+```ts
+type User = { id: number; nama: string; email: string };
+
+type Ringkas = Pick<User, "id" | "nama">;
+type TanpaId = Omit<User, "id">;
+type Perubahan = Partial<User>;
+type PerId = Record<number, User>;
+```
+
+Satu sumber tipe, banyak turunan. Saat `User` berubah, turunannya ikut berubah.

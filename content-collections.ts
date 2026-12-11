@@ -136,16 +136,22 @@ const exercises = defineCollection({
        * "rust": kode diuji dengan `cargo test`.
        * "git": `starter` berisi perintah penyiapan, `solution` perintah contoh; dinilai simulator.
        * "sql": `starter` berisi tabel dan data awal, `tests` hasil yang diharapkan (JSON).
+       * "ts": `check` ditempel di belakang kode, `tests` output yang diharapkan.
        */
-      kind: z.enum(["rust", "git", "sql"]).default("rust"),
+      kind: z.enum(["rust", "git", "sql", "ts"]).default("rust"),
       starter: z.string().default(""),
       /** Modul #[cfg(test)] yang ditempel di belakang kode pengguna. Tidak pernah dikirim ke browser. */
       tests: z.string().default(""),
+      /** Latihan TypeScript: pemanggilan dan pemeriksaan tipe. Terlihat oleh pelajar. */
+      check: z.string().default(""),
       solution: z.string(),
       hints: z.array(z.string()).default([]),
     })
     .refine((e) => e.kind === "git" || (e.starter && e.tests), {
-      message: "Latihan Rust dan SQL wajib punya `starter` dan `tests`.",
+      message: "Latihan Rust, SQL, dan TypeScript wajib punya `starter` dan `tests`.",
+    })
+    .refine((e) => e.kind !== "ts" || e.check, {
+      message: "Latihan TypeScript wajib punya `check`.",
     }),
   transform: async (doc, context) => {
     const { courseSlug, moduleDir, moduleSlug, moduleId } = locate(doc._meta.directory);
@@ -174,6 +180,7 @@ const exercises = defineCollection({
       kind: doc.kind,
       starter: doc.starter,
       tests: doc.tests,
+      check: doc.check,
       solution: doc.solution,
       hints: doc.hints,
     };

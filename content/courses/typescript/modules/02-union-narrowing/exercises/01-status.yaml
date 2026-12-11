@@ -1,0 +1,20 @@
+title: Pilihan terbatas
+lesson: union
+kind: ts
+prompt: |
+  Definisikan tipe `Ukuran` yang hanya menerima `"S"`, `"M"`, atau `"L"`. (Sekarang ia menerima teks apa pun, sehingga pemeriksaan tipenya gagal.)
+starter: |
+  type Ukuran = string;
+  
+  const pesanan: Ukuran = "M";
+check: |
+  type _cek = Expect<Equal<Ukuran, "S" | "M" | "L">>;
+  console.log(pesanan);
+tests: |
+  M
+solution: |
+  type Ukuran = "S" | "M" | "L";
+  
+  const pesanan: Ukuran = "M";
+hints:
+  - "Gabungkan literal dengan `|`."

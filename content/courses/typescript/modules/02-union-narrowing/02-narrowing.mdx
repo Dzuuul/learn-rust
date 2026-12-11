@@ -1,0 +1,26 @@
+---
+title: Narrowing
+description: Memeriksa tipe sebelum memakainya.
+duration: 10
+---
+
+## typeof
+
+```ts
+function panjang(nilai: string | number) {
+  if (typeof nilai === "string") return nilai.length; // di sini: string
+  return nilai.toString().length; // di sini: number
+}
+```
+
+## Nilai kosong
+
+```ts
+const user = daftar.find((u) => u.id === 1); // User | undefined
+
+if (!user) return "tidak ditemukan";
+return user.nama; // pasti User
+```
+
+`?.` membaca properti hanya bila nilainya ada, dan `??` memberi nilai pengganti untuk `null` atau
+`undefined`.

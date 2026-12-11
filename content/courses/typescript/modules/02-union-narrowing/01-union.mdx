@@ -1,0 +1,24 @@
+---
+title: Union dan literal
+description: Menyebut pilihan yang boleh.
+duration: 8
+---
+
+## Union
+
+```ts
+function format(id: string | number) {
+  return "ID-" + id;
+}
+```
+
+## Literal type
+
+```ts
+type Status = "baru" | "diproses" | "selesai";
+
+let status: Status = "baru";
+status = "batal"; // error
+```
+
+Editor ikut menawarkan pilihannya saat kamu mengetik.

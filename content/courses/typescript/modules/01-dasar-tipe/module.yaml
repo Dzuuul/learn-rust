@@ -1,0 +1,43 @@
+title: Dasar tipe
+summary: Anotasi, inferensi, bentuk objek, dan tipe fungsi.
+quiz:
+  - question: "Apa yang terjadi pada tipe TypeScript saat program berjalan?"
+    options:
+      - "Diperiksa lagi oleh browser"
+      - "Dihapus; yang berjalan JavaScript biasa"
+      - "Membuat program lebih cepat"
+      - "Disimpan di database"
+    answer: 1
+    explanation: "Tipe hanya dipakai saat pemeriksaan, lalu dibuang dari hasil kompilasi."
+  - question: "Pada `let umur = 20`, apa tipe `umur`?"
+    options:
+      - "`any`"
+      - "`number`, hasil inferensi"
+      - "Tidak punya tipe"
+      - "`20`"
+    answer: 1
+    explanation: "TypeScript menyimpulkan tipe dari nilai awalnya. Anotasi tidak wajib di sini."
+  - question: "Apa arti `telepon?: string` di dalam tipe objek?"
+    options:
+      - "Properti wajib"
+      - "Properti boleh tidak ada"
+      - "Properti hanya bisa dibaca"
+      - "Tipe tidak diketahui"
+    answer: 1
+    explanation: "Tanda `?` membuat properti opsional; tipenya menjadi `string | undefined`."
+  - question: "Mana penulisan array angka?"
+    options:
+      - "`number[]`"
+      - "`[number]`"
+      - "`array(number)`"
+      - "`number()`"
+    answer: 0
+    explanation: "`number[]` atau `Array<number>`. `[number]` adalah tuple berisi tepat satu angka."
+  - question: "Kenapa `any` sebaiknya dihindari?"
+    options:
+      - "Membuat program lambat"
+      - "Mematikan pemeriksaan tipe untuk nilai itu"
+      - "Tidak bisa dikompilasi"
+      - "Hanya untuk angka"
+    answer: 1
+    explanation: "Dengan `any`, kesalahan lolos begitu saja. `unknown` lebih aman bila tipenya belum diketahui."

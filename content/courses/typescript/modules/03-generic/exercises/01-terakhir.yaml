@@ -1,0 +1,24 @@
+title: Elemen terakhir
+lesson: fungsi-generic
+kind: ts
+prompt: |
+  Jadikan `terakhir` generic: ia mengembalikan elemen terakhir array **dengan tipe elemennya**, atau `undefined` bila kosong.
+starter: |
+  function terakhir(daftar: any[]): any {
+    return daftar[daftar.length - 1];
+  }
+check: |
+  const angka = terakhir([1, 2, 3]);
+  const teks = terakhir(["a"]);
+  type _a = Expect<Equal<typeof angka, number | undefined>>;
+  type _b = Expect<Equal<typeof teks, string | undefined>>;
+  console.log(angka, teks, terakhir([]));
+tests: |
+  3 a undefined
+solution: |
+  function terakhir<T>(daftar: T[]): T | undefined {
+    return daftar[daftar.length - 1];
+  }
+hints:
+  - "Tulis `<T>` setelah nama fungsi."
+  - "Parameternya `T[]`, hasilnya `T | undefined`."

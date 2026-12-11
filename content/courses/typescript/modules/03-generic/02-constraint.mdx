@@ -1,0 +1,25 @@
+---
+title: Constraint
+description: Memberi syarat pada tipe generic.
+duration: 10
+---
+
+## extends
+
+```ts
+function cariById<T extends { id: number }>(daftar: T[], id: number): T | undefined {
+  return daftar.find((item) => item.id === id);
+}
+```
+
+Tanpa `extends`, compiler tidak tahu bahwa `item.id` ada.
+
+## keyof
+
+```ts
+function ambil<T, K extends keyof T>(objek: T, kunci: K): T[K] {
+  return objek[kunci];
+}
+```
+
+`K` hanya boleh nama properti milik `T`, dan tipe hasilnya mengikuti properti itu.

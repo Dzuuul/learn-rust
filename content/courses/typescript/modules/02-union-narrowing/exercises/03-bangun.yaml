@@ -1,0 +1,44 @@
+title: Luas bangun
+lesson: discriminated
+kind: ts
+prompt: |
+  Lengkapi `luas` untuk semua bentuk. Persegi: `sisi * sisi`; persegi panjang: `lebar * tinggi`; segitiga: `alas * tinggi / 2`.
+starter: |
+  type Bentuk =
+    | { jenis: "persegi"; sisi: number }
+    | { jenis: "panjang"; lebar: number; tinggi: number }
+    | { jenis: "segitiga"; alas: number; tinggi: number };
+  
+  function luas(b: Bentuk): number {
+    switch (b.jenis) {
+      case "persegi":
+        return b.sisi * b.sisi;
+    }
+  }
+check: |
+  console.log(luas({ jenis: "persegi", sisi: 3 }));
+  console.log(luas({ jenis: "panjang", lebar: 2, tinggi: 5 }));
+  console.log(luas({ jenis: "segitiga", alas: 4, tinggi: 3 }));
+tests: |
+  9
+  10
+  6
+solution: |
+  type Bentuk =
+    | { jenis: "persegi"; sisi: number }
+    | { jenis: "panjang"; lebar: number; tinggi: number }
+    | { jenis: "segitiga"; alas: number; tinggi: number };
+  
+  function luas(b: Bentuk): number {
+    switch (b.jenis) {
+      case "persegi":
+        return b.sisi * b.sisi;
+      case "panjang":
+        return b.lebar * b.tinggi;
+      case "segitiga":
+        return (b.alas * b.tinggi) / 2;
+    }
+  }
+hints:
+  - "Tambahkan `case` untuk dua jenis yang belum ada."
+  - "Di dalam tiap `case`, properti yang tersedia berbeda."

@@ -1,0 +1,29 @@
+title: Perbarui sebagian
+lesson: utility
+kind: ts
+prompt: |
+  Tulis `perbarui(user, perubahan)` yang mengembalikan objek baru. `perubahan` boleh berisi sebagian properti, **kecuali `id`** yang tidak boleh diubah.
+starter: |
+  type User = { id: number; nama: string; kota: string };
+  
+  function perbarui(user: User, perubahan: any): User {
+    return user;
+  }
+check: |
+  const awal: User = { id: 1, nama: "Ayu", kota: "Bandung" };
+  console.log(perbarui(awal, { kota: "Medan" }));
+  // @ts-expect-error: id tidak boleh diubah
+  perbarui(awal, { id: 2 });
+  console.log(awal.kota);
+tests: |
+  {"id":1,"nama":"Ayu","kota":"Medan"}
+  Bandung
+solution: |
+  type User = { id: number; nama: string; kota: string };
+  
+  function perbarui(user: User, perubahan: Partial<Omit<User, "id">>): User {
+    return { ...user, ...perubahan };
+  }
+hints:
+  - "Gabungkan `Omit` (buang `id`) dengan `Partial`."
+  - "Buat objek baru dengan spread, jangan mengubah `user`."

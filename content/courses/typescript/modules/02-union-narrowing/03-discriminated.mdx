@@ -1,0 +1,36 @@
+---
+title: Discriminated union
+description: Memodelkan keadaan yang saling eksklusif.
+duration: 12
+---
+
+## Satu penanda, beberapa bentuk
+
+```ts
+type Hasil =
+  | { status: "memuat" }
+  | { status: "berhasil"; data: string }
+  | { status: "gagal"; pesan: string };
+```
+
+`data` hanya ada saat berhasil. Compiler tidak mengizinkanmu membacanya di keadaan lain.
+
+<Visual id="ts-union" />
+
+## Memastikan semua kasus ditangani
+
+```ts
+function teks(hasil: Hasil): string {
+  switch (hasil.status) {
+    case "memuat":
+      return "Memuat…";
+    case "berhasil":
+      return hasil.data;
+    case "gagal":
+      return hasil.pesan;
+  }
+}
+```
+
+Kalau nanti ditambah anggota baru dan lupa ditangani, tipe kembali `string` tidak terpenuhi dan
+compiler memberi tahu.

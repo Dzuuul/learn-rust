@@ -149,6 +149,13 @@ tidak menjalankan SQL siapa pun. `starter` berisi tabel dan data awal, `tests` b
 diharapkan (`ordered`, `columns`, `rows` sebagai teks), `solution` contoh query. Server hanya
 membandingkan baris hasil yang dikirim browser. Test menjalankan setiap solusi.
 
+### Latihan TypeScript
+
+Latihan dengan `kind: ts` dikompilasi dan dijalankan di web worker browser (`src/features/ts-run`).
+`check` ditempel di belakang kode pelajar (pemanggilan fungsi dan `Expect<Equal<A, B>>`), `tests`
+berisi output `console.log` yang diharapkan. Server tidak menjalankan kode pelajar. Setelah
+memperbarui versi TypeScript, jalankan `node scripts/gen-ts-lib.mjs`.
+
 ## Skor, rank, dan papan peringkat
 
 XP tidak disimpan: selalu dihitung ulang dari progres (`lesson_progress`, `exercise_submissions`,

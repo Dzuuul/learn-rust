@@ -1,0 +1,28 @@
+---
+title: Tipe objek dan array
+description: Menjelaskan bentuk data.
+duration: 10
+---
+
+## Bentuk objek
+
+```ts
+type Produk = {
+  nama: string;
+  harga: number;
+  diskon?: number; // opsional
+};
+
+const kopi: Produk = { nama: "Kopi Gayo", harga: 45000 };
+```
+
+Properti yang salah eja atau tidak dikenal langsung ditolak.
+
+## Array
+
+```ts
+const daftar: Produk[] = [kopi];
+const total = daftar.reduce((jumlah, p) => jumlah + p.harga, 0);
+```
+
+`interface Produk { ... }` mirip dengan `type`. Untuk objek keduanya boleh; pilih satu dan konsisten.

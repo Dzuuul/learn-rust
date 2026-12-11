@@ -1,0 +1,20 @@
+title: Betulkan tipenya
+lesson: anotasi
+kind: ts
+prompt: |
+  Kode di bawah gagal dikompilasi. Perbaiki **nilainya** supaya cocok dengan tipe yang tertulis: `umur` adalah 24, dan `aktif` bernilai benar.
+starter: |
+  const nama: string = "Ayu";
+  const umur: number = "24";
+  const aktif: boolean = "ya";
+check: |
+  console.log(nama, umur + 1, !aktif);
+tests: |
+  Ayu 25 false
+solution: |
+  const nama: string = "Ayu";
+  const umur: number = 24;
+  const aktif: boolean = true;
+hints:
+  - "Angka ditulis tanpa kutip."
+  - "Boolean hanya `true` atau `false`."

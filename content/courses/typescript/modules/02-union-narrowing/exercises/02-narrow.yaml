@@ -1,0 +1,23 @@
+title: Teks atau daftar
+lesson: narrowing
+kind: ts
+prompt: |
+  Tulis `rapikan` yang menerima `string` atau `string[]`. Teks dikembalikan dalam huruf besar; daftar digabung dengan `, ` lalu dijadikan huruf besar.
+starter: |
+  function rapikan(nilai: string | string[]): string {
+    return nilai.toUpperCase();
+  }
+check: |
+  console.log(rapikan("halo"));
+  console.log(rapikan(["a", "b"]));
+tests: |
+  HALO
+  A, B
+solution: |
+  function rapikan(nilai: string | string[]): string {
+    const teks = typeof nilai === "string" ? nilai : nilai.join(", ");
+    return teks.toUpperCase();
+  }
+hints:
+  - "Periksa dengan `typeof nilai === \"string\"`."
+  - "Untuk array: `nilai.join(\", \")`."

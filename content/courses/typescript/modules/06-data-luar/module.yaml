@@ -1,0 +1,7 @@
+title: Data dari luar
+summary: Memeriksa data yang tipenya tidak bisa dipercaya.
+status: draft
+outline:
+  - "unknown"
+  - "Type guard"
+  - "Validasi dengan schema"
