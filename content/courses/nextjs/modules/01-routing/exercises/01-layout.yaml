@@ -1,0 +1,24 @@
+title: Bingkai bersama
+lesson: halaman
+kind: react
+prompt: |
+  Buat `Layout` yang menampilkan `<header>Toko</header>` diikuti `<main>` berisi `children`.
+starter: |
+  function Layout({ children }) {
+    return <>{children}</>;
+  }
+check: |
+  console.log(render(<Layout><p>isi</p></Layout>));
+tests: |
+  <header>Toko</header><main><p>isi</p></main>
+solution: |
+  function Layout({ children }) {
+    return (
+      <>
+        <header>Toko</header>
+        <main>{children}</main>
+      </>
+    );
+  }
+hints:
+  - "Gunakan fragment untuk dua elemen bersaudara."

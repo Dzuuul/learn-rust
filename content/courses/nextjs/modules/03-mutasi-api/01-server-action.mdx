@@ -1,0 +1,30 @@
+---
+title: Server Action
+description: Mengubah data dari form.
+duration: 12
+---
+
+## Form tanpa API buatan sendiri
+
+```tsx
+async function simpan(formData: FormData) {
+  "use server";
+  const nama = String(formData.get("nama") ?? "").trim();
+  if (!nama) return;
+  await db.insert(tabelProduk).values({ nama });
+  revalidatePath("/produk");
+}
+
+export default function Page() {
+  return (
+    <form action={simpan}>
+      <input name="nama" />
+      <button>Simpan</button>
+    </form>
+  );
+}
+```
+
+<Callout type="warning" title="Anggap sebagai endpoint publik">
+  Server Action bisa dipanggil siapa pun. Selalu validasi masukannya dan periksa siapa pemanggilnya.
+</Callout>

@@ -458,4 +458,14 @@ export const VISUALS: Record<string, VisualSpec> = {
       { label: "Layar diperbarui", tone: "own" },
     ],
   },
+  "next-batas": {
+    kind: "branch",
+    title: "Di mana komponen berjalan",
+    caption: "Mulai dari server; pindah ke client hanya untuk yang interaktif.",
+    input: "Apakah butuh state, event, atau API browser?",
+    arms: [
+      { when: "Tidak", then: "Server Component: boleh membaca database", tone: "own" },
+      { when: "Ya", then: "'use client' pada bagian itu saja", tone: "borrow" },
+    ],
+  },
 };

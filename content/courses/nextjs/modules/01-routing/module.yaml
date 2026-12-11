@@ -1,0 +1,43 @@
+title: Routing dengan App Router
+summary: Folder menjadi URL.
+quiz:
+  - question: "File apa yang membuat sebuah folder bisa dibuka sebagai halaman?"
+    options:
+      - "`index.js`"
+      - "`page.tsx`"
+      - "`route.html`"
+      - "`main.tsx`"
+    answer: 1
+    explanation: "Folder membentuk segmen URL; `page.tsx` membuatnya bisa diakses."
+  - question: "Apa fungsi `layout.tsx`?"
+    options:
+      - "Menyimpan CSS"
+      - "Bingkai bersama yang membungkus halaman di bawahnya"
+      - "Menangani API"
+      - "Konfigurasi build"
+    answer: 1
+    explanation: "Layout menerima `children` dan dipertahankan saat berpindah antar halaman di dalamnya."
+  - question: "Folder `app/blog/[slug]` cocok untuk URL …"
+    options:
+      - "`/blog`"
+      - "`/blog/halo-dunia`"
+      - "`/slug`"
+      - "`/blog/a/b` saja"
+    answer: 1
+    explanation: "Segmen dalam kurung siku bersifat dinamis."
+  - question: "Di Next.js 16, bagaimana bentuk `params` pada halaman?"
+    options:
+      - "Objek biasa"
+      - "Promise yang perlu di-`await`"
+      - "String"
+      - "Array"
+    answer: 1
+    explanation: "`const { slug } = await params`."
+  - question: "Untuk berpindah halaman di dalam aplikasi, gunakan …"
+    options:
+      - "`<a>` biasa"
+      - "`<Link>` dari `next/link`"
+      - "`window.open`"
+      - "`<form>`"
+    answer: 1
+    explanation: "`Link` melakukan navigasi tanpa memuat ulang seluruh dokumen."

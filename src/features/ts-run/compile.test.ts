@@ -12,13 +12,13 @@ const exercises = allExercises
   .filter((e) => e.kind === "ts" || e.kind === "react")
   .map((e) => [e.id, e] as const);
 
-function attempt({ kind, check, tests }: (typeof allExercises)[number], code: string) {
+async function attempt({ kind, check, tests }: (typeof allExercises)[number], code: string) {
   const react = kind === "react";
   const { diagnostics, js } = react
     ? transpileJsx(`${code}\n${check}`)
     : compile(libs, code, check);
   const scope = react ? { ...reactScope, render: renderToStaticMarkup } : undefined;
-  const output = diagnostics.length ? [] : execute(js, scope).output;
+  const output = diagnostics.length ? [] : (await execute(js, scope)).output;
   const failed = gradeTs(tests, { typeErrors: diagnostics.length, output }).filter(
     (t) => !t.passed,
   );
@@ -26,12 +26,12 @@ function attempt({ kind, check, tests }: (typeof allExercises)[number], code: st
 }
 
 describe("latihan TypeScript dan React di materi", () => {
-  it.each(exercises)("%s: solusinya lulus", (_, e) => {
-    const result = attempt(e, e.solution);
+  it.each(exercises)("%s: solusinya lulus", async (_, e) => {
+    const result = await attempt(e, e.solution);
     expect(result.failed, JSON.stringify(result)).toEqual([]);
   });
 
-  it.each(exercises)("%s: kode awal belum lulus", (_, e) => {
-    expect(attempt(e, e.starter).failed).not.toEqual([]);
+  it.each(exercises)("%s: kode awal belum lulus", async (_, e) => {
+    expect((await attempt(e, e.starter)).failed).not.toEqual([]);
   });
 });

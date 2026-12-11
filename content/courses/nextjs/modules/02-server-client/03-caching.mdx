@@ -1,0 +1,30 @@
+---
+title: Streaming dan cache
+description: Suspense dan 'use cache'.
+duration: 12
+---
+
+## Suspense
+
+```tsx
+<Suspense fallback={<p>Memuat ulasan…</p>}>
+  <Ulasan />
+</Suspense>
+```
+
+## use cache
+
+Dengan opsi `cacheComponents` aktif, hasil fungsi bisa disimpan:
+
+```ts
+import { cacheLife, cacheTag } from "next/cache";
+
+export async function ambilProduk() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("produk");
+  return db.select().from(tabelProduk);
+}
+```
+
+Setelah data berubah, `updateTag("produk")` di Server Action membuang cache itu.

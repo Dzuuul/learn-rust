@@ -1,0 +1,7 @@
+title: Strategi render
+summary: Statis, dinamis, dan di antaranya.
+status: draft
+outline:
+  - "Prerender"
+  - "Partial Prerendering"
+  - "generateStaticParams"

@@ -95,17 +95,20 @@ export function transpileJsx(code: string): Compiled {
   };
 }
 
+// Konstruktor fungsi async: kode pemeriksaan boleh memakai `await` di tingkat atas.
+const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor as FunctionConstructor;
+
 /** Menjalankan JavaScript hasil kompilasi dan menampung `console.log`. */
-export function execute(
+export async function execute(
   js: string,
   scope: Record<string, unknown> = {},
-): { output: string[]; error: string | null } {
+): Promise<{ output: string[]; error: string | null }> {
   const output: string[] = [];
   const log = (...data: unknown[]) => {
     if (output.length < MAX_OUTPUT_LINES) output.push(data.map(show).join(" ").slice(0, 500));
   };
   try {
-    new Function("console", ...Object.keys(scope), js)({ log }, ...Object.values(scope));
+    await new AsyncFunction("console", ...Object.keys(scope), js)({ log }, ...Object.values(scope));
     return { output, error: null };
   } catch (error) {
     return { output, error: String(error) };

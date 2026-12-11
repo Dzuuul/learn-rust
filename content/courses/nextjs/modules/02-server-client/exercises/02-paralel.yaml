@@ -1,0 +1,32 @@
+title: Jangan menunggu bergiliran
+lesson: server
+kind: react
+prompt: |
+  `muat()` harus **memulai** kedua pengambilan data sebelum menunggu salah satunya. Kembalikan `{ produk, kategori }`.
+starter: |
+  async function muat(ambilProduk, ambilKategori) {
+    const produk = await ambilProduk();
+    const kategori = await ambilKategori();
+    return { produk, kategori };
+  }
+check: |
+  const log = [];
+  const buat = (nama) => async () => {
+    log.push("mulai " + nama);
+    await null;
+    log.push("selesai " + nama);
+    return nama;
+  };
+  console.log(await muat(buat("p"), buat("k")));
+  console.log(log.slice(0, 2));
+tests: |
+  {"produk":"p","kategori":"k"}
+  ["mulai p","mulai k"]
+solution: |
+  async function muat(ambilProduk, ambilKategori) {
+    const [produk, kategori] = await Promise.all([ambilProduk(), ambilKategori()]);
+    return { produk, kategori };
+  }
+hints:
+  - "Gunakan `Promise.all`."
+  - "Panggil kedua fungsi di dalam array."

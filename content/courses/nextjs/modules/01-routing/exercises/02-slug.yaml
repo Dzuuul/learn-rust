@@ -1,0 +1,23 @@
+title: Halaman produk
+lesson: dinamis
+kind: react
+prompt: |
+  Buat `Page` yang menunggu `params` lalu menampilkan `<h1>Produk: kopi</h1>` sesuai `slug`.
+starter: |
+  async function Page({ params }) {
+    return <h1>Produk: {params.slug}</h1>;
+  }
+check: |
+  console.log(render(await Page({ params: Promise.resolve({ slug: "kopi" }) })));
+  console.log(render(await Page({ params: Promise.resolve({ slug: "teh" }) })));
+tests: |
+  <h1>Produk: kopi</h1>
+  <h1>Produk: teh</h1>
+solution: |
+  async function Page({ params }) {
+    const { slug } = await params;
+    return <h1>Produk: {slug}</h1>;
+  }
+hints:
+  - "`params` adalah Promise."
+  - "`const { slug } = await params;`"

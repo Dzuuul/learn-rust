@@ -1,0 +1,28 @@
+title: Endpoint POST
+lesson: route-handler
+kind: react
+prompt: |
+  Tulis `POST(request)`: baca JSON. Bila `nama` kosong, balas `{ error: "nama wajib" }` dengan status 400. Selain itu balas `{ nama }` dengan status 201.
+starter: |
+  async function POST(request) {
+    return Response.json({});
+  }
+check: |
+  const kirim = (body) =>
+    POST(new Request("http://x/api", { method: "POST", body: JSON.stringify(body) }));
+  for (const body of [{ nama: "Teh" }, {}]) {
+    const res = await kirim(body);
+    console.log(res.status, await res.json());
+  }
+tests: |
+  201 {"nama":"Teh"}
+  400 {"error":"nama wajib"}
+solution: |
+  async function POST(request) {
+    const { nama } = await request.json();
+    if (!nama) return Response.json({ error: "nama wajib" }, { status: 400 });
+    return Response.json({ nama }, { status: 201 });
+  }
+hints:
+  - "`await request.json()`"
+  - "Argumen kedua `Response.json` mengatur status."

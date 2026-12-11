@@ -1,0 +1,23 @@
+---
+title: Route Handler
+description: Membuat endpoint HTTP.
+duration: 10
+---
+
+## route.ts
+
+```ts
+// app/api/produk/route.ts
+export async function GET() {
+  return Response.json({ produk: [] });
+}
+
+export async function POST(request: Request) {
+  const data = await request.json();
+  if (!data.nama) return Response.json({ error: "nama wajib" }, { status: 400 });
+  return Response.json(data, { status: 201 });
+}
+```
+
+`Request` dan `Response` adalah standar Web, bukan buatan Next.js. Pakai Route Handler bila ada klien
+lain (aplikasi mobile, webhook) yang memanggil lewat HTTP.

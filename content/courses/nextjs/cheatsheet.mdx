@@ -1,0 +1,31 @@
+---
+title: Cheatsheet Next.js
+description: Konvensi file App Router.
+---
+
+## File khusus
+
+```text
+page.tsx       halaman
+layout.tsx     bingkai bersama
+loading.tsx    tampilan sementara
+error.tsx      penanganan error
+not-found.tsx  404
+route.ts       endpoint HTTP
+proxy.ts       sebelum permintaan (di akar proyek)
+```
+
+## Params
+
+```tsx
+const { slug } = await params;
+const { urut } = await searchParams;
+```
+
+## Direktif
+
+```ts
+"use client"; // komponen interaktif
+"use server"; // Server Action
+"use cache"; // simpan hasil (cacheComponents)
+```

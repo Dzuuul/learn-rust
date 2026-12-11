@@ -1,0 +1,7 @@
+title: Deploy
+summary: Membawa aplikasi ke produksi.
+status: draft
+outline:
+  - "Build"
+  - "Output standalone"
+  - "Variabel lingkungan"

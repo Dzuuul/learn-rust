@@ -1,0 +1,43 @@
+title: Mengubah data dan API
+summary: Server Action, Route Handler, dan keamanannya.
+quiz:
+  - question: "Apa itu Server Action?"
+    options:
+      - "Fungsi server yang bisa dipanggil dari komponen, ditandai `'use server'`"
+      - "Komponen animasi"
+      - "Cron job"
+      - "Middleware CSS"
+    answer: 0
+    explanation: "Biasanya dipakai sebagai `action` pada form."
+  - question: "Apakah Server Action otomatis aman dari pemanggilan tak sah?"
+    options:
+      - "Ya"
+      - "Tidak; ia bisa dipanggil siapa saja, jadi periksa masukan dan hak akses"
+      - "Hanya di HTTPS"
+      - "Hanya di production"
+    answer: 1
+    explanation: "Perlakukan seperti endpoint publik."
+  - question: "Nama file untuk Route Handler adalah …"
+    options:
+      - "`api.ts`"
+      - "`route.ts`"
+      - "`handler.ts`"
+      - "`server.ts`"
+    answer: 1
+    explanation: "Fungsi diekspor menurut method: `GET`, `POST`, dan lainnya."
+  - question: "Apakah Route Handler di-cache secara bawaan?"
+    options:
+      - "Ya"
+      - "Tidak"
+      - "Hanya POST"
+      - "Hanya di dev"
+    answer: 1
+    explanation: "Dokumentasi menyatakan Route Handler tidak di-cache secara bawaan."
+  - question: "Status HTTP yang tepat untuk masukan yang tidak valid?"
+    options:
+      - "200"
+      - "400"
+      - "301"
+      - "500"
+    answer: 1
+    explanation: "400 menandakan kesalahan di sisi pengirim."

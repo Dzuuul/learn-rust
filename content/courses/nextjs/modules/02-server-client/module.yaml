@@ -1,0 +1,43 @@
+title: Server dan Client Component
+summary: Menentukan kode mana berjalan di mana.
+quiz:
+  - question: "Di App Router, komponen secara bawaan adalah …"
+    options:
+      - "Client Component"
+      - "Server Component"
+      - "Web worker"
+      - "Statis HTML saja"
+    answer: 1
+    explanation: "Tambahkan `'use client'` hanya bila perlu."
+  - question: "Kapan komponen butuh `'use client'`?"
+    options:
+      - "Saat membaca database"
+      - "Saat memakai state, event, atau API browser"
+      - "Saat menampilkan teks"
+      - "Selalu"
+    answer: 1
+    explanation: "Interaktivitas membutuhkan JavaScript di browser."
+  - question: "Di mana aman membaca kunci rahasia?"
+    options:
+      - "Client Component"
+      - "Server Component"
+      - "localStorage"
+      - "URL"
+    answer: 1
+    explanation: "Kode Server Component tidak dikirim ke browser."
+  - question: "Props dari Server ke Client Component harus …"
+    options:
+      - "bisa diserialisasi"
+      - "berupa class"
+      - "berupa fungsi biasa"
+      - "berupa Symbol"
+    answer: 0
+    explanation: "Datanya menyeberang jaringan."
+  - question: "Apa guna `<Suspense fallback={...}>` di halaman server?"
+    options:
+      - "Menangkap error"
+      - "Menampilkan pengganti sementara bagian lambat disiapkan"
+      - "Meng-cache data"
+      - "Mengamankan route"
+    answer: 1
+    explanation: "Bagian lain halaman bisa dikirim lebih dulu."

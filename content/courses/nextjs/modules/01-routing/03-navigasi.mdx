@@ -1,0 +1,21 @@
+---
+title: Berpindah halaman
+description: Link dan prefetch.
+duration: 8
+---
+
+## Link
+
+```tsx
+import Link from "next/link";
+
+<Link href="/produk/kopi">Kopi Gayo</Link>;
+```
+
+`Link` berpindah tanpa memuat ulang dokumen, dan Next.js dapat menyiapkan halaman tujuan lebih dulu.
+
+## Halaman khusus
+
+- `loading.tsx` tampil selagi halaman disiapkan.
+- `not-found.tsx` tampil saat `notFound()` dipanggil.
+- `error.tsx` menangkap error di segmen tersebut.

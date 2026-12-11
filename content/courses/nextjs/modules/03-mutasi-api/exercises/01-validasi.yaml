@@ -1,0 +1,32 @@
+title: Validasi di Server Action
+lesson: server-action
+kind: react
+prompt: |
+  Lengkapi `simpan(formData)`: ambil `nama`, buang spasi di tepi. Bila kosong kembalikan `{ ok: false, error: "Nama wajib diisi" }`, selain itu `{ ok: true, nama }`.
+starter: |
+  async function simpan(formData) {
+    "use server";
+    return { ok: true, nama: formData.get("nama") };
+  }
+check: |
+  const buat = (nama) => {
+    const f = new FormData();
+    if (nama !== null) f.set("nama", nama);
+    return f;
+  };
+  console.log(await simpan(buat("  Kopi  ")));
+  console.log(await simpan(buat("   ")));
+  console.log(await simpan(buat(null)));
+tests: |
+  {"ok":true,"nama":"Kopi"}
+  {"ok":false,"error":"Nama wajib diisi"}
+  {"ok":false,"error":"Nama wajib diisi"}
+solution: |
+  async function simpan(formData) {
+    "use server";
+    const nama = String(formData.get("nama") ?? "").trim();
+    if (!nama) return { ok: false, error: "Nama wajib diisi" };
+    return { ok: true, nama };
+  }
+hints:
+  - "`String(formData.get(\"nama\") ?? \"\").trim()`"

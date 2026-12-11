@@ -30,8 +30,8 @@ async function loadLibs(url: string): Promise<Record<string, string>> {
 }
 
 /** Seperti `tsc` dengan noEmitOnError: kode yang gagal dikompilasi tidak dijalankan. */
-function run({ diagnostics, js }: Compiled, scope?: Record<string, unknown>) {
-  const result = diagnostics.length ? { output: [], error: null } : execute(js, scope);
+async function run({ diagnostics, js }: Compiled, scope?: Record<string, unknown>) {
+  const result = diagnostics.length ? { output: [], error: null } : await execute(js, scope);
   return { diagnostics, ...result };
 }
 
@@ -40,12 +40,12 @@ self.onmessage = async (event: MessageEvent<TsRequest>) => {
   try {
     if (mode === "react") {
       const scope = { ...reactScope, render: renderToStaticMarkup };
-      const result = run(transpileJsx(`${code}\n${check}`), scope);
+      const result = await run(transpileJsx(`${code}\n${check}`), scope);
       const previewJs = result.diagnostics.length ? null : transpileJsx(code).js;
       self.postMessage({ id, ok: true, ...result, previewJs } satisfies TsResponse);
     } else {
       libs ??= loadLibs(libUrl);
-      const result = run(compile(await libs, code, check));
+      const result = await run(compile(await libs, code, check));
       self.postMessage({ id, ok: true, ...result, previewJs: null } satisfies TsResponse);
     }
   } catch (error) {

@@ -1,0 +1,39 @@
+---
+title: Halaman dan layout
+description: page.tsx dan layout.tsx.
+duration: 10
+---
+
+## Folder menjadi URL
+
+```text
+app/
+  layout.tsx        ← membungkus semua halaman
+  page.tsx          ← /
+  tentang/page.tsx  ← /tentang
+```
+
+## Halaman
+
+```tsx
+export default function Tentang() {
+  return <h1>Tentang kami</h1>;
+}
+```
+
+## Layout
+
+```tsx
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id">
+      <body>
+        <nav>Menu</nav>
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+Saat berpindah halaman, layout tidak dibuat ulang.

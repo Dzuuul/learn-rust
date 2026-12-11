@@ -1,0 +1,23 @@
+---
+title: Client Component
+description: Menambah interaksi di tempat yang perlu.
+duration: 10
+---
+
+## 'use client'
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+export function Suka() {
+  const [suka, setSuka] = useState(false);
+  return <button onClick={() => setSuka(!suka)}>{suka ? "Disukai" : "Suka"}</button>;
+}
+```
+
+Letakkan `'use client'` sedekat mungkin dengan bagian yang interaktif, supaya JavaScript yang dikirim
+ke browser sesedikit mungkin.
+
+<Visual id="next-batas" />

@@ -1,0 +1,22 @@
+---
+title: Route dinamis
+description: Satu file untuk banyak URL.
+duration: 10
+---
+
+## Segmen dalam kurung siku
+
+`app/produk/[slug]/page.tsx` melayani `/produk/kopi`, `/produk/teh`, dan seterusnya.
+
+```tsx
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return <h1>{slug}</h1>;
+}
+```
+
+`params` adalah Promise, jadi komponennya `async` dan nilainya di-`await`.
+
+## searchParams
+
+Query seperti `/produk?urut=harga` dibaca dari prop `searchParams`, yang juga Promise.

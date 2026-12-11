@@ -1,0 +1,24 @@
+---
+title: Proxy
+description: Kode yang berjalan sebelum permintaan diproses.
+duration: 8
+---
+
+## proxy.ts
+
+```ts
+import { NextResponse, type NextRequest } from "next/server";
+
+export function proxy(request: NextRequest) {
+  if (!request.cookies.has("sesi")) {
+    return NextResponse.redirect(new URL("/masuk", request.url));
+  }
+}
+
+export const config = { matcher: "/akun/:path*" };
+```
+
+Di versi lama file ini bernama `middleware.ts`.
+
+Proxy cocok untuk pengalihan cepat. Pemeriksaan hak akses yang sebenarnya tetap dilakukan di tempat
+data dibaca atau diubah.
