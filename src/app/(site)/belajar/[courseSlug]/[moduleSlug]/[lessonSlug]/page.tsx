@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AskMaterial } from "@/features/ask/components/ask-material";
 import {
+  getCourse,
   getLesson,
   getLessonExercises,
   getModule,
@@ -13,7 +15,7 @@ import { LessonPager } from "@/features/curriculum/components/lesson-pager";
 import { MdxContent } from "@/features/curriculum/components/mdx-content";
 import { TableOfContents } from "@/features/curriculum/components/table-of-contents";
 import { getLessonPagerLinks } from "@/features/curriculum/pager-links";
-import { moduleHref } from "@/features/curriculum/paths";
+import { lessonHref, moduleHref } from "@/features/curriculum/paths";
 import { ExerciseCard } from "@/features/exercises/components/exercise-card";
 import { KineticText } from "@/features/motion/components/kinetic-text";
 import { ReadingProgress } from "@/features/motion/components/reading-progress";
@@ -103,6 +105,12 @@ export default async function LessonPage({ params }: Props) {
 
         <LessonPager previous={previous} next={next} />
       </article>
+
+      <AskMaterial
+        courseSlug={courseSlug}
+        courseTitle={getCourse(courseSlug)!.title}
+        href={lessonHref(lesson.id)}
+      />
 
       <aside className="hidden xl:block">
         <div className="sticky top-22 py-2">

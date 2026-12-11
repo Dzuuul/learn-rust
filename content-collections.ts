@@ -2,6 +2,7 @@ import { defineCollection, defineConfig } from "@content-collections/core";
 import { compileMDX } from "@content-collections/mdx";
 import { z } from "zod";
 import { extractHeadings } from "./src/features/curriculum/lib/headings";
+import { toPassageSections } from "./src/features/ask/passages";
 import { parseOrderedName } from "./src/features/curriculum/lib/ordered-name";
 import { mdxOptions } from "./src/features/curriculum/mdx/options";
 
@@ -115,6 +116,8 @@ const lessons = defineCollection({
       description: doc.description,
       duration: doc.duration,
       headings: extractHeadings(doc.content),
+      /** Teks per bagian untuk fitur "Tanya materi". */
+      sections: toPassageSections(doc.content),
       body,
       _meta: doc._meta,
     };

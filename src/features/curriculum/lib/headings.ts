@@ -17,13 +17,22 @@ function toPlainText(markdown: string): string {
     .trim();
 }
 
+export type Section = {
+  /** Anchor di halaman; null untuk teks sebelum heading pertama. */
+  id: string | null;
+  heading: string | null;
+  /** Markdown di bawah heading itu, termasuk isi blok kode. */
+  lines: string[];
+};
+
 /**
- * Ambil heading level 2-3 untuk daftar isi. Slug dibuat dengan github-slugger,
- * sama seperti rehype-slug, sehingga id selalu cocok dengan elemen di halaman.
+ * Memotong markdown per heading level 2-3. Slug dibuat dengan github-slugger, sama seperti
+ * rehype-slug, sehingga id selalu cocok dengan elemen di halaman.
  */
-export function extractHeadings(markdown: string): Heading[] {
+export function splitSections(markdown: string): Section[] {
   const slugger = new GithubSlugger();
-  const headings: Heading[] = [];
+  let current: Section = { id: null, heading: null, lines: [] };
+  const sections = [current];
   // Penanda pembuka blok kode yang sedang aktif. Sesuai CommonMark, blok hanya ditutup
   // oleh penanda sejenis yang minimal sama panjang, jadi ```` boleh berisi ```.
   let openFence: string | null = null;
@@ -37,15 +46,35 @@ export function extractHeadings(markdown: string): Heading[] {
     if (openFence) {
       const closes = fence && fence[0] === openFence[0] && fence.length >= openFence.length;
       if (closes && line.trim() === fence) openFence = null;
+      else current.lines.push(line);
       continue;
     }
 
     const match = HEADING.exec(line);
-    if (!match) continue;
+    if (!match) {
+      current.lines.push(line);
+      continue;
+    }
 
-    const text = toPlainText(match[2]);
-    headings.push({ depth: match[1].length as 2 | 3, text, id: slugger.slug(text) });
+    const heading = toPlainText(match[2]);
+    current = { id: slugger.slug(heading), heading, lines: [] };
+    sections.push(current);
+    // Level heading disimpan agar daftar isi bisa menjorokkan h3.
+    depths.set(current, match[1].length as 2 | 3);
   }
 
-  return headings;
+  return sections;
+}
+
+const depths = new WeakMap<Section, 2 | 3>();
+
+/** Heading level 2-3 untuk daftar isi. */
+export function extractHeadings(markdown: string): Heading[] {
+  return splitSections(markdown)
+    .filter((section) => section.heading !== null)
+    .map((section) => ({
+      depth: depths.get(section)!,
+      text: section.heading!,
+      id: section.id!,
+    }));
 }

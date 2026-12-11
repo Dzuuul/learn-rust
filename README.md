@@ -173,6 +173,14 @@ worker TypeScript dengan `koleksi(data)` di atas `mingo`.
 Isi `logo:` di `course.mdx` dengan berkas SVG di `public/brand`. Logo teknologi berasal dari Devicon
 (MIT); hanya viewBox-nya yang diperlebar.
 
+## Tanya materi
+
+Tombol di setiap pelajaran mencari jawaban di materi dan glosarium kursus itu (`src/features/ask`).
+Ini pencarian BM25 di browser, bukan LLM: jawabannya kutipan materi dengan tautan ke bagiannya.
+Indeksnya file statis `/belajar/<kursus>/tanya.json` yang dibuat saat build. Kalau ada pertanyaan
+wajar yang jawabannya meleset, tambahkan ke `search.test.ts` lalu sesuaikan sinonim atau kata yang
+diabaikan di `search.ts`.
+
 ## Skor, rank, dan papan peringkat
 
 XP tidak disimpan: selalu dihitung ulang dari progres (`lesson_progress`, `exercise_submissions`,
