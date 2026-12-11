@@ -65,13 +65,14 @@ export type CodeEditorProps = {
   label: string;
   minHeight?: string;
   height?: string;
-  language?: "rust" | "sql" | "ts";
+  language?: "rust" | "sql" | "ts" | "tsx";
 };
 
 const languages = {
   rust: rust(),
   sql: sql({ dialect: PostgreSQL }),
   ts: javascript({ typescript: true }),
+  tsx: javascript({ typescript: true, jsx: true }),
 };
 
 const baseExtensions = [

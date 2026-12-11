@@ -1,0 +1,39 @@
+title: Kartu produk
+lesson: jsx
+kind: react
+prompt: |
+  Buat `Kartu` menampilkan `<div className="kartu">` berisi `<h2>` dengan nama produk dan `<p>` berisi `Rp 45000` (hitung dari variabel `harga` dan `jumlah`).
+starter: |
+  function Kartu() {
+    const nama = "Kopi Gayo";
+    const harga = 15000;
+    const jumlah = 3;
+    return <div></div>;
+  }
+  
+  function App() {
+    return <Kartu />;
+  }
+check: |
+  console.log(render(<Kartu />));
+tests: |
+  <div class="kartu"><h2>Kopi Gayo</h2><p>Rp 45000</p></div>
+solution: |
+  function Kartu() {
+    const nama = "Kopi Gayo";
+    const harga = 15000;
+    const jumlah = 3;
+    return (
+      <div className="kartu">
+        <h2>{nama}</h2>
+        <p>Rp {harga * jumlah}</p>
+      </div>
+    );
+  }
+  
+  function App() {
+    return <Kartu />;
+  }
+hints:
+  - "Gunakan `className`, bukan `class`."
+  - "Sisipkan hitungan dengan `{harga * jumlah}`."

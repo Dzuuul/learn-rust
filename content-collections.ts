@@ -137,8 +137,9 @@ const exercises = defineCollection({
        * "git": `starter` berisi perintah penyiapan, `solution` perintah contoh; dinilai simulator.
        * "sql": `starter` berisi tabel dan data awal, `tests` hasil yang diharapkan (JSON).
        * "ts": `check` ditempel di belakang kode, `tests` output yang diharapkan.
+       * "react": seperti "ts" tetapi JSX tanpa pemeriksaan tipe; `check` memanggil `render(...)`.
        */
-      kind: z.enum(["rust", "git", "sql", "ts"]).default("rust"),
+      kind: z.enum(["rust", "git", "sql", "ts", "react"]).default("rust"),
       starter: z.string().default(""),
       /** Modul #[cfg(test)] yang ditempel di belakang kode pengguna. Tidak pernah dikirim ke browser. */
       tests: z.string().default(""),
@@ -150,8 +151,8 @@ const exercises = defineCollection({
     .refine((e) => e.kind === "git" || (e.starter && e.tests), {
       message: "Latihan Rust, SQL, dan TypeScript wajib punya `starter` dan `tests`.",
     })
-    .refine((e) => e.kind !== "ts" || e.check, {
-      message: "Latihan TypeScript wajib punya `check`.",
+    .refine((e) => (e.kind !== "ts" && e.kind !== "react") || e.check, {
+      message: "Latihan TypeScript dan React wajib punya `check`.",
     }),
   transform: async (doc, context) => {
     const { courseSlug, moduleDir, moduleSlug, moduleId } = locate(doc._meta.directory);

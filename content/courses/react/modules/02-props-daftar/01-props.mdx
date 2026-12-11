@@ -1,0 +1,31 @@
+---
+title: Props
+description: Komponen yang bisa dipakai ulang.
+duration: 10
+---
+
+## Mengirim dan menerima
+
+```jsx
+function Sapaan({ nama, waktu = "pagi" }) {
+  return <p>Selamat {waktu}, {nama}</p>;
+}
+
+<Sapaan nama="Ayu" />
+<Sapaan nama="Bima" waktu="malam" />
+```
+
+Props hanya dibaca. Kalau sesuatu harus berubah, itu urusan state.
+
+## children
+
+```jsx
+function Kotak({ judul, children }) {
+  return (
+    <section>
+      <h2>{judul}</h2>
+      {children}
+    </section>
+  );
+}
+```

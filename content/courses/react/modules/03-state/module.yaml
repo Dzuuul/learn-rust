@@ -1,0 +1,43 @@
+title: State dan event
+summary: Membuat tampilan yang bereaksi terhadap pengguna.
+quiz:
+  - question: "Apa yang terjadi saat setter state dipanggil?"
+    options:
+      - "Variabel langsung berubah di baris berikutnya"
+      - "React merender ulang komponen dengan nilai baru"
+      - "Halaman dimuat ulang"
+      - "Tidak ada"
+    answer: 1
+    explanation: "Nilai baru terlihat pada render berikutnya."
+  - question: "Kenapa tidak boleh `daftar.push(x)` pada state?"
+    options:
+      - "`push` lambat"
+      - "React membandingkan referensi; array yang sama dianggap tidak berubah"
+      - "`push` tidak ada"
+      - "Boleh saja"
+    answer: 1
+    explanation: "Buat array baru: `setDaftar([...daftar, x])`."
+  - question: "Mana yang benar untuk menambah dua kali dalam satu klik?"
+    options:
+      - "`set(n + 1); set(n + 1);`"
+      - "`set((v) => v + 1); set((v) => v + 1);`"
+      - "`n += 2`"
+      - "Tidak bisa"
+    answer: 1
+    explanation: "Bentuk fungsi memakai nilai terbaru, bukan nilai saat render."
+  - question: "Penulisan handler yang benar?"
+    options:
+      - "`onClick={tambah()}`"
+      - "`onClick={tambah}`"
+      - "`onclick=\"tambah\"`"
+      - "`onClick=tambah`"
+    answer: 1
+    explanation: "Berikan fungsinya; `tambah()` akan menjalankannya saat render."
+  - question: "Dua komponen perlu state yang sama. Di mana state diletakkan?"
+    options:
+      - "Di keduanya"
+      - "Di induk bersama, lalu dikirim lewat props"
+      - "Di variabel global"
+      - "Di CSS"
+    answer: 1
+    explanation: "Ini disebut mengangkat state (lifting state up)."

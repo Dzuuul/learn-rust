@@ -1,0 +1,7 @@
+title: Kinerja dan data
+summary: Menjaga aplikasi tetap lancar.
+status: draft
+outline:
+  - "memo dan useMemo"
+  - "Suspense"
+  - "Mengambil data"

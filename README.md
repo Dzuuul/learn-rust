@@ -156,6 +156,12 @@ Latihan dengan `kind: ts` dikompilasi dan dijalankan di web worker browser (`src
 berisi output `console.log` yang diharapkan. Server tidak menjalankan kode pelajar. Setelah
 memperbarui versi TypeScript, jalankan `node scripts/gen-ts-lib.mjs`.
 
+### Latihan React
+
+Latihan dengan `kind: react` memakai worker yang sama: JSX diterjemahkan (tanpa pemeriksaan tipe),
+`check` memanggil `render(<Komponen />)` dan `tests` berisi markup yang diharapkan. Komponen bernama
+`App` mendapat pratinjau interaktif di halaman.
+
 ## Skor, rank, dan papan peringkat
 
 XP tidak disimpan: selalu dihitung ulang dari progres (`lesson_progress`, `exercise_submissions`,

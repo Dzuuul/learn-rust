@@ -1,0 +1,7 @@
+title: Form
+summary: Input terkontrol dan pengiriman data.
+status: draft
+outline:
+  - "Input terkontrol"
+  - "Validasi"
+  - "Actions"

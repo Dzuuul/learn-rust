@@ -1,0 +1,7 @@
+title: Effect
+summary: Menyambungkan komponen dengan dunia luar.
+status: draft
+outline:
+  - "useEffect"
+  - "Cleanup"
+  - "Kapan tidak perlu effect"

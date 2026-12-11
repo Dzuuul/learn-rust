@@ -447,4 +447,15 @@ export const VISUALS: Record<string, VisualSpec> = {
       { when: '"gagal"', then: "boleh membaca hasil.pesan", tone: "warn" },
     ],
   },
+  "react-render": {
+    kind: "chain",
+    title: "Siklus sebuah klik",
+    caption: "Setter tidak mengubah variabel; ia meminta React merender ulang.",
+    steps: [
+      { label: "Klik", tone: "idle" },
+      { label: "setJumlah(1)", tone: "active" },
+      { label: "Komponen dipanggil lagi", tone: "borrow" },
+      { label: "Layar diperbarui", tone: "own" },
+    ],
+  },
 };

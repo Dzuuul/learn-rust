@@ -1,0 +1,33 @@
+---
+title: Cheatsheet React
+description: Pola yang paling sering dipakai.
+---
+
+## Komponen dan props
+
+```jsx
+function Kartu({ judul, children }) {
+  return (
+    <section className="kartu">
+      <h2>{judul}</h2>
+      {children}
+    </section>
+  );
+}
+```
+
+## Kondisi dan daftar
+
+```jsx
+{aktif ? <p>Aktif</p> : null}
+{jumlah > 0 && <p>{jumlah}</p>}
+{data.map((d) => <li key={d.id}>{d.nama}</li>)}
+```
+
+## State
+
+```jsx
+const [n, setN] = useState(0);
+setN((v) => v + 1);
+const [state, dispatch] = useReducer(reducer, awal);
+```

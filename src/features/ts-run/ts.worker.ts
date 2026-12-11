@@ -1,8 +1,23 @@
-import { compile, execute } from "./compile";
+import { renderToStaticMarkup } from "react-dom/server";
+import { compile, execute, transpileJsx, type Compiled } from "./compile";
+import { reactScope } from "./react-scope";
 
-export type TsRequest = { id: number; libUrl: string; code: string; check: string };
+export type TsRequest = {
+  id: number;
+  mode: "ts" | "react";
+  libUrl: string;
+  code: string;
+  check: string;
+};
 export type TsResponse = { id: number } & (
-  | { ok: true; diagnostics: string[]; output: string[]; error: string | null }
+  | {
+      ok: true;
+      diagnostics: string[];
+      output: string[];
+      error: string | null;
+      /** Kode pelajar saja (tanpa pemeriksaan), untuk pratinjau React. */
+      previewJs: string | null;
+    }
   | { ok: false; error: string }
 );
 
@@ -14,14 +29,25 @@ async function loadLibs(url: string): Promise<Record<string, string>> {
   return response.json();
 }
 
+/** Seperti `tsc` dengan noEmitOnError: kode yang gagal dikompilasi tidak dijalankan. */
+function run({ diagnostics, js }: Compiled, scope?: Record<string, unknown>) {
+  const result = diagnostics.length ? { output: [], error: null } : execute(js, scope);
+  return { diagnostics, ...result };
+}
+
 self.onmessage = async (event: MessageEvent<TsRequest>) => {
-  const { id, libUrl, code, check } = event.data;
+  const { id, mode, libUrl, code, check } = event.data;
   try {
-    libs ??= loadLibs(libUrl);
-    const { diagnostics, js } = compile(await libs, code, check);
-    // Seperti `tsc` dengan noEmitOnError: kode yang salah tipe tidak dijalankan.
-    const run = diagnostics.length ? { output: [], error: null } : execute(js);
-    self.postMessage({ id, ok: true, diagnostics, ...run } satisfies TsResponse);
+    if (mode === "react") {
+      const scope = { ...reactScope, render: renderToStaticMarkup };
+      const result = run(transpileJsx(`${code}\n${check}`), scope);
+      const previewJs = result.diagnostics.length ? null : transpileJsx(code).js;
+      self.postMessage({ id, ok: true, ...result, previewJs } satisfies TsResponse);
+    } else {
+      libs ??= loadLibs(libUrl);
+      const result = run(compile(await libs, code, check));
+      self.postMessage({ id, ok: true, ...result, previewJs: null } satisfies TsResponse);
+    }
   } catch (error) {
     libs = undefined;
     const message = error instanceof Error ? error.message : String(error);

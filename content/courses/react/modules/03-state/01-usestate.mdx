@@ -1,0 +1,22 @@
+---
+title: useState
+description: Data yang diingat komponen.
+duration: 10
+---
+
+## Variabel biasa tidak cukup
+
+Mengubah variabel biasa tidak memberi tahu React. `useState` memberi nilai dan fungsi untuk
+mengubahnya:
+
+```jsx
+function Penghitung() {
+  const [jumlah, setJumlah] = useState(0);
+
+  return <button onClick={() => setJumlah(jumlah + 1)}>Diklik {jumlah} kali</button>;
+}
+```
+
+<Visual id="react-render" />
+
+Di latihan, `useState` sudah tersedia tanpa `import`. Di proyekmu: `import { useState } from "react"`.

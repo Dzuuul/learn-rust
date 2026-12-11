@@ -46,14 +46,14 @@ function toReport(tests: ExerciseCheck["tests"]): ExerciseCheck {
 }
 
 /**
- * SQL dan TypeScript dijalankan di browser pelajar (VPS tidak menjalankan kode mereka). Server
+ * SQL, TypeScript, dan React dijalankan di browser pelajar (VPS tidak menjalankan kode mereka). Server
  * hanya membandingkan hasilnya dengan hasil yang diharapkan, yang tidak pernah dikirim ke browser.
  */
 function checkBrowserRun(exercise: Exercise, payload: string): ExerciseCheck | null {
   try {
     const data: unknown = JSON.parse(payload);
     return toReport(
-      exercise.kind === "ts"
+      exercise.kind === "ts" || exercise.kind === "react"
         ? gradeTs(exercise.tests, tsSubmissionSchema.parse(data))
         : gradeSql(exercise.tests, submissionSchema.parse(data)),
     );
@@ -82,7 +82,7 @@ export async function checkExercise(
     // Perintah git dijalankan ulang di simulator, lalu keadaan akhirnya dibandingkan.
     if (exercise.kind === "git") {
       report = toReport(gradeGit(exercise.starter, exercise.solution, parsed.data));
-    } else if (exercise.kind === "sql" || exercise.kind === "ts") {
+    } else if (exercise.kind !== "rust") {
       report = checkBrowserRun(exercise, parsed.data);
     } else {
       report = await checkRust(exercise, parsed.data);

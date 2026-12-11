@@ -1,0 +1,22 @@
+---
+title: JSX
+description: Aturan menulis tampilan di dalam JavaScript.
+duration: 10
+---
+
+## Kurung kurawal
+
+```jsx
+function Harga() {
+  const harga = 45000;
+  return <p className="harga">Rp {harga.toLocaleString("id-ID")}</p>;
+}
+```
+
+Di dalam `{}` boleh ekspresi apa pun: variabel, hitungan, atau pemanggilan fungsi.
+
+## Bedanya dengan HTML
+
+- `class` menjadi `className`, dan `for` menjadi `htmlFor`.
+- Semua tag harus ditutup: `<img />`, `<br />`.
+- Satu `return` mengembalikan satu induk; gunakan fragment `<>…</>` bila perlu.

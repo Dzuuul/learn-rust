@@ -1,0 +1,31 @@
+title: Penghitung
+lesson: usestate
+kind: react
+prompt: |
+  Buat `Penghitung` menerima prop `awal` sebagai nilai awal state, menampilkan `<button>` berisi `Jumlah: 3`, dan menambah 1 setiap diklik. Coba klik di pratinjau.
+starter: |
+  function Penghitung({ awal }) {
+    return <button>Jumlah: 0</button>;
+  }
+  
+  function App() {
+    return <Penghitung awal={3} />;
+  }
+check: |
+  console.log(render(<Penghitung awal={3} />));
+  console.log(render(<Penghitung awal={10} />));
+tests: |
+  <button>Jumlah: 3</button>
+  <button>Jumlah: 10</button>
+solution: |
+  function Penghitung({ awal }) {
+    const [jumlah, setJumlah] = useState(awal);
+    return <button onClick={() => setJumlah(jumlah + 1)}>Jumlah: {jumlah}</button>;
+  }
+  
+  function App() {
+    return <Penghitung awal={3} />;
+  }
+hints:
+  - "`const [jumlah, setJumlah] = useState(awal);`"
+  - "Pasang `onClick` pada tombolnya."

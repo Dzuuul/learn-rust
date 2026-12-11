@@ -1,0 +1,30 @@
+title: Stok habis
+lesson: kondisi
+kind: react
+prompt: |
+  `Stok` menampilkan `<p>Habis</p>` bila `jumlah` 0, selain itu `<p>Sisa 5</p>`.
+starter: |
+  function Stok({ jumlah }) {
+    return <p>Sisa {jumlah}</p>;
+  }
+  
+  function App() {
+    return <Stok jumlah={0} />;
+  }
+check: |
+  console.log(render(<Stok jumlah={0} />));
+  console.log(render(<Stok jumlah={5} />));
+tests: |
+  <p>Habis</p>
+  <p>Sisa 5</p>
+solution: |
+  function Stok({ jumlah }) {
+    if (jumlah === 0) return <p>Habis</p>;
+    return <p>Sisa {jumlah}</p>;
+  }
+  
+  function App() {
+    return <Stok jumlah={0} />;
+  }
+hints:
+  - "Kembalikan lebih awal untuk kasus 0."

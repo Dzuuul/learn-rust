@@ -1,0 +1,43 @@
+title: Props, kondisi, dan daftar
+summary: Mengirim data ke komponen dan menampilkannya.
+quiz:
+  - question: "Apa itu props?"
+    options:
+      - "State internal komponen"
+      - "Data yang dikirim induk ke komponen"
+      - "Gaya CSS"
+      - "Event browser"
+    answer: 1
+    explanation: "Props dikirim dari luar dan tidak boleh diubah oleh penerimanya."
+  - question: "Kenapa elemen daftar butuh `key`?"
+    options:
+      - "Untuk gaya"
+      - "Agar React mengenali tiap item saat daftar berubah"
+      - "Agar bisa diklik"
+      - "Tidak perlu"
+    answer: 1
+    explanation: "`key` yang stabil mencegah state tertukar antar item."
+  - question: "`key` terbaik biasanya …"
+    options:
+      - "indeks array"
+      - "id unik dari data"
+      - "angka acak tiap render"
+      - "teks yang sama"
+    answer: 1
+    explanation: "Indeks bergeser saat daftar diurutkan atau disisipi."
+  - question: "Apa hasil `{jumlah > 0 && <p>Ada</p>}` saat `jumlah` 0?"
+    options:
+      - "`<p>Ada</p>`"
+      - "Tidak menampilkan apa pun"
+      - "Error"
+      - "Teks `false`"
+    answer: 1
+    explanation: "Ekspresinya `false`, dan React tidak menampilkan boolean."
+  - question: "Apa isi `props.children`?"
+    options:
+      - "Daftar komponen anak yang ditulis di antara tag pembuka dan penutup"
+      - "State induk"
+      - "Nama komponen"
+      - "Selalu array angka"
+    answer: 0
+    explanation: "`<Kotak><p>isi</p></Kotak>` memberi `<p>` sebagai `children`."

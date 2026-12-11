@@ -1,0 +1,21 @@
+---
+title: Menampilkan daftar
+description: map dan key.
+duration: 10
+---
+
+## map
+
+```jsx
+function Daftar({ produk }) {
+  return (
+    <ul>
+      {produk.map((p) => (
+        <li key={p.id}>{p.nama}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+`key` harus unik di antara saudaranya dan stabil antar render. Pakai id dari data.

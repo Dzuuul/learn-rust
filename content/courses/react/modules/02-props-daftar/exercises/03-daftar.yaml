@@ -1,0 +1,50 @@
+title: Daftar yang tersedia
+lesson: daftar
+kind: react
+prompt: |
+  `Menu` menampilkan `<ul>` berisi hanya item yang `tersedia`, masing-masing `<li>` dengan namanya.
+starter: |
+  function Menu({ item }) {
+    return <ul></ul>;
+  }
+  
+  const data = [
+    { id: 1, nama: "Soto", tersedia: true },
+    { id: 2, nama: "Rawon", tersedia: false },
+    { id: 3, nama: "Gudeg", tersedia: true },
+  ];
+  
+  function App() {
+    return <Menu item={data} />;
+  }
+check: |
+  console.log(render(<Menu item={data} />));
+  console.log(render(<Menu item={[]} />));
+tests: |
+  <ul><li>Soto</li><li>Gudeg</li></ul>
+  <ul></ul>
+solution: |
+  function Menu({ item }) {
+    return (
+      <ul>
+        {item
+          .filter((i) => i.tersedia)
+          .map((i) => (
+            <li key={i.id}>{i.nama}</li>
+          ))}
+      </ul>
+    );
+  }
+  
+  const data = [
+    { id: 1, nama: "Soto", tersedia: true },
+    { id: 2, nama: "Rawon", tersedia: false },
+    { id: 3, nama: "Gudeg", tersedia: true },
+  ];
+  
+  function App() {
+    return <Menu item={data} />;
+  }
+hints:
+  - "Saring dulu dengan `filter`, lalu `map`."
+  - "Beri `key={i.id}`."

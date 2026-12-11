@@ -1,0 +1,27 @@
+title: Komponen pertamamu
+lesson: komponen
+kind: react
+prompt: |
+  Buat `Sapaan` mengembalikan `<h1>` berisi `Halo, React!`.
+starter: |
+  function Sapaan() {
+    return null;
+  }
+  
+  function App() {
+    return <Sapaan />;
+  }
+check: |
+  console.log(render(<Sapaan />));
+tests: |
+  <h1>Halo, React!</h1>
+solution: |
+  function Sapaan() {
+    return <h1>Halo, React!</h1>;
+  }
+  
+  function App() {
+    return <Sapaan />;
+  }
+hints:
+  - "Kembalikan JSX, bukan `null`."

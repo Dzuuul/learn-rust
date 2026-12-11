@@ -5,12 +5,16 @@ import type { WorkerFailure } from "@/features/runner/worker-client";
 import { runTsInBrowser } from "@/features/ts-run/client";
 import type { TsResponse } from "@/features/ts-run/ts.worker";
 import { BrowserWorkspace, RunError, type BrowserRun } from "./browser-workspace";
+import { ReactPreview } from "./react-preview";
 
 export function TsWorkspace({ exercise }: { exercise: PublicExercise }) {
+  const react = exercise.kind === "react";
+
   async function run(code: string): Promise<BrowserRun> {
-    const result = await runTsInBrowser(code, exercise.check);
+    const result = await runTsInBrowser(react ? "react" : "ts", code, exercise.check);
     return {
-      view: <TsOutput result={result} />,
+      // key: setiap kali dijalankan, pratinjau dimulai dari keadaan awal.
+      view: <TsOutput key={Date.now()} result={result} />,
       // Error tipe tetap dikirim: server mencatatnya sebagai percobaan yang belum lulus.
       submission: result.ok
         ? JSON.stringify({ code, typeErrors: result.diagnostics.length, output: result.output })
@@ -21,10 +25,14 @@ export function TsWorkspace({ exercise }: { exercise: PublicExercise }) {
   return (
     <BrowserWorkspace
       exercise={exercise}
-      language="ts"
+      language={react ? "tsx" : "ts"}
       initialCode={exercise.starter}
       editorLabel={`Kode latihan: ${exercise.title}`}
-      note="Compiler TypeScript berjalan di browsermu, dengan mode strict."
+      note={
+        react
+          ? "Kode berjalan di browsermu. Buat komponen bernama App untuk melihat pratinjaunya."
+          : "Compiler TypeScript berjalan di browsermu, dengan mode strict."
+      }
       run={run}
       intro={
         <details className="rounded-lg border bg-card">
@@ -49,6 +57,7 @@ function TsOutput({ result }: { result: TsResponse | WorkerFailure }) {
         {result.output.join("\n") || "(tidak ada output)"}
       </pre>
       {result.error && <RunError message={result.error} />}
+      {result.previewJs && !result.error && <ReactPreview js={result.previewJs} />}
     </div>
   );
 }

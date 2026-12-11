@@ -10,7 +10,7 @@ const run = createWorkerClient<Omit<TsRequest, "id">, TsResponse>(
   },
 );
 
-export function runTsInBrowser(code: string, check: string) {
+export function runTsInBrowser(mode: TsRequest["mode"], code: string, check: string) {
   const libUrl = new URL("/ts-lib.json", location.href).href;
-  return run({ libUrl, code, check });
+  return run({ mode, libUrl, code, check });
 }

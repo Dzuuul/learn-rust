@@ -1,0 +1,62 @@
+title: Reducer keranjang
+lesson: reducer
+kind: react
+prompt: |
+  Lengkapi `reducer` untuk aksi `tambah` (jumlah + 1), `kurang` (jumlah - 1, tidak boleh di bawah 0), dan `reset`.
+starter: |
+  function reducer(state, aksi) {
+    switch (aksi.type) {
+      default:
+        return state;
+    }
+  }
+  
+  function App() {
+    const [state, dispatch] = useReducer(reducer, { jumlah: 0 });
+    return (
+      <>
+        <p>Jumlah: {state.jumlah}</p>
+        <button onClick={() => dispatch({ type: "tambah" })}>Tambah</button>{" "}
+        <button onClick={() => dispatch({ type: "kurang" })}>Kurang</button>{" "}
+        <button onClick={() => dispatch({ type: "reset" })}>Reset</button>
+      </>
+    );
+  }
+check: |
+  console.log(reducer({ jumlah: 1 }, { type: "tambah" }));
+  console.log(reducer({ jumlah: 1 }, { type: "kurang" }));
+  console.log(reducer({ jumlah: 0 }, { type: "kurang" }));
+  console.log(reducer({ jumlah: 7 }, { type: "reset" }));
+tests: |
+  {"jumlah":2}
+  {"jumlah":0}
+  {"jumlah":0}
+  {"jumlah":0}
+solution: |
+  function reducer(state, aksi) {
+    switch (aksi.type) {
+      case "tambah":
+        return { jumlah: state.jumlah + 1 };
+      case "kurang":
+        return { jumlah: Math.max(0, state.jumlah - 1) };
+      case "reset":
+        return { jumlah: 0 };
+      default:
+        return state;
+    }
+  }
+  
+  function App() {
+    const [state, dispatch] = useReducer(reducer, { jumlah: 0 });
+    return (
+      <>
+        <p>Jumlah: {state.jumlah}</p>
+        <button onClick={() => dispatch({ type: "tambah" })}>Tambah</button>{" "}
+        <button onClick={() => dispatch({ type: "kurang" })}>Kurang</button>{" "}
+        <button onClick={() => dispatch({ type: "reset" })}>Reset</button>
+      </>
+    );
+  }
+hints:
+  - "Tambahkan tiga `case`."
+  - "`Math.max(0, state.jumlah - 1)` mencegah angka negatif."

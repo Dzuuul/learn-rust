@@ -1,0 +1,33 @@
+title: Lencana dengan props
+lesson: props
+kind: react
+prompt: |
+  Buat `Lencana` menerima `nama` dan `level` (bawaan `"pemula"`), lalu menampilkan `<span>Ayu: pemula</span>`.
+starter: |
+  function Lencana() {
+    return <span></span>;
+  }
+  
+  function App() {
+    return <Lencana nama="Ayu" />;
+  }
+check: |
+  console.log(render(<Lencana nama="Ayu" />));
+  console.log(render(<Lencana nama="Bima" level="mahir" />));
+tests: |
+  <span>Ayu: pemula</span>
+  <span>Bima: mahir</span>
+solution: |
+  function Lencana({ nama, level = "pemula" }) {
+    return (
+      <span>
+        {nama}: {level}
+      </span>
+    );
+  }
+  
+  function App() {
+    return <Lencana nama="Ayu" />;
+  }
+hints:
+  - "Ambil props dengan `{ nama, level = \"pemula\" }`."

@@ -1,0 +1,17 @@
+---
+title: State berupa objek dan array
+description: Buat yang baru, jangan ubah yang lama.
+duration: 10
+---
+
+## Salin, lalu ubah salinannya
+
+```jsx
+setUser({ ...user, kota: "Medan" });
+
+setDaftar([...daftar, baru]); // tambah
+setDaftar(daftar.filter((x) => x.id !== id)); // hapus
+setDaftar(daftar.map((x) => (x.id === id ? { ...x, selesai: true } : x))); // ubah
+```
+
+React menganggap state berubah bila referensinya berbeda.

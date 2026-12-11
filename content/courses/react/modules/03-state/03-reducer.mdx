@@ -1,0 +1,27 @@
+---
+title: useReducer
+description: Mengumpulkan semua perubahan di satu tempat.
+duration: 12
+---
+
+## Aksi dan reducer
+
+Saat perubahannya banyak, tulis satu fungsi murni yang menerima state lama dan sebuah aksi:
+
+```jsx
+function reducer(state, aksi) {
+  switch (aksi.type) {
+    case "tambah":
+      return { jumlah: state.jumlah + 1 };
+    case "reset":
+      return { jumlah: 0 };
+    default:
+      return state;
+  }
+}
+
+const [state, dispatch] = useReducer(reducer, { jumlah: 0 });
+dispatch({ type: "tambah" });
+```
+
+Karena murni, reducer mudah diuji tanpa tampilan.

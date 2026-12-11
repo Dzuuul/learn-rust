@@ -15,7 +15,7 @@ export function gradeTs(
 ): TestCase[] {
   const expected = tests.trimEnd().split("\n");
   return [
-    { name: "Tidak ada error tipe", passed: actual.typeErrors === 0 },
+    { name: "Kode berhasil dikompilasi", passed: actual.typeErrors === 0 },
     {
       name: `Jumlah baris output: ${expected.length}`,
       passed: actual.output.length === expected.length,

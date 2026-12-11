@@ -1,0 +1,27 @@
+title: Tandai selesai
+lesson: objek-array
+kind: react
+prompt: |
+  Tulis `tandai(daftar, id)` yang mengembalikan array **baru** dengan tugas ber-`id` itu menjadi `selesai: true`, tanpa mengubah array lama.
+starter: |
+  function tandai(daftar, id) {
+    daftar.find((t) => t.id === id).selesai = true;
+    return daftar;
+  }
+check: |
+  const lama = [{ id: 1, selesai: false }, { id: 2, selesai: false }];
+  const baru = tandai(lama, 2);
+  console.log(baru);
+  console.log(lama);
+  console.log(baru !== lama);
+tests: |
+  [{"id":1,"selesai":false},{"id":2,"selesai":true}]
+  [{"id":1,"selesai":false},{"id":2,"selesai":false}]
+  true
+solution: |
+  function tandai(daftar, id) {
+    return daftar.map((t) => (t.id === id ? { ...t, selesai: true } : t));
+  }
+hints:
+  - "`map` menghasilkan array baru."
+  - "Untuk item yang cocok, kembalikan `{ ...t, selesai: true }`."

@@ -1,0 +1,22 @@
+---
+title: Tampilan bersyarat
+description: Menampilkan sesuatu hanya saat perlu.
+duration: 8
+---
+
+## Tiga cara umum
+
+```jsx
+if (!user) return <p>Silakan masuk.</p>;
+
+return (
+  <>
+    {user.admin && <span>Admin</span>}
+    <p>{user.aktif ? "Aktif" : "Nonaktif"}</p>
+  </>
+);
+```
+
+<Callout type="warning" title="Hati-hati dengan angka 0">
+  `{jumlah && <p/>}` menampilkan `0` saat jumlahnya nol. Tulis `{jumlah > 0 && <p/>}`.
+</Callout>

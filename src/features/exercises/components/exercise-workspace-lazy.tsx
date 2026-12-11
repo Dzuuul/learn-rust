@@ -25,7 +25,7 @@ const Ts = dynamic(() => import("./ts-workspace").then((m) => m.TsWorkspace), {
   loading,
 });
 
-const WORKSPACES = { rust: Rust, git: Git, sql: Sql, ts: Ts };
+const WORKSPACES = { rust: Rust, git: Git, sql: Sql, ts: Ts, react: Ts };
 
 export function ExerciseWorkspaceLazy({ exercise }: { exercise: PublicExercise }) {
   const Workspace = WORKSPACES[exercise.kind];

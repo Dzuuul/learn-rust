@@ -1,0 +1,43 @@
+title: Komponen dan JSX
+summary: Menulis tampilan sebagai fungsi.
+quiz:
+  - question: "Apa itu komponen React?"
+    options:
+      - "File CSS"
+      - "Fungsi yang mengembalikan tampilan"
+      - "Tag HTML bawaan"
+      - "Database"
+    answer: 1
+    explanation: "Komponen adalah fungsi JavaScript yang mengembalikan JSX."
+  - question: "Kenapa nama komponen diawali huruf besar?"
+    options:
+      - "Hanya gaya penulisan"
+      - "Agar JSX membedakannya dari tag HTML"
+      - "Agar lebih cepat"
+      - "Wajib di JavaScript"
+    answer: 1
+    explanation: "`<tombol>` dianggap tag HTML, `<Tombol>` dianggap komponen."
+  - question: "Atribut mana yang dipakai untuk kelas CSS di JSX?"
+    options:
+      - "`class`"
+      - "`className`"
+      - "`css`"
+      - "`styleName`"
+    answer: 1
+    explanation: "JSX adalah JavaScript, sehingga memakai `className`."
+  - question: "Bagaimana menampilkan nilai variabel di JSX?"
+    options:
+      - "`{nama}`"
+      - "`$nama`"
+      - "`{{nama}}`"
+      - "`<%= nama %>`"
+    answer: 0
+    explanation: "Kurung kurawal menyisipkan ekspresi JavaScript."
+  - question: "Bagaimana mengembalikan dua elemen bersaudara tanpa `div` pembungkus?"
+    options:
+      - "Tidak bisa"
+      - "Dengan fragment `<>...</>`"
+      - "Dengan dua `return`"
+      - "Dengan koma"
+    answer: 1
+    explanation: "Fragment mengelompokkan elemen tanpa menambah node di DOM."

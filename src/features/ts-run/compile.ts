@@ -74,14 +74,38 @@ function show(value: unknown): string {
 
 export const MAX_OUTPUT_LINES = 100;
 
+/**
+ * Latihan React: JSX diterjemahkan tanpa pemeriksaan tipe (hanya kesalahan sintaks).
+ * Baris `import` dari react dan kata `export` dibuang, karena namanya sudah tersedia.
+ */
+export function transpileJsx(code: string): Compiled {
+  const script = code
+    .replace(/^\s*import\s[^\n]*?from\s+["']react["'];?[ \t]*$/gm, "")
+    .replace(/^export\s+(default\s+)?/gm, "");
+  const result = ts.transpileModule(script, {
+    fileName: "latihan.tsx",
+    reportDiagnostics: true,
+    compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React },
+  });
+  return {
+    diagnostics: (result.diagnostics ?? []).map((d) =>
+      ts.flattenDiagnosticMessageText(d.messageText, "\n"),
+    ),
+    js: result.outputText,
+  };
+}
+
 /** Menjalankan JavaScript hasil kompilasi dan menampung `console.log`. */
-export function execute(js: string): { output: string[]; error: string | null } {
+export function execute(
+  js: string,
+  scope: Record<string, unknown> = {},
+): { output: string[]; error: string | null } {
   const output: string[] = [];
   const log = (...data: unknown[]) => {
     if (output.length < MAX_OUTPUT_LINES) output.push(data.map(show).join(" ").slice(0, 500));
   };
   try {
-    new Function("console", js)({ log });
+    new Function("console", ...Object.keys(scope), js)({ log }, ...Object.values(scope));
     return { output, error: null };
   } catch (error) {
     return { output, error: String(error) };
