@@ -10,7 +10,7 @@ import { Reveal } from "@/features/motion/components/reveal";
 export const metadata: Metadata = {
   title: "Kursus",
   description:
-    "Daftar kursus pemrograman berbahasa Indonesia dengan contoh kode yang bisa langsung dijalankan.",
+    "Daftar kursus pemrograman berbahasa Indonesia dengan latihan yang diperiksa otomatis.",
 };
 
 export default function CatalogPage() {

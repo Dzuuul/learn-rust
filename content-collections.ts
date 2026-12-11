@@ -3,6 +3,7 @@ import { compileMDX } from "@content-collections/mdx";
 import { z } from "zod";
 import { extractHeadings } from "./src/features/curriculum/lib/headings";
 import { toPassageSections } from "./src/features/ask/passages";
+import { shuffleQuiz } from "./src/features/curriculum/lib/shuffle-quiz";
 import { parseOrderedName } from "./src/features/curriculum/lib/ordered-name";
 import { mdxOptions } from "./src/features/curriculum/mdx/options";
 
@@ -85,7 +86,8 @@ const modules = defineCollection({
   }),
   transform: (doc) => {
     const { courseSlug, moduleOrder, moduleSlug, moduleId } = locate(doc._meta.directory);
-    return { ...doc, id: moduleId, courseSlug, order: moduleOrder, slug: moduleSlug };
+    const quiz = shuffleQuiz(moduleId, doc.quiz);
+    return { ...doc, quiz, id: moduleId, courseSlug, order: moduleOrder, slug: moduleSlug };
   },
 });
 

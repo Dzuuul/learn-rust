@@ -16,7 +16,7 @@ const STEPS = [
     word: "JALANKAN",
     tone: "text-flare",
     title: "Jalankan",
-    body: "Setiap contoh kode punya tombol Jalankan. Ubah kodenya, lihat apa yang dikatakan kompilator, dan coba lagi.",
+    body: "Tulis dan jalankan kode di browser, lihat apa yang dikatakan kompilator atau database, lalu coba lagi. Di kursus Rust, contoh di materi pun bisa dijalankan.",
     card: <RunCard />,
   },
   {

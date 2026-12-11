@@ -10,6 +10,7 @@ import {
 } from "content-collections";
 import { describe, expect, it } from "vitest";
 import { LEGACY_RUST_MODULE_SLUGS } from "../../../legacy-redirects";
+import { shuffleQuiz } from "./lib/shuffle-quiz";
 import { VISUALS } from "../visuals/specs";
 
 /**
@@ -117,5 +118,26 @@ describe("cheatsheet", () => {
       const levels = sheet?.headings.filter((h) => h.depth === 2).map((h) => h.text);
       expect(levels, course.slug).toEqual(["Pemula", "Menengah", "Mahir"]);
     }
+  });
+});
+
+describe("kuis", () => {
+  it("posisi jawaban benar tersebar di setiap kuis", () => {
+    for (const { id, quiz } of allModules.filter((m) => m.quiz.length >= 4)) {
+      const answers = quiz.map((q) => q.answer);
+      const most = Math.max(...answers.map((a) => answers.filter((b) => b === a).length));
+      expect(most / answers.length, id).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it("pengacakan tidak mengubah jawaban benar dan selalu sama", () => {
+    const questions = [
+      { options: ["a", "b", "c", "d"], answer: 2 },
+      { options: ["ya", "tidak"], answer: 1 },
+    ];
+    const result = shuffleQuiz("x", questions);
+    expect(result.map((q) => q.options[q.answer])).toEqual(["c", "tidak"]);
+    expect([...result[0].options].sort()).toEqual(["a", "b", "c", "d"]);
+    expect(shuffleQuiz("x", questions)).toEqual(result);
   });
 });

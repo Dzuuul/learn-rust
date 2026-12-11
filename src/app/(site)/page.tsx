@@ -8,12 +8,14 @@ import {
   getPublishedLessons,
   isCoursePublished,
 } from "@/features/curriculum/content";
+import { CourseGrid } from "@/features/curriculum/components/course-grid";
 import { courseHref, lessonHref } from "@/features/curriculum/paths";
 import { ClosingCta } from "@/features/landing/components/closing-cta";
 import { CourseTicket } from "@/features/landing/components/course-ticket";
 import { MethodSteps } from "@/features/landing/components/method-steps";
 import { KineticText } from "@/features/motion/components/kinetic-text";
 import { Magnetic } from "@/features/motion/components/magnetic";
+import { Reveal } from "@/features/motion/components/reveal";
 
 export default function HomePage() {
   const courses = getCourses().filter((c) => isCoursePublished(c.slug));
@@ -51,9 +53,8 @@ export default function HomePage() {
                 className="font-display text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[0.92] font-extrabold"
               />
               <p className="animate-line-in mt-5 max-w-[48ch] text-lg leading-relaxed text-muted-foreground [--i:24]">
-                Kursus pemrograman berbahasa Indonesia. Setiap contoh kode bisa dijalankan di
-                browser dan setiap latihan diperiksa otomatis, jadi kamu tahu kodenya benar, bukan
-                cuma merasa benar.
+                Kursus pemrograman berbahasa Indonesia. Latihannya dikerjakan di browser dan
+                diperiksa otomatis, jadi kamu tahu kodenya benar, bukan cuma merasa benar.
               </p>
               <div className="animate-line-in mt-8 flex flex-wrap gap-3 [--i:24]">
                 <Magnetic>
@@ -84,6 +85,23 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section aria-labelledby="semua-kursus" className="pt-24 lg:pt-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <h2
+            id="semua-kursus"
+            className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.88] font-extrabold"
+          >
+            Semua kursus
+          </h2>
+          <p className="mt-4 max-w-[50ch] text-lg text-muted-foreground">
+            {courses.length} topik, dari bahasa dan database sampai keamanan dan desain.
+          </p>
+          <Reveal stagger={0.04}>
+            <CourseGrid />
+          </Reveal>
+        </div>
+      </section>
+
       <section aria-labelledby="cara-belajar" className="bg-grid pt-24 pb-8 lg:pt-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <h2
@@ -93,8 +111,7 @@ export default function HomePage() {
             Cara belajar di sini
           </h2>
           <p className="mt-4 max-w-[50ch] text-lg text-muted-foreground">
-            Setiap pelajaran mengikuti tiga langkah yang sama, dari membaca sampai membuktikan
-            kodenya benar.
+            Tiga langkah, dari membaca sampai membuktikan kodenya benar.
           </p>
         </div>
         <MethodSteps />
