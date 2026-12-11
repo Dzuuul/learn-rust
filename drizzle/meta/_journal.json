@@ -15,6 +15,13 @@
       "when": 1796951836172,
       "tag": "0001_prefix-course-ids",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796956371315,
+      "tag": "0002_leaderboard-profile",
+      "breakpoints": true
     }
   ]
 }
