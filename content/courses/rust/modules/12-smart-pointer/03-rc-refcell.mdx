@@ -37,6 +37,8 @@ fn main() {
 
 `Rc<T>` hanya memberi akses **baca**. Jika banyak pemilik bisa mengubah data yang sama, aturan borrowing akan dilanggar. `Rc<T>` juga hanya untuk satu thread. Versi untuk banyak thread dibahas di modul 13.
 
+<Visual id="rc-pemilik" />
+
 ## `RefCell<T>`: interior mutability
 
 Kadang kita butuh mengubah data, padahal yang kita pegang hanya referensi `&`. Contohnya objek pencatat log yang dipakai bersama. `RefCell<T>` mengizinkannya dengan cara memeriksa aturan borrowing **saat program berjalan**, bukan saat kompilasi:

@@ -308,6 +308,23 @@
   .prose-lesson th {
     font-weight: 700;
   }
+  /* Tabel lebar digeser di dalam kotaknya, bukan melebarkan halaman. */
+  @media (width < 40rem) {
+    .prose-lesson table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+
+  /* Daftar di dalam diagram bukan daftar teks. */
+  .prose-lesson .viz :is(ul, ol) {
+    list-style: none;
+    padding-left: 0;
+    line-height: 1.4;
+  }
+  .prose-lesson .viz li + li {
+    margin-top: 0;
+  }
 
   /* Blok kode hasil rehype-pretty-code */
   figure[data-rehype-pretty-code-figure] {
@@ -818,6 +835,60 @@
   }
   to {
     transform: rotate(10deg) translateY(-6%);
+  }
+}
+
+/* ---------- Diagram pelajaran ---------- */
+
+.viz-wire {
+  width: 2rem;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--foreground) 0 6px, transparent 6px 10px);
+  position: relative;
+}
+.viz-wire::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -4px;
+  border-block: 5px solid transparent;
+  border-left: 7px solid var(--foreground);
+}
+
+/* Tanpa dukungan scroll-driven animation, diagram langsung tampil utuh. */
+@media (prefers-reduced-motion: no-preference) {
+  .viz-wire {
+    animation: viz-flow 0.8s linear infinite;
+  }
+  @supports (animation-timeline: view()) {
+    .viz-item,
+    .viz-bar {
+      animation: viz-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 12%) entry calc(60% + var(--i, 0) * 12%);
+    }
+    .viz-bar {
+      animation-name: viz-grow;
+      transform-origin: left;
+    }
+  }
+}
+
+@keyframes viz-flow {
+  to {
+    background-position: 10px 0;
+  }
+}
+@keyframes viz-in {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@keyframes viz-grow {
+  from {
+    opacity: 0;
+    scale: 0 1;
   }
 }
 

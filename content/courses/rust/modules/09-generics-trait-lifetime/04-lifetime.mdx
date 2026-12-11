@@ -21,6 +21,8 @@ fn main() {
 
 `x` dibebaskan di akhir blok dalam, tetapi `r` masih dipakai setelahnya. Bagian kompilator yang disebut *borrow checker* membandingkan lifetime keduanya dan menolak kode ini: `x` tidak hidup cukup lama.
 
+<Visual id="lifetime-menggantung" />
+
 ## Lifetime di fungsi
 
 Fungsi berikut mengembalikan string yang lebih panjang:

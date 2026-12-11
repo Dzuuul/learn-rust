@@ -130,6 +130,12 @@ pnpm build && pnpm test
 
 Lalu deploy.
 
+### Diagram pelajaran
+
+`<Visual id="..." />` di MDX menampilkan diagram dari `src/features/visuals/specs.ts`. Ada empat
+bentuk: `memory` (siapa memiliki atau meminjam data), `branch`, `chain`, dan `lanes` (lini waktu).
+Test integritas konten memastikan setiap id dipakai dan terdefinisi.
+
 ## Skor, rank, dan papan peringkat
 
 XP tidak disimpan: selalu dihitung ulang dari progres (`lesson_progress`, `exercise_submissions`,

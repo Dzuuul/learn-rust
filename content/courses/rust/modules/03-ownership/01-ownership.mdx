@@ -49,6 +49,8 @@ fn main() {
 
 Rust mencegahnya dengan menganggap `s1` **tidak valid** lagi setelah dipindahkan ke `s2`. Ini disebut **move**. Pesan error E0382 (`borrow of moved value`) adalah error yang paling sering kamu temui di awal belajar Rust. Baca baik-baik, karena kompilator menunjuk tempat nilainya dipindahkan.
 
+<Visual id="ownership-move" />
+
 ## Clone
 
 Jika kamu memang ingin menyalin data di heap juga, panggil `clone`:

@@ -36,6 +36,8 @@ Jalankan beberapa kali. Urutan baris bisa berbeda setiap kali, karena sistem ope
 
 `thread::spawn` mengembalikan `JoinHandle`. Memanggil `join()` membuat thread utama menunggu sampai thread itu selesai. Tanpa `join()`, thread baru ikut berhenti saat `main` selesai, meskipun pekerjaannya belum tuntas.
 
+<Visual id="thread-join" />
+
 ## Closure move
 
 Thread baru sering membutuhkan data dari thread yang membuatnya:

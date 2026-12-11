@@ -30,6 +30,8 @@ async fn main() {
 
 Versi berurutan memakan sekitar 500 ms, sedangkan versi `join!` sekitar 300 ms, yaitu waktu operasi yang paling lama. Keduanya berjalan di satu thread. Saat satu future menunggu, yang lain mendapat giliran.
 
+<Visual id="join-waktu" />
+
 ## spawn: task yang berjalan sendiri
 
 `tokio::spawn` menjalankan future sebagai **task** terpisah, mirip `thread::spawn`, tetapi jauh lebih ringan. Satu program bisa menjalankan ratusan ribu task. Untuk mengelola banyak task, `JoinSet` mengembalikan hasilnya sesuai urutan selesai:

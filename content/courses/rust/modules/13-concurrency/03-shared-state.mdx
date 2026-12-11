@@ -27,6 +27,8 @@ fn main() {
 
 `lock()` menunggu sampai kunci tersedia, lalu mengembalikan `MutexGuard` yang bisa dipakai seperti `&mut T`. Kunci dilepas otomatis saat guard keluar dari scope, jadi tidak mungkin lupa melepasnya. `lock()` mengembalikan `Result`, karena bisa gagal jika thread lain panic saat memegang kunci.
 
+<Visual id="mutex-giliran" />
+
 ## `Arc<T>`: Rc untuk banyak thread
 
 Agar beberapa thread bisa memakai mutex yang sama, mutex itu butuh banyak pemilik. `Rc<T>` tidak bisa dipakai:

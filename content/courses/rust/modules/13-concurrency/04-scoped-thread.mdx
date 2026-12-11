@@ -50,6 +50,8 @@ fn main() {
 
 `chunks(n)` memecah slice menjadi potongan-potongan berukuran `n`. Setiap thread menjumlahkan satu potongan, lalu hasilnya digabung. `move` di sini hanya memindahkan `bagian`, yaitu sebuah slice `&[u64]` yang murah untuk disalin.
 
+<Visual id="scoped-bagi-kerja" />
+
 ## Memilih alat
 
 | Kebutuhan | Pakai |

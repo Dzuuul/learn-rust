@@ -49,6 +49,8 @@ fn main() {
 
 Setelah dikirim, `pesan` milik penerima. Jika pengirim masih boleh memakainya, keduanya bisa mengakses data yang sama secara bersamaan. Kompilator mencegahnya.
 
+<Visual id="channel-kirim" />
+
 ## Banyak pengirim
 
 Clone sisi pengirim untuk setiap thread produsen. `rx` bisa dipakai sebagai iterator yang berhenti saat **semua** pengirim sudah di-drop:

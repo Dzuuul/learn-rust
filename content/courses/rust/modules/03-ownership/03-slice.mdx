@@ -22,6 +22,8 @@ fn main() {
 
 `&kalimat[0..7]` artinya referensi ke byte nomor 0 sampai sebelum 7. Range boleh disingkat: `[..7]` dari awal, `[13..]` sampai akhir, dan `[..]` seluruhnya. Tipe string slice ditulis `&str`.
 
+<Visual id="slice-jendela" />
+
 ## Kenapa slice lebih aman
 
 Misalkan kita ingin mencari kata pertama dari sebuah kalimat. Tanpa slice, kita mungkin mengembalikan indeks akhir kata pertama sebagai angka. Masalahnya, angka itu tidak terhubung dengan kalimatnya. Jika kalimatnya diubah, indeksnya jadi tidak bermakna dan tidak ada yang memperingatkan.

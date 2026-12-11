@@ -28,6 +28,8 @@ fn main() {
 
 Ketika kegagalan adalah kemungkinan yang **wajar**: input pengguna salah ketik, file tidak ada, server tidak merespons, kuota habis. Kejadian seperti ini bukan bug, dan program yang baik harus bisa menanganinya.
 
+<Visual id="panic-atau-result" />
+
 ## Validasi lewat tipe
 
 Misalkan sebuah permainan tebak angka hanya menerima angka 1 sampai 100. Kita bisa memeriksa rentang itu di setiap fungsi yang menerima tebakan, tetapi itu melelahkan dan mudah terlewat. Lebih baik buat tipe yang **hanya bisa berisi nilai valid**:

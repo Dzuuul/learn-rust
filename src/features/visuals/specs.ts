@@ -1,0 +1,375 @@
+import type { VisualSpec } from "./types";
+
+/** Semua diagram pelajaran. Dipanggil dari MDX lewat `<Visual id="..." />`. */
+export const VISUALS: Record<string, VisualSpec> = {
+  "ownership-move": {
+    kind: "memory",
+    title: "Move memindahkan kepemilikan, bukan menyalin data",
+    caption: "Setelah move, s1 tidak boleh dipakai lagi. Data di heap tetap satu.",
+    frames: [
+      {
+        code: 'let s1 = String::from("halo");',
+        groups: [
+          {
+            owners: [{ name: "s1", role: "pemilik" }],
+            target: { label: '"halo"', note: "di heap" },
+          },
+        ],
+      },
+      {
+        code: "let s2 = s1;",
+        groups: [
+          {
+            owners: [
+              { name: "s1", role: "gone", note: "sudah dipindah" },
+              { name: "s2", role: "pemilik" },
+            ],
+            target: { label: '"halo"', note: "data yang sama" },
+          },
+        ],
+      },
+    ],
+  },
+  "borrow-aturan": {
+    kind: "memory",
+    title: "Banyak pembaca, atau satu penulis",
+    caption: "Referensi mutable baru boleh dibuat setelah r1 dan r2 tidak dipakai lagi.",
+    frames: [
+      {
+        code: "let r1 = &s; let r2 = &s;",
+        groups: [
+          {
+            owners: [
+              { name: "s", role: "pemilik" },
+              { name: "r1", role: "pinjam" },
+              { name: "r2", role: "pinjam" },
+            ],
+            target: { label: '"halo"', note: "hanya dibaca" },
+          },
+        ],
+      },
+      {
+        code: "let r3 = &mut s;",
+        groups: [
+          {
+            owners: [
+              { name: "s", role: "pemilik", note: "tidak dipakai dulu" },
+              { name: "r3", role: "pinjam mutable" },
+            ],
+            target: { label: '"halo, dunia"', note: "boleh diubah" },
+          },
+        ],
+      },
+    ],
+  },
+  "slice-jendela": {
+    kind: "lanes",
+    title: "Slice adalah jendela ke data yang sama",
+    caption: "Slice menyimpan titik awal dan panjang dalam byte, tanpa menyalin teksnya.",
+    axis: ["byte 0", "byte 8", "byte 13"],
+    lanes: [
+      { label: "kalimat", bars: [{ from: 1, to: 3, text: "selamat pagi Jakarta", tone: "own" }] },
+      { label: "&kalimat[0..7]", bars: [{ from: 1, to: 1, text: "selamat", tone: "borrow" }] },
+      { label: "&kalimat[8..12]", bars: [{ from: 2, to: 2, text: "pagi", tone: "borrow" }] },
+      { label: "&kalimat[13..]", bars: [{ from: 3, to: 3, text: "Jakarta", tone: "borrow" }] },
+    ],
+  },
+  "enum-varian": {
+    kind: "branch",
+    title: "Satu tipe, beberapa bentuk",
+    caption: "Sebuah nilai Pembayaran selalu tepat satu dari empat varian ini.",
+    input: "enum Pembayaran",
+    arms: [
+      { when: "Tunai", then: "tanpa data", tone: "idle" },
+      { when: "Transfer { bank, rekening }", then: "dua field bernama", tone: "borrow" },
+      { when: "EWallet(String)", then: "satu teks", tone: "own" },
+      { when: "Cicilan(u8, u32)", then: "dua angka", tone: "active" },
+    ],
+  },
+  "match-cocok": {
+    kind: "branch",
+    title: "match membuka isi varian",
+    caption: "Lengan diperiksa dari atas. Yang cocok mengikat data ke nama di polanya.",
+    input: "keterangan(&Pembayaran::Cicilan(6, 150_000))",
+    arms: [
+      { when: "Pembayaran::Tunai", then: "tidak cocok", tone: "idle" },
+      { when: "Pembayaran::Transfer { bank }", then: "tidak cocok", tone: "idle" },
+      {
+        when: "Pembayaran::Cicilan(bulan, per_bulan)",
+        then: "6 x Rp150000, total Rp900000",
+        tone: "own",
+      },
+    ],
+  },
+  "let-else": {
+    kind: "branch",
+    title: "let else: lanjut kalau cocok, keluar kalau tidak",
+    caption: "Blok else wajib meninggalkan alur, misalnya dengan return.",
+    input: "let Some(depan) = nama_depan.chars().next()",
+    arms: [
+      { when: "Some('A')", then: "depan dipakai di baris berikutnya", tone: "own" },
+      { when: "None", then: 'else { return "?" }', tone: "warn" },
+    ],
+  },
+  "panic-alur": {
+    kind: "chain",
+    title: "Yang terjadi saat panic",
+    caption: "Secara bawaan stack digulung (unwind) dan nilai di sepanjang jalan di-drop.",
+    steps: [
+      { label: "tarik > saldo", note: "kondisi yang tidak boleh terjadi", tone: "warn" },
+      { label: "panic!", note: "pesan dicetak", tone: "error" },
+      { label: "unwind", note: "nilai di-drop", tone: "error" },
+      { label: "berhenti", note: "thread utama selesai", tone: "idle" },
+    ],
+  },
+  "tanda-tanya": {
+    kind: "branch",
+    title: "Operator ? punya dua jalan",
+    caption: "Satu karakter menggantikan match yang meneruskan error.",
+    input: "let h: u32 = harga.trim().parse()?;",
+    arms: [
+      { when: "Ok(15000)", then: "h = 15000, lanjut ke baris berikutnya", tone: "own" },
+      { when: "Err(e)", then: "fungsi langsung return Err(e)", tone: "error" },
+    ],
+  },
+  "panic-atau-result": {
+    kind: "branch",
+    title: "Panic atau Result?",
+    caption: "Tanyakan: apakah pemanggil bisa berbuat sesuatu atas kegagalan ini?",
+    input: "Ada yang salah",
+    arms: [
+      { when: "Bug: keadaan yang seharusnya mustahil", then: "panic!", tone: "error" },
+      { when: "Wajar terjadi: input, file, jaringan", then: "kembalikan Result", tone: "own" },
+    ],
+  },
+  "generik-monomorfisasi": {
+    kind: "branch",
+    title: "Satu kode, versi khusus untuk tiap tipe",
+    caption: "Kompilator membuat versinya saat kompilasi, jadi tidak ada biaya saat berjalan.",
+    input: "fn terbesar<T>(daftar: &[T]) -> &T",
+    arms: [
+      { when: "dipanggil dengan i32", then: "versi khusus i32", tone: "borrow" },
+      { when: "dipanggil dengan char", then: "versi khusus char", tone: "active" },
+    ],
+  },
+  "trait-kontrak": {
+    kind: "branch",
+    title: "Satu kontrak, beberapa cara memenuhinya",
+    caption: "Kode pemanggil cukup tahu bahwa nilainya bisa diringkas.",
+    input: "trait Ringkasan { fn ringkas(&self) -> String; }",
+    arms: [
+      { when: "impl Ringkasan for Berita", then: "judul (lokasi)", tone: "borrow" },
+      { when: "impl Ringkasan for Status", then: "@pengguna: isi", tone: "active" },
+    ],
+  },
+  "from-into": {
+    kind: "chain",
+    title: "Tulis From, dapat Into",
+    caption: "Cukup implementasikan From; Into tersedia otomatis.",
+    steps: [
+      { label: "nilai: T", note: "tipe asal", tone: "idle" },
+      { label: "impl From<T> for U", note: "yang kamu tulis", tone: "active" },
+      { label: "U::from(nilai)", note: "atau nilai.into()", tone: "own" },
+    ],
+  },
+  "lifetime-menggantung": {
+    kind: "lanes",
+    title: "Referensi tidak boleh hidup lebih lama dari datanya",
+    caption: "r masih dipakai setelah x mati, jadi kompilator menolak programnya.",
+    axis: ["let r;", "let x = 5;", "r = &x;", "}", "println!(r)"],
+    lanes: [
+      { label: "x", bars: [{ from: 2, to: 3, text: "x hidup", tone: "own" }] },
+      { label: "r = &x", bars: [{ from: 3, to: 5, text: "meminjam x", tone: "error" }] },
+    ],
+  },
+  "box-daftar": {
+    kind: "chain",
+    title: "Box memutus ukuran yang tak berujung",
+    caption: "Tiap Box berukuran tetap (sebuah pointer), sedangkan isinya disimpan di heap.",
+    steps: [
+      { label: "Cons(1, Box)", tone: "own" },
+      { label: "Cons(2, Box)", tone: "own" },
+      { label: "Cons(3, Box)", tone: "own" },
+      { label: "Nil", note: "ujung daftar", tone: "idle" },
+    ],
+  },
+  "deref-coercion": {
+    kind: "chain",
+    title: "Deref dipanggil otomatis, selapis demi selapis",
+    caption: "Karena itu sapa(&nama) jalan walaupun fungsinya meminta &str.",
+    steps: [
+      { label: "&KotakKu<String>", note: "yang kamu berikan", tone: "idle" },
+      { label: "&String", note: "Deref milik KotakKu", tone: "borrow" },
+      { label: "&str", note: "Deref milik String", tone: "own" },
+    ],
+  },
+  "rc-pemilik": {
+    kind: "memory",
+    title: "Rc menghitung pemilik",
+    caption: "Data baru dibebaskan ketika hitungan pemiliknya mencapai nol.",
+    frames: [
+      {
+        code: "di dalam blok playlist_malam",
+        groups: [
+          {
+            owners: [
+              { name: "lagu", role: "pemilik" },
+              { name: "playlist_pagi[0]", role: "pemilik" },
+              { name: "playlist_malam[0]", role: "pemilik" },
+            ],
+            target: { label: "Bengawan Solo", note: "strong_count = 3" },
+          },
+        ],
+      },
+      {
+        code: "setelah blok selesai",
+        groups: [
+          {
+            owners: [
+              { name: "lagu", role: "pemilik" },
+              { name: "playlist_pagi[0]", role: "pemilik" },
+              { name: "playlist_malam[0]", role: "gone", note: "di-drop" },
+            ],
+            target: { label: "Bengawan Solo", note: "strong_count = 2" },
+          },
+        ],
+      },
+    ],
+  },
+  "rc-siklus": {
+    kind: "memory",
+    title: "Dua Rc yang saling memegang tidak pernah bebas",
+    caption: "Weak menunjuk tanpa menambah strong_count, sehingga siklusnya tidak terbentuk.",
+    frames: [
+      {
+        code: "sebelum main selesai",
+        groups: [
+          {
+            owners: [
+              { name: "a", role: "pemilik" },
+              { name: "b.berikutnya", role: "pemilik" },
+            ],
+            target: { label: "Simpul a", note: "strong_count = 2" },
+          },
+          {
+            owners: [
+              { name: "b", role: "pemilik" },
+              { name: "a.berikutnya", role: "pemilik" },
+            ],
+            target: { label: "Simpul b", note: "strong_count = 2" },
+          },
+        ],
+      },
+      {
+        code: "setelah a dan b di-drop",
+        groups: [
+          {
+            owners: [{ name: "b.berikutnya", role: "pemilik" }],
+            target: { label: "Simpul a", note: "strong_count = 1, bocor" },
+          },
+          {
+            owners: [{ name: "a.berikutnya", role: "pemilik" }],
+            target: { label: "Simpul b", note: "strong_count = 1, bocor" },
+          },
+        ],
+      },
+    ],
+  },
+  "thread-join": {
+    kind: "lanes",
+    title: "Dua thread berjalan berbarengan",
+    caption:
+      "join membuat thread utama menunggu. Urutan baris output bisa berbeda tiap dijalankan.",
+    axis: ["1", "2", "3", "4", "5", "6"],
+    lanes: [
+      {
+        label: "thread utama",
+        bars: [
+          { from: 1, to: 3, text: "langkah 1–3", tone: "borrow" },
+          { from: 4, to: 5, text: "join: menunggu", tone: "warn" },
+          { from: 6, to: 6, text: "selesai", tone: "own" },
+        ],
+      },
+      { label: "thread baru", bars: [{ from: 1, to: 5, text: "langkah 1–5", tone: "active" }] },
+    ],
+  },
+  "channel-kirim": {
+    kind: "chain",
+    title: "Pesan berpindah pemilik lewat channel",
+    caption: "Setelah send, pengirim tidak boleh memakai pesan itu lagi.",
+    steps: [
+      { label: "tx.send(pesan)", note: "thread pengirim", tone: "active" },
+      { label: "channel", note: "kepemilikan ikut pindah", tone: "idle" },
+      { label: "rx.recv()", note: "thread utama menjadi pemilik", tone: "own" },
+    ],
+  },
+  "mutex-giliran": {
+    kind: "lanes",
+    title: "Mutex membuat thread bergiliran",
+    caption: "Kunci dilepas otomatis saat penjaganya (guard) keluar dari scope.",
+    axis: ["waktu 1", "waktu 2", "waktu 3", "waktu 4"],
+    lanes: [
+      {
+        label: "thread A",
+        bars: [{ from: 1, to: 2, text: "memegang kunci", tone: "own" }],
+      },
+      {
+        label: "thread B",
+        bars: [
+          { from: 1, to: 2, text: "menunggu", tone: "warn" },
+          { from: 3, to: 4, text: "memegang kunci", tone: "own" },
+        ],
+      },
+    ],
+  },
+  "scoped-bagi-kerja": {
+    kind: "branch",
+    title: "Satu data, empat pekerja",
+    caption: "Tiap thread meminjam bagiannya; keempat subtotal dijumlahkan menjadi 5000050000.",
+    input: "data: 1..=100_000",
+    arms: [
+      { when: "thread 1", then: "angka 1 sampai 25.000", tone: "borrow" },
+      { when: "thread 2", then: "25.001 sampai 50.000", tone: "borrow" },
+      { when: "thread 3", then: "50.001 sampai 75.000", tone: "borrow" },
+      { when: "thread 4", then: "75.001 sampai 100.000", tone: "borrow" },
+    ],
+  },
+  "future-malas": {
+    kind: "chain",
+    title: "Future tidak jalan sampai ditunggu",
+    caption: "Memanggil fungsi async hanya membuat resepnya.",
+    steps: [
+      { label: 'ambil_data("profil", 200)', note: "membuat Future", tone: "idle" },
+      { label: "belum jalan", note: "tidak ada yang dikerjakan", tone: "warn" },
+      { label: ".await", note: "runtime mengerjakannya", tone: "active" },
+      { label: "String", note: "hasilnya tersedia", tone: "own" },
+    ],
+  },
+  "join-waktu": {
+    kind: "lanes",
+    title: "Berurutan 500 ms, bersamaan 300 ms",
+    caption: "join! menunggu keduanya sekaligus, jadi lamanya mengikuti yang paling lambat.",
+    axis: ["100 ms", "200 ms", "300 ms", "400 ms", "500 ms"],
+    lanes: [
+      {
+        label: ".await berurutan",
+        bars: [
+          { from: 1, to: 2, text: "profil", tone: "borrow" },
+          { from: 3, to: 5, text: "pesanan", tone: "active" },
+        ],
+      },
+      { label: "join!: profil", bars: [{ from: 1, to: 2, text: "profil", tone: "borrow" }] },
+      { label: "join!: pesanan", bars: [{ from: 1, to: 3, text: "pesanan", tone: "active" }] },
+    ],
+  },
+  "thread-atau-async": {
+    kind: "branch",
+    title: "Thread atau async?",
+    caption: "Keduanya bisa digabung dalam satu program.",
+    input: "Pekerjaanmu kebanyakan apa?",
+    arms: [
+      { when: "Menghitung berat di CPU", then: "thread", tone: "active" },
+      { when: "Banyak menunggu jaringan atau disk", then: "async", tone: "borrow" },
+    ],
+  },
+};

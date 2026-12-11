@@ -116,6 +116,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 `Box<dyn Error>` artinya "error jenis apa pun". Tipe ini praktis untuk `main` dan program kecil. Untuk library, sebaiknya buat tipe error sendiri agar pemanggil bisa membedakan jenis error-nya.
 
+<Visual id="tanda-tanya" />
+
 ## Error buatan sendiri
 
 Tipe error bisa berupa enum biasa:

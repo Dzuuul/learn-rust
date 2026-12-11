@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   allCourses,
@@ -9,6 +9,7 @@ import {
 } from "content-collections";
 import { describe, expect, it } from "vitest";
 import { LEGACY_RUST_MODULE_SLUGS } from "../../../legacy-redirects";
+import { VISUALS } from "../visuals/specs";
 
 /**
  * content-collections melewatkan dokumen yang gagal di-parse tanpa menghentikan build.
@@ -84,5 +85,26 @@ describe("integritas konten", () => {
       expect(LEGACY_RUST_MODULE_SLUGS, course.slug).not.toContain(course.slug);
     }
     expect(LEGACY_RUST_MODULE_SLUGS.length).toBeGreaterThan(0);
+  });
+});
+
+describe("diagram pelajaran", () => {
+  const used = moduleDirs.flatMap((dir) =>
+    files(dir, ".mdx").flatMap((file) =>
+      [...readFileSync(join(dir, file), "utf8").matchAll(/<Visual id="([^"]+)"/g)].map((m) => m[1]),
+    ),
+  );
+
+  it("setiap <Visual> punya definisi, dan setiap definisi dipakai", () => {
+    expect([...new Set(used)].sort()).toEqual(Object.keys(VISUALS).sort());
+  });
+
+  it("batang lini waktu berada di dalam sumbunya", () => {
+    for (const [id, visual] of Object.entries(VISUALS)) {
+      if (visual.kind !== "lanes") continue;
+      for (const bar of visual.lanes.flatMap((lane) => lane.bars)) {
+        expect(bar.from >= 1 && bar.to >= bar.from && bar.to <= visual.axis.length, id).toBe(true);
+      }
+    }
   });
 });

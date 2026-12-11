@@ -46,6 +46,8 @@ Saat kamu menulis `*y`, Rust sebenarnya menjalankan `*(y.deref())`.
 
 Baris `sapa(&nama)` lebih menarik. `sapa` meminta `&str`, tetapi yang diberikan `&KotakKu<String>`. Rust melihat bahwa `KotakKu<String>` mengimplementasikan `Deref` ke `String`, dan `String` mengimplementasikan `Deref` ke `str`. Rust lalu memanggil `deref` sebanyak yang diperlukan. Proses ini disebut **deref coercion**, dan terjadi saat kompilasi tanpa biaya saat berjalan. Karena itulah `&String` selalu bisa dipakai di tempat yang meminta `&str`.
 
+<Visual id="deref-coercion" />
+
 ## Drop
 
 `Drop` menentukan apa yang terjadi saat nilai keluar dari scope. Biasanya dipakai untuk melepas sumber daya seperti file, koneksi jaringan, atau lock:

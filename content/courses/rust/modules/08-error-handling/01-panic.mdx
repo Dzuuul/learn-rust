@@ -27,6 +27,8 @@ fn main() {
 
 Saat panic, Rust mencetak pesan beserta lokasi kodenya, membersihkan memori sambil mundur ke atas tumpukan pemanggilan fungsi (*unwinding*), lalu menghentikan thread tersebut.
 
+<Visual id="panic-alur" />
+
 ## Panic dari kode lain
 
 Kamu tidak selalu menulis `panic!` sendiri. Banyak operasi di standard library akan panic jika dipakai dengan salah:

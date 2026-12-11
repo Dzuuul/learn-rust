@@ -141,3 +141,5 @@ enum Result<T, E> {
 ## Apakah generics membuat program lambat?
 
 Tidak. Saat kompilasi, Rust melihat tipe apa saja yang benar-benar dipakai, lalu membuat salinan kode khusus untuk masing-masing. `terbesar(&[1, 2])` dan `terbesar(&['a', 'b'])` menjadi dua fungsi terpisah di hasil kompilasi. Proses ini disebut **monomorphization**. Hasilnya secepat kode yang ditulis manual untuk setiap tipe.
+
+<Visual id="generik-monomorfisasi" />

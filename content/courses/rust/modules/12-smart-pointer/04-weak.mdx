@@ -33,6 +33,8 @@ fn main() {
 
 Pesan "dibebaskan" tidak pernah muncul. Di akhir `main`, variabel `a` dan `b` dibebaskan, tetapi `a` masih dimiliki oleh `b`, dan `b` masih dimiliki oleh `a`. Hitungan keduanya tidak pernah mencapai nol.
 
+<Visual id="rc-siklus" />
+
 ## `Weak<T>`
 
 `Weak<T>` adalah referensi yang **tidak ikut memiliki**. Ia dibuat dengan `Rc::downgrade`, dan tidak mempertahankan data tetap hidup. Untuk memakainya, panggil `upgrade()`, yang mengembalikan `Option<Rc<T>>`. Hasilnya `None` jika datanya sudah dibebaskan.
